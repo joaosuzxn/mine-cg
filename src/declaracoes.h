@@ -16,6 +16,7 @@
 #include "ceu.h"
 #include "render.h"
 #include "mira.h"
+#include "itens.h"
 
 /* ================================================================== */
 /* Declarações antecipadas                                            */
@@ -46,23 +47,6 @@ void s11_dano_jogador(int fatal);
 void s11_splash(float x, float y, float z);
 void s11_land(float x, float y, float z, int blocoPes);
 
-
-/*
- * Semana 9. Itens soltos e a contagem recolhida de cada tipo.
- */
-typedef struct {
-    float x, y, z;                  /* y é a base do cubo */
-    float vy;                       /* velocidade vertical */
-    float idade;                    /* s desde que apareceu */
-    int   tipo;
-} Item;
-
-extern Item itens[MAX_ITENS];
-extern int  numItens;
-
-void criaItem(int tipo, float x, float y, float z);
-void atualizaItens(float dt);
-void desenhaItens(void);
 
 /*
  * Semana 9. Inimigos: estrutura, atualização, desenho e combate.
