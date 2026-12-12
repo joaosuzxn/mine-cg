@@ -7,6 +7,19 @@
 #include "jogo.h"
 #include "mundo.h"
 
+/* Estado do desenho: texturas, shaders GLSL e a emissão da demonstração. */
+typedef struct {
+    GLuint atlas;                   /* objeto de textura do atlas */
+    GLuint texturasBlocos[18];      /* texturas procedurais, uma por tipo de bloco */
+    int    usaTexturasProcedurais;  /* tecla X; 0: atlas */
+    GLuint programaAgua, programaFogo;          /* 0 sem shaders */
+    GLint  tempoAguaLoc, tempoFogoLoc, luzAguaLoc;  /* uniforms; -1 sem shaders */
+    int    shadersDisponiveis;      /* 1 se a água e o fogo compilaram */
+    int    emissaoDemo;             /* tecla E: o cubo da demonstração emite luz */
+} Render;
+
+extern Render render;
+
 /* um bloco semitransparente (vidro, ou água sem shader) da lista ordenada */
 typedef struct {
     int x, y, z;                    /* posição do bloco na matriz */

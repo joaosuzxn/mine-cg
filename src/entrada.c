@@ -152,7 +152,7 @@ void teclado(unsigned char tecla, int x, int y)
             modoLuzPontual = !modoLuzPontual;
             break;
         case 'e':
-            emissaoDemo = !emissaoDemo;
+            render.emissaoDemo = !render.emissaoDemo;
             break;
         case 'f':
             modoSombreamento = GL_FLAT;
@@ -175,7 +175,7 @@ void teclado(unsigned char tecla, int x, int y)
             ceu.anguloSol = ehNoite() ? 18.0f : 216.0f;
             break;
         case 'x':                           /* atlas / texturas procedurais */
-            usaTexturasProcedurais = !usaTexturasProcedurais;
+            render.usaTexturasProcedurais = !render.usaTexturasProcedurais;
             sujaTodosOsPedacos();           /* as listas gravaram a textura */
             break;
         case 'k':                           /* semana 12: 4 pedaços à frente */

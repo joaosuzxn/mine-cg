@@ -1,5 +1,6 @@
 #include "jogo.h"
 #include "iluminacao.h"
+#include "render.h"
 
 /* ================================================================== */
 /* ILUMINAÇÃO FIXA E DEMONSTRAÇÃO (BLOCOS 3 E 4)                      */
@@ -14,7 +15,6 @@ int modoComponentesLuz = 3;        /* 1: ambiente; 2: ambiente+difusa; 3: todas 
 int modoLuzPontual = 0;             /* 1: lâmpada pontual sobre o mapa; 0: sol ou lua (direcional) */
 int modoSombreamento = GL_SMOOTH;  /* GL_FLAT ou GL_SMOOTH */
 float anguloDemonstracao = 0.0f;
-int emissaoDemo = 0;            /* tecla de emissão da demonstração */
 
 void atualizaComponentesLuz(void)
 {
@@ -142,7 +142,7 @@ void desenhaDemonstracao(void)
     glEnable(GL_LIGHTING);
     glShadeModel(modoSombreamento);
 
-    glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, emissaoDemo ? emissaoAmarela : semEmissao);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, render.emissaoDemo ? emissaoAmarela : semEmissao);
     /* Cubo: normais constantes por face; FLAT e SMOOTH ficam iguais. */
     glPushMatrix();
     glTranslatef(-1.45f, 0.0f, 0.0f);

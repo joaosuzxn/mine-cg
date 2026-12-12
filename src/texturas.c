@@ -97,8 +97,6 @@ unsigned char *converteRGBA(const unsigned char *rgb, int l, int a)
 /* bloco exige troca de textura entre um desenho e outro.             */
 /* ------------------------------------------------------------------ */
 
-GLuint atlas;
-
 void carregaAtlas(void)
 {
     int l, a;
@@ -112,8 +110,8 @@ void carregaAtlas(void)
     }
     unsigned char *rgba = converteRGBA(rgb, l, a);
 
-    glGenTextures(1, &atlas);
-    glBindTexture(GL_TEXTURE_2D, atlas);
+    glGenTextures(1, &render.atlas);
+    glBindTexture(GL_TEXTURE_2D, render.atlas);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, l, a, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -181,12 +179,8 @@ TexturaUI carregaUmaTexturaUI(const char *nome)
 /* TEXTURAS PROCEDURAIS E SHADERS GLSL                                */
 /* ================================================================== */
 
-/* Estado dos recursos procedurais e dos shaders (declarado em texturas.h) */
-GLuint texturasBlocos[18] = {0};
-int usaTexturasProcedurais = 0;         /* tecla X; 0: atlas */
-GLuint programaAgua = 0, programaFogo = 0;
-static GLint tempoAguaLoc = -1, tempoFogoLoc = -1, luzAguaLoc = -1;
-int shadersDisponiveis = 0;
+/* O estado dos recursos procedurais e dos shaders mora na struct Render,  */
+/* definida em render.c (declarada em render.h).                           */
 
 int texturaDoBloco(int tipo)
 {
@@ -236,8 +230,8 @@ void inicializaTexturas(void)
             pixels[k+3]=(unsigned char)(tipo==FOLHA &&
                 (((x*7+y*11+tipo*3)%9)==0 || ((x+y*2)%13)==0) ? 0 : 255);
         }
-        glGenTextures(1,&texturasBlocos[tipo]);
-        glBindTexture(GL_TEXTURE_2D,texturasBlocos[tipo]);
+        glGenTextures(1,&render.texturasBlocos[tipo]);
+        glBindTexture(GL_TEXTURE_2D,render.texturasBlocos[tipo]);
         glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_NEAREST);
         glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
         glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_REPEAT);
@@ -308,13 +302,13 @@ void inicializaShaders(void)
         " float a=f*(1.0-vUV.y)*p;"
         " vec3 c=mix(vec3(1.0,0.08,0.01),vec3(1.0,0.88,0.12),1.0-vUV.y);"
         " gl_FragColor=vec4(c,a); }\n";
-    programaAgua=criaPrograma(vertAgua,fragAgua);
-    programaFogo=criaPrograma(vertFogo,fragFogo);
-    if (programaAgua && programaFogo) {
-        tempoAguaLoc=glGetUniformLocation(programaAgua,"uTempo");
-        luzAguaLoc=glGetUniformLocation(programaAgua,"uLuz");
-        tempoFogoLoc=glGetUniformLocation(programaFogo,"uTempo");
-        shadersDisponiveis=1;
+    render.programaAgua=criaPrograma(vertAgua,fragAgua);
+    render.programaFogo=criaPrograma(vertFogo,fragFogo);
+    if (render.programaAgua && render.programaFogo) {
+        render.tempoAguaLoc=glGetUniformLocation(render.programaAgua,"uTempo");
+        render.luzAguaLoc=glGetUniformLocation(render.programaAgua,"uLuz");
+        render.tempoFogoLoc=glGetUniformLocation(render.programaFogo,"uTempo");
+        render.shadersDisponiveis=1;
         printf("Shaders de agua e fogo compilados com sucesso.\n");
     } else fprintf(stderr,"Aviso: nao foi possivel iniciar todos os shaders.\n");
 }
@@ -323,9 +317,9 @@ void desenhaAgua(void)
 {
     int k;
     float tempo=glutGet(GLUT_ELAPSED_TIME)/1000.0f;
-    if (!shadersDisponiveis || !programaAgua) return;
-    glUseProgram(programaAgua); glUniform1f(tempoAguaLoc,tempo);
-    glUniform1f(luzAguaLoc,ceu.brilho);
+    if (!render.shadersDisponiveis || !render.programaAgua) return;
+    glUseProgram(render.programaAgua); glUniform1f(render.tempoAguaLoc,tempo);
+    glUniform1f(render.luzAguaLoc,ceu.brilho);
     glDisable(GL_LIGHTING); glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA); glDepthMask(GL_FALSE);
     /* só a superfície, em cada pedaço ativo (ver superficieAguaDoPedaco) */
@@ -345,8 +339,8 @@ void desenhaFogo(void)
     float tempo=glutGet(GLUT_ELAPSED_TIME)/1000.0f;
     float x=10.5f,y=(float)alturaDoTerreno(10,10)+1.0f,z=10.5f;
     int plano;
-    if(!shadersDisponiveis || !programaFogo) return;
-    glUseProgram(programaFogo); glUniform1f(tempoFogoLoc,tempo);
+    if(!render.shadersDisponiveis || !render.programaFogo) return;
+    glUseProgram(render.programaFogo); glUniform1f(render.tempoFogoLoc,tempo);
     glDisable(GL_LIGHTING); glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA,GL_ONE);
     glDisable(GL_CULL_FACE); glDepthMask(GL_FALSE); glColor4f(1,1,1,1);
     glPushMatrix(); glTranslatef(x,y,z);

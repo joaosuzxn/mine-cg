@@ -2,6 +2,7 @@
 #include "bloco.h"
 #include "texturas.h"
 #include "mundo.h"
+#include "render.h"
 #include "iluminacao.h"
 
 /* ------------------------------------------------------------------ */
@@ -211,17 +212,17 @@ static const float verticesDaFace[6][4][3] = {
    vez por TIPO, e não uma vez por bloco. */
 void estadoDoBloco(int tipo)
 {
-    int tipoProcedural = usaTexturasProcedurais ? texturaDoBloco(tipo) : -1;
+    int tipoProcedural = render.usaTexturasProcedurais ? texturaDoBloco(tipo) : -1;
     int texturizado = (tipoProcedural >= 0) ||
                       (celulaDaFace(tipo, FACE_TOPO) != SEM_TEXTURA);
 
     aplicaMaterial(tipo);
     if (tipoProcedural >= 0) {
         glEnable(GL_TEXTURE_2D);
-        glBindTexture(GL_TEXTURE_2D, texturasBlocos[tipoProcedural]);
+        glBindTexture(GL_TEXTURE_2D, render.texturasBlocos[tipoProcedural]);
     } else if (texturizado) {
         glEnable(GL_TEXTURE_2D);
-        glBindTexture(GL_TEXTURE_2D, atlas);
+        glBindTexture(GL_TEXTURE_2D, render.atlas);
     } else glDisable(GL_TEXTURE_2D);
 }
 
@@ -230,7 +231,7 @@ void estadoDoBloco(int tipo)
 void facesDoBloco(int tipo, float tom, int faces,
                   float ox, float oy, float oz)
 {
-    int tipoProcedural = usaTexturasProcedurais ? texturaDoBloco(tipo) : -1;
+    int tipoProcedural = render.usaTexturasProcedurais ? texturaDoBloco(tipo) : -1;
     int texturizado = (tipoProcedural >= 0) ||
                       (celulaDaFace(tipo, FACE_TOPO) != SEM_TEXTURA);
     int f, v;

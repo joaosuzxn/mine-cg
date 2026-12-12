@@ -9,6 +9,18 @@
 #include "audio.h"
 #include "particulas.h"
 
+/* Estado do desenho (declarado em render.h): nenhuma textura nem shader   */
+/* até carregaAtlas() e inicializaShaders(); uniforms em -1 = inexistentes. */
+Render render = {
+    .atlas = 0,
+    .texturasBlocos = {0},
+    .usaTexturasProcedurais = 0,
+    .programaAgua = 0, .programaFogo = 0,
+    .tempoAguaLoc = -1, .tempoFogoLoc = -1, .luzAguaLoc = -1,
+    .shadersDisponiveis = 0,
+    .emissaoDemo = 0
+};
+
 /* ================================================================== */
 /* DESENHO DA CENA                                                    */
 /*                                                                    */
@@ -380,7 +392,7 @@ int listaTransparentes(float olhoX, float olhoY, float olhoZ,
                     int tipo = p->blocos[lx][y][lz];
 
                     if (passadaDoBloco(tipo) == PASSADA_TRANSLUCIDA &&
-                        !(tipo == AGUA && shadersDisponiveis && programaAgua)) {
+                        !(tipo == AGUA && render.shadersDisponiveis && render.programaAgua)) {
                         int x = p->px * LADO_PEDACO + lx;   /* local -> mundo */
                         int z = p->pz * LADO_PEDACO + lz;
                         float dx = x + 0.5f - olhoX;
@@ -461,7 +473,7 @@ void desenhaTransparentes(void)
             q->indice = i;
             q->profundidade = profundidadeNaCamera(m, px, py, pz);
         }
-    if (shadersDisponiveis && programaFogo) {
+    if (render.shadersDisponiveis && render.programaFogo) {
         ItemTransparente *q = &filaTransparente[total++];
         q->tipo = FILA_FOGUEIRA;
         q->profundidade = profundidadeNaCamera(m, 10.5f,

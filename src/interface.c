@@ -165,7 +165,7 @@ void terminaInterface(void)
     glEnable(GL_TEXTURE_2D);
     /* Os elementos da UI usam texturas próprias. A cena 3D do próximo
        quadro deve voltar a encontrar o atlas ligado ao estado corrente. */
-    glBindTexture(GL_TEXTURE_2D, atlas);
+    glBindTexture(GL_TEXTURE_2D, render.atlas);
     glEnable(GL_CULL_FACE);
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_LIGHTING);                  /* a cena 3D usa luz e neblina */
@@ -330,7 +330,7 @@ static void desenhaIconeBloco3D(int tipo, float x, float y, float lado)
     glTranslatef(-0.5f, -0.5f, -0.5f);
 
     glEnable(GL_TEXTURE_2D);
-    glBindTexture(GL_TEXTURE_2D, atlas);
+    glBindTexture(GL_TEXTURE_2D, render.atlas);
     glEnable(GL_CULL_FACE);
     glEnable(GL_DEPTH_TEST);
     glDepthMask(GL_TRUE);

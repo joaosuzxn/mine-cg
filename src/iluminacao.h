@@ -10,7 +10,6 @@ extern int   modoComponentesLuz;    /* 1: ambiente; 2: + difusa; 3: todas */
 extern int   modoLuzPontual;        /* 1: lâmpada pontual (tecla O); 0: sol ou lua */
 extern int   modoSombreamento;      /* GL_FLAT ou GL_SMOOTH */
 extern float anguloDemonstracao;    /* giro do cubo e da coluna, em graus */
-extern int   emissaoDemo;           /* tecla E: o cubo da demonstração emite luz */
 
 void atualizaComponentesLuz(void);
 void inicializaIluminacao(void);

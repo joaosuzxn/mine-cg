@@ -2,6 +2,7 @@
 #include "ceu.h"
 #include "geracao.h"
 #include "texturas.h"
+#include "render.h"
 #include "iluminacao.h"
 #include "camera.h"
 
@@ -83,7 +84,7 @@ GLuint carregaAstro(const char *nome)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glBindTexture(GL_TEXTURE_2D, atlas);
+    glBindTexture(GL_TEXTURE_2D, render.atlas);
 
     free(rgb);
     free(rgba);
@@ -248,7 +249,7 @@ void desenhaDomo(void)
     }
 
     glDisable(GL_BLEND);
-    glBindTexture(GL_TEXTURE_2D, atlas);
+    glBindTexture(GL_TEXTURE_2D, render.atlas);
 
     glDepthMask(GL_TRUE);                   /* devolve o estado */
     glEnable(GL_CULL_FACE);

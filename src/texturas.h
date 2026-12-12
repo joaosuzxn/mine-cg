@@ -11,14 +11,6 @@ typedef struct {
     int altura;
 } TexturaUI;
 
-extern GLuint atlas;                /* objeto de textura do atlas */
-
-/* estado das texturas procedurais e dos shaders */
-extern GLuint texturasBlocos[18];
-extern int usaTexturasProcedurais;  /* tecla X; 0: atlas */
-extern GLuint programaAgua, programaFogo;
-extern int shadersDisponiveis;
-
 /* atlas: leitura do arquivo e envio à placa de vídeo */
 unsigned char *lerPPM(const char *nome, int *l, int *a);
 unsigned char *converteRGBA(const unsigned char *rgb, int l, int a);
