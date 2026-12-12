@@ -1,0 +1,29 @@
+/* Mira: o bloco e o inimigo sob o centro da tela (percurso em grade),
+   o contorno do bloco e a edição do mundo (quebrar e colocar). */
+#ifndef MIRA_H
+#define MIRA_H
+
+#include "jogo.h"
+
+typedef struct {
+    int   acertou;                  /* 1 se há bloco dentro do alcance */
+    int   x, y, z;                  /* célula sólida atingida (quebrar) */
+    int   ax, ay, az;               /* célula vazia anterior (colocar) */
+    float distancia;                /* do início do raio até a célula, em blocos */
+} Alvo;
+
+extern Alvo alvo;                   /* resultado do quadro corrente */
+extern int  inimigoMirado;          /* índice do inimigo sob a mira, ou -1 */
+
+int  blocoSelecionavel(int tipo);
+int  percursoEmGrade(float ox, float oy, float oz, float dx, float dy, float dz,
+                     float inicio, float fim, Alvo *resultado);
+void raioDaMira(float *ox, float *oy, float *oz, float *dx, float *dy, float *dz,
+                float *inicio, float *fim);
+void atualizaMira(void);
+void desenhaContorno(void);
+void quebraBloco(void);
+void colocaBlocoMirado(void);
+void cliqueEdicao(int botao);
+
+#endif /* MIRA_H */

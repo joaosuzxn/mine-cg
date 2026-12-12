@@ -15,6 +15,7 @@
 #include "camera.h"
 #include "ceu.h"
 #include "render.h"
+#include "mira.h"
 
 /* ================================================================== */
 /* Declarações antecipadas                                            */
@@ -45,31 +46,6 @@ void s11_dano_jogador(int fatal);
 void s11_splash(float x, float y, float z);
 void s11_land(float x, float y, float z, int blocoPes);
 
-
-/*
- * Semana 9. Seleção do bloco sob a mira: percurso em grade, contorno e
- * a edição do mundo (quebrar e colocar).
- */
-typedef struct {
-    int   acertou;                  /* 1 se há bloco dentro do alcance */
-    int   x, y, z;                  /* célula sólida atingida (quebrar) */
-    int   ax, ay, az;               /* célula vazia anterior (colocar) */
-    float distancia;                /* do início do raio até a célula, em blocos */
-} Alvo;
-
-extern Alvo alvo;                   /* resultado do quadro corrente */
-extern int  inimigoMirado;          /* índice do inimigo sob a mira, ou -1 */
-
-int  blocoSelecionavel(int tipo);
-int  percursoEmGrade(float ox, float oy, float oz, float dx, float dy, float dz,
-                     float inicio, float fim, Alvo *resultado);
-void raioDaMira(float *ox, float *oy, float *oz, float *dx, float *dy, float *dz,
-                float *inicio, float *fim);
-void atualizaMira(void);
-void desenhaContorno(void);
-void quebraBloco(void);
-void colocaBlocoMirado(void);
-void cliqueEdicao(int botao);
 
 /*
  * Semana 9. Itens soltos e a contagem recolhida de cada tipo.
