@@ -4,7 +4,9 @@
 #include "corpo.h"
 #include "jogador.h"
 #include "camera.h"
-#include "declaracoes.h"   /* Inimigo, inimigos, s11_*, tituloSujo, itens */
+#include "itens.h"
+#include "inimigos.h"
+#include "declaracoes.h"   /* s11_break, s11_place, tituloSujo */
 
 /* ================================================================== */
 /* SELEÇÃO DE BLOCOS                                                  */

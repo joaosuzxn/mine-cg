@@ -4,7 +4,8 @@
 #include "jogador.h"
 #include "camera.h"
 #include "render.h"
-#include "declaracoes.h"   /* numInimigos, tituloSujo */
+#include "inimigos.h"
+#include "declaracoes.h"   /* tituloSujo */
 
 /* ================================================================== */
 /* JOGADOR                                                            */
