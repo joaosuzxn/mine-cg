@@ -12,6 +12,7 @@
 #include "corpo.h"
 #include "jogador.h"
 #include "iluminacao.h"
+#include "camera.h"
 
 /* ================================================================== */
 /* Declarações antecipadas                                            */
@@ -35,9 +36,6 @@ void desenhaOpacos(void);           /* passadas 1 (opacos) e 2 (recorte) */
 int  listaTransparentes(float olhoX, float olhoY, float olhoZ,
                         BlocoTransparente *lista);
 void desenhaTransparentes(void);    /* passada 3 (vidro e água) */
-
-/* 3. posição do olho da câmera */
-void posicaoDoOlho(float *x, float *y, float *z);
 
 /*
  * O cenário: a geração procedural (semente, ruído e oitavas), os
@@ -78,27 +76,12 @@ void desenhaBillboard(float meiaLargura, float base, float topo,
                       int texturizado, float s0, float t0, float lado);
 
 
-/*
- * Orientação do olhar, lente (projeção), posição da câmera em primeira
- * e terceira pessoa e desenho do personagem.
- */
-extern float yaw, pitch;            /* orientação do olhar, em graus */
-extern int   modoCamera;            /* PRIMEIRA_PESSOA ou TERCEIRA_PESSOA */
-
-extern int   larguraJanela, alturaJanela;
-extern int   projecaoOrtogonal;     /* 0 perspectiva, 1 ortográfica */
-extern float campoDeVisao;          /* graus */
-
-void aplicaProjecao(void);
-void redimensiona(int largura, int altura);
-void direcaoDoOlhar(float *dx, float *dy, float *dz);
 /* peças do boneco de desenhaJogador (jogador.c): ainda em mine.c, vão para
    render.h na Task 4 */
 void caixa(int tipo, float x, float y, float z,
            float largura, float altura, float profundidade);
 void membro(float x, float y, float angulo, float largura,
             int tipoCima, int tipoBaixo, float alturaBaixo);
-void posicionaCamera(void);
 
 /*
  * Semana 9. Seleção do bloco sob a mira: percurso em grade, contorno e
