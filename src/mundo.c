@@ -2,7 +2,10 @@
 #include "geracao.h"
 #include "mundo.h"
 #include "render.h"
-#include "declaracoes.h"   /* criaItem, blocoSolido, jogadorX/Y/Z, velocidadeY */
+#include "itens.h"
+#include "camera.h"
+#include "corpo.h"
+#include "jogador.h"
 
 /* ================================================================== */
 /* MUNDO                                                              */

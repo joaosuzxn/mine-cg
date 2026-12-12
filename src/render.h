@@ -33,7 +33,7 @@ void gravaListas(Pedaco *p);        /* só com USA_LISTAS */
 void sujaPedacoEVizinhos(int px, int pz);
 void sujaTodosOsPedacos(void);
 
-/* a cena em três passadas (ver desenha) */
+/* a cena em três passadas (ver desenha, em main.c) */
 void desenhaOpacos(void);           /* passadas 1 (opacos) e 2 (recorte) */
 int  listaTransparentes(float olhoX, float olhoY, float olhoZ,
                         BlocoTransparente *lista);

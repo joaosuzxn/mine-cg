@@ -6,7 +6,8 @@
 #include "camera.h"
 #include "itens.h"
 #include "inimigos.h"
-#include "declaracoes.h"   /* s11_break, s11_place, tituloSujo */
+#include "audio.h"
+#include "interface.h"
 
 /* ================================================================== */
 /* SELEÇÃO DE BLOCOS                                                  */

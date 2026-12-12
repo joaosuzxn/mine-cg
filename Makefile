@@ -56,9 +56,8 @@ VARIANTES = padrao= \
             sem-listas=-DUSA_LISTAS=0 \
             raio-3=-DRAIO_PEDACOS=3
 
-# Cabeçalhos dispensados do check-cabecalhos: declaracoes.h é a cópia provisória do bloco
-# de declarações antecipadas do mine.c original (tem `static`) e some com o último módulo
-CABECALHOS_ISENTOS = src/declaracoes.h
+# Cabeçalhos dispensados do check-cabecalhos (nenhum: o declaracoes.h provisório acabou)
+CABECALHOS_ISENTOS =
 
 .PHONY: all clean variantes check-cabecalhos check-funcoes
 

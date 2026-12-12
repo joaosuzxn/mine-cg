@@ -5,7 +5,7 @@
 #include "camera.h"
 #include "render.h"
 #include "inimigos.h"
-#include "declaracoes.h"   /* tituloSujo */
+#include "interface.h"
 
 /* ================================================================== */
 /* JOGADOR                                                            */

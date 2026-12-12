@@ -9,7 +9,8 @@
 #include "mira.h"
 #include "itens.h"
 #include "inimigos.h"
-#include "declaracoes.h"
+#include "audio.h"
+#include "interface.h"
 #include "entrada.h"
 
 /* Fonte do som da água: a superfície de água mais próxima do ouvinte,

@@ -4,7 +4,9 @@
 #include "render.h"
 #include "corpo.h"
 #include "jogador.h"
-#include "declaracoes.h"   /* s11_collect, tituloSujo */
+#include "audio.h"
+#include "interface.h"
+#include "mundo.h"
 
 /* ================================================================== */
 /* ITENS                                                              */

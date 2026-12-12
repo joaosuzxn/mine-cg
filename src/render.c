@@ -6,7 +6,7 @@
 #include "mundo.h"
 #include "jogador.h"
 #include "camera.h"
-#include "declaracoes.h"   /* S11_CAPACIDADE, s11_posicao_transparente, s11_draw_transparente */
+#include "audio.h"
 
 /* ================================================================== */
 /* DESENHO DA CENA                                                    */

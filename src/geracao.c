@@ -1,6 +1,6 @@
 #include "jogo.h"
 #include "geracao.h"
-#include "declaracoes.h"   /* localDe, colocaBloco */
+#include "mundo.h"
 
 /* ================================================================== */
 /* GERAÇÃO PROCEDURAL (semana 12)                                     */

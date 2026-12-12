@@ -1,7 +1,8 @@
 #include "jogo.h"
 #include "bloco.h"
 #include "texturas.h"
-#include "declaracoes.h"   /* aplicaMaterial, blocoNoMundo */
+#include "mundo.h"
+#include "iluminacao.h"
 
 /* ------------------------------------------------------------------ */
 /* Células por face (atlas)                                           */

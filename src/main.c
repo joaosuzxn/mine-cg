@@ -1,6 +1,17 @@
 #include "jogo.h"
-
-#include "declaracoes.h"
+#include "geracao.h"
+#include "texturas.h"
+#include "jogador.h"
+#include "iluminacao.h"
+#include "camera.h"
+#include "ceu.h"
+#include "render.h"
+#include "mira.h"
+#include "itens.h"
+#include "inimigos.h"
+#include "audio.h"
+#include "interface.h"
+#include "entrada.h"
 
 /* ================================================================== */
 /* QUADRO E PROGRAMA PRINCIPAL                                        */

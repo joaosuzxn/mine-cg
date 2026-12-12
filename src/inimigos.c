@@ -7,7 +7,8 @@
 #include "mira.h"
 #include "render.h"
 #include "ceu.h"
-#include "declaracoes.h"   /* s11_hit, s11_dano_jogador, tituloSujo */
+#include "audio.h"
+#include "interface.h"
 
 /* ================================================================== */
 /* INIMIGOS                                                           */
