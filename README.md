@@ -6,26 +6,33 @@ O vídeo não tem som; o áudio da semana 11 só se ouve rodando o jogo.
 
 Um jogo no estilo Minecraft feito em C com OpenGL, como material da disciplina de Computação Gráfica. Quase tudo usa o pipeline fixo; só a água e a fogueira usam shaders GLSL.
 
-O código do jogo está todo em um único arquivo, [`mine.c`](mine.c), comentado para ser lido do começo ao fim. O único outro código é o [`miniaudio.h`](miniaudio.h), biblioteca de áudio de terceiros (domínio público ou MIT-0), de um arquivo só.
+O código do jogo fica em [`src/`](src/), dividido em um arquivo por assunto (cada `.c` com o seu `.h`), todo comentado para ser lido do começo ao fim; o [`Makefile`](Makefile) compila tudo. O único outro código é o [`miniaudio.h`](miniaudio.h), biblioteca de áudio de terceiros (domínio público ou MIT-0), de um arquivo só.
 
-## Seções do `mine.c`
+## Arquivos do código
 
-| Seção | Conteúdo |
-|---|---|
-| Constantes e declarações antecipadas | Tipos de bloco, tamanho do mundo e dos pedaços, parâmetros do terreno, medidas do personagem; funções usadas antes de serem definidas |
-| TEXTURAS E TRANSPARÊNCIA | Atlas, célula de cada face, faces ocultas, casinha de vidro, passadas de desenho, plantas e itens como imagem |
-| ILUMINAÇÃO FIXA E DEMONSTRAÇÃO | Luz, materiais, sombreamento e a demonstração isolada (tecla I) |
-| TEXTURAS PROCEDURAIS E SHADERS GLSL | Texturas geradas no código (tecla X) e os shaders da água e do fogo |
-| MUNDO, GERAÇÃO PROCEDURAL e PEDAÇOS DO MUNDO | Desenho dos blocos, terreno por ruído a partir de uma semente, pedaços gerados e descartados em volta do personagem |
-| COLISÃO | Posição do personagem, colisão com o mundo e física vertical |
-| CÂMERA | Projeção, olhar, primeira e terceira pessoa, personagem, céu, sol, lua e luz do dia |
-| SELEÇÃO DE BLOCOS e EDIÇÃO DO MUNDO | Raio da mira, contorno, quebrar e colocar blocos |
-| ITENS e INIMIGOS | Itens soltos e recolhidos; zumbis, dano e combate |
-| DIA E NOITE | Quando é noite, a partir do ângulo do sol |
-| ÁUDIO E PARTÍCULAS | Sons dos eventos, passos, sons contínuos posicionais e partículas |
-| ENTRADA | Teclado, mouse e atualização de cada quadro |
-| MENU e MIRA E TÍTULO | Estados do jogo, menus, barra de itens, corações e informações em tela |
-| QUADRO E PROGRAMA PRINCIPAL | Desenho do quadro, FPS e `main` |
+Todo `.c` de `src/` começa incluindo `jogo.h`. Os arquivos estão na ordem em que o jogo é lido: do bloco até a tela.
+
+| Arquivo | Conteúdo | Aula |
+|---|---|---|
+| `jogo.h` | Constantes, tipos de bloco, tamanho do mundo e dos pedaços, parâmetros do terreno, medidas do personagem, macros `DEMO_*`, includes de cada plataforma | todas |
+| `bloco.c` | Cor e célula do atlas de cada face, faces ocultas, desenho do cubo | 1 a 4, texturas |
+| `texturas.c` | Leitor de PPM, atlas, texturas da interface, texturas procedurais (tecla X), shaders da água e do fogo | texturas, shaders |
+| `render.c` | Passadas de desenho, display lists por pedaço, fila ordenada de semitransparentes, billboards, plantas e itens como imagem | texturas, 8, 12 |
+| `iluminacao.c` | Luz, materiais, sombreamento e a demonstração isolada (tecla I) | iluminação |
+| `geracao.c` | Função de espalhamento, ruído de valor com oitavas, altura do terreno, vegetação | 12 |
+| `mundo.c` | Pedaços gerados e descartados, `blocoNoMundo` / `colocaBloco`, alterações do jogador, casinha de vidro, árvores, nuvens | 12 |
+| `corpo.c` | Colisão por caixa alinhada aos eixos e física vertical | 5, 9 |
+| `jogador.c` | Posição e vida do personagem, `moveJogador`, reaparecer, personagem articulado | 5 |
+| `camera.c` | Projeção, olhar, primeira e terceira pessoa, janela | 1 a 5 |
+| `ceu.c` | Ciclo de dia e noite, domo celeste, sol, lua, neblina, luz do dia, `ehNoite` | 8 |
+| `mira.c` | Raio da mira por percurso em grade, contorno, quebrar e colocar blocos | 9 |
+| `itens.c` | Itens soltos que caem e são recolhidos | 9 |
+| `inimigos.c` | Zumbis: surgir, perseguir, dano e combate | 9 |
+| `audio.c` | Sons dos eventos, passos, sons contínuos posicionais e partículas | 11 |
+| `entrada.c` | Teclado, mouse, cursor e atualização de cada quadro | 1 a 5 |
+| `interface.c` | Estados do jogo, menus, botões, mira, barra de itens, corações, informações em tela | 10 |
+| `main.c` | Desenho do quadro, contagem de FPS e `main` | 1 a 4 |
+| `miniaudio_impl.c` | Compila a implementação da miniaudio (vazio com `-DS11_SEM_AUDIO`) | 11 |
 
 ## O que tem no jogo
 
@@ -42,19 +49,19 @@ O código do jogo está todo em um único arquivo, [`mine.c`](mine.c), comentado
 
 | Semana | Conteúdo | Onde aparece no código |
 |---|---|---|
-| 1 a 4 | Janela, laço principal, tempo de quadro; primitivas e cor por face; cubo 3D, profundidade, descarte de faces, instâncias; perspectiva e câmera com `gluLookAt` | `main`, `desenha`, `desenhaBloco`, `blocoEm`, `aplicaProjecao`, `posicionaCamera` |
-| 5 | Teclado por estado, mouse com yaw e pitch, colisão por caixa alinhada aos eixos, primeira e terceira pessoa | `teclado`, `atualiza`, `posicaoLivre`, `moveJogador`, `movimentoMouse`, `desenhaJogador` |
-| Texturas e transparência | Atlas em PPM, `GL_NEAREST`, alfa por cor-chave, recorte nas folhas, mistura no vidro e na água com os semitransparentes ordenados, faces ocultas | `carregaAtlas`, `celulaDaFace`, `facesVisiveis`, `desenhaOpacos`, `desenhaTransparentes` |
-| Iluminação e shaders | Ambiente, difusa e especular; materiais; Gouraud e plano; luz pontual e direcional; água e fogo em GLSL | `inicializaIluminacao`, `aplicaMaterial`, `desenhaDemonstracao`, `inicializaShaders`, `desenhaAgua`, `desenhaFogo` |
-| 8 | Dia e noite, domo celeste, sol e lua, neblina, billboards, plantas em planos cruzados | `atualizaCeuELuz`, `desenhaDomo`, `desenhaItem`, `desenhaPlanta` |
-| 9 | Seleção por percurso em grade, quebrar e colocar, itens que caem, gravidade e pulo, inimigos | `percursoEmGrade`, `quebraBloco`, `colocaBlocoMirado`, `atualizaItens`, `atualizaInimigos` |
-| 10 | Interface 2D: menus como estados do jogo, botões com o mouse, mira, barra com miniaturas 3D, corações | `iniciaInterface`, `desenhaInterface`, `desenhaBarraItens`, `desenhaCoracoes` |
-| 11 | Áudio digital (miniaudio): sons de eventos com três variantes, passos por material, sons posicionais com atenuação pela distância, ouvinte na câmera; partículas em vetor fixo, desenhadas como billboards, na mesma fila ordenada do vidro e da fogueira | `s11_init`, `s11_update`, `tocarMaterial`, `fonteDeAgua`, `emitir`, `desenhaBillboard`, `desenhaTransparentes` |
-| 12 | Geração procedural: semente, função de espalhamento no lugar do `rand`, ruído de valor com oitavas, mapa de altura, vegetação, pedaços de 16 × 16 colunas gerados e descartados, alterações do jogador guardadas à parte, display lists por pedaço | `espalha`, `ruidoValor`, `ruidoOitavas`, `alturaDoTerreno`, `geraPedaco`, `atualizaPedacos`, `registraAlteracao`, `gravaListas` |
+| 1 a 4 | Janela, laço principal, tempo de quadro; primitivas e cor por face; cubo 3D, profundidade, descarte de faces, instâncias; perspectiva e câmera com `gluLookAt` | `main.c`: `main`, `desenha`; `bloco.c`: `desenhaBloco`; `mundo.c`: `blocoEm`; `camera.c`: `aplicaProjecao`, `posicionaCamera` |
+| 5 | Teclado por estado, mouse com yaw e pitch, colisão por caixa alinhada aos eixos, primeira e terceira pessoa | `entrada.c`: `teclado`, `atualiza`, `movimentoMouse`; `jogador.c`: `posicaoLivre`, `moveJogador`, `desenhaJogador` |
+| Texturas e transparência | Atlas em PPM, `GL_NEAREST`, alfa por cor-chave, recorte nas folhas, mistura no vidro e na água com os semitransparentes ordenados, faces ocultas | `texturas.c`: `carregaAtlas`; `bloco.c`: `celulaDaFace`, `facesVisiveis`; `render.c`: `desenhaOpacos`, `desenhaTransparentes` |
+| Iluminação e shaders | Ambiente, difusa e especular; materiais; Gouraud e plano; luz pontual e direcional; água e fogo em GLSL | `iluminacao.c`: `inicializaIluminacao`, `aplicaMaterial`, `desenhaDemonstracao`; `texturas.c`: `inicializaShaders`; `render.c`: `desenhaAgua`, `desenhaFogo` |
+| 8 | Dia e noite, domo celeste, sol e lua, neblina, billboards, plantas em planos cruzados | `ceu.c`: `atualizaCeuELuz`, `desenhaDomo`; `render.c`: `desenhaItem`, `desenhaPlanta` |
+| 9 | Seleção por percurso em grade, quebrar e colocar, itens que caem, gravidade e pulo, inimigos | `mira.c`: `percursoEmGrade`, `quebraBloco`, `colocaBlocoMirado`; `itens.c`: `atualizaItens`; `inimigos.c`: `atualizaInimigos` |
+| 10 | Interface 2D: menus como estados do jogo, botões com o mouse, mira, barra com miniaturas 3D, corações | `interface.c`: `iniciaInterface`, `desenhaInterface`, `desenhaBarraItens`, `desenhaCoracoes` |
+| 11 | Áudio digital (miniaudio): sons de eventos com três variantes, passos por material, sons posicionais com atenuação pela distância, ouvinte na câmera; partículas em vetor fixo, desenhadas como billboards, na mesma fila ordenada do vidro e da fogueira | `audio.c`: `s11_init`, `s11_update`, `tocarMaterial`, `fonteDeAgua`, `emitir`; `render.c`: `desenhaBillboard`, `desenhaTransparentes` |
+| 12 | Geração procedural: semente, função de espalhamento no lugar do `rand`, ruído de valor com oitavas, mapa de altura, vegetação, pedaços de 16 × 16 colunas gerados e descartados, alterações do jogador guardadas à parte, display lists por pedaço | `geracao.c`: `espalha`, `ruidoValor`, `ruidoOitavas`, `alturaDoTerreno`; `mundo.c`: `geraPedaco`, `atualizaPedacos`, `registraAlteracao`; `render.c`: `gravaListas` |
 
 ## Dependências
 
-- Compilador C (`gcc`)
+- Compilador C (`gcc` ou `clang`) e `make`
 - OpenGL, GLU, freeglut e GLEW
 
 É preciso usar a **freeglut**: a roda do mouse usa `glutMouseWheelFunc`, extensão dela (testado com a 3.4). Os shaders da água e do fogo precisam de OpenGL 2.0 ou mais; sem eles, o jogo avisa no terminal e desenha a água sem ondas. O áudio não precisa de nada instalado: a miniaudio já está no `miniaudio.h`.
@@ -75,30 +82,41 @@ sudo pacman -S gcc freeglut glew glu
 
 ## Como compilar e rodar
 
+O `Makefile` reconhece a plataforma sozinho (macOS, Linux ou Windows com MinGW) e compila `src/*.c` com `-Wall -Wextra`, sem otimização:
+
+```bash
+make                      # gera build/mine (build/mine.exe no Windows)
+./build/mine              # rode da pasta do projeto
+make BUILD=/outra/pasta   # compila em outra pasta
+make clean                # apaga a pasta de saída
+```
+
+Sem `make`, um comando só por plataforma (sem `-std=c99`, porque a miniaudio usa recursos de POSIX que o modo estrito esconde no Linux; o `make` compila só o jogo com `-std=c99`):
+
 **Linux**
 ```bash
-gcc mine.c -o mine -lGLEW -lGL -lGLU -lglut -lm -lpthread -ldl
+gcc src/*.c -I src -I . -o mine -lGLEW -lGL -lGLU -lglut -lm -lpthread -ldl
 ./mine
 ```
 
 **Windows (MinGW)**; o `windres` embute o ícone de `assets/minecraft.ico`:
 ```bash
 windres mine.rc -O coff -o mine.res.o
-gcc mine.c mine.res.o -o mine.exe -lglew32 -lfreeglut -lopengl32 -lglu32 -lwinmm -lole32 -luuid -lm
+gcc src/*.c mine.res.o -I src -I . -o mine.exe -lglew32 -lfreeglut -lopengl32 -lglu32 -lwinmm -lole32 -luuid -lm
 mine.exe
 ```
 
 **macOS**
 ```bash
-clang mine.c -o mine -framework OpenGL -framework GLUT -framework ApplicationServices -lpthread -lm
+clang src/*.c -I src -I . -o mine -framework OpenGL -framework GLUT -framework ApplicationServices -lpthread -lm
 ./mine
 ```
 
 Rode o jogo **de dentro da pasta do projeto**: ele lê da pasta atual o `atlas.ppm`, o `sol.ppm`, o `lua.ppm`, as imagens do menu em `assets/ui/` e os sons em `sons/`.
 
 - **Semente**: o primeiro argumento escolhe o mundo (`./mine 42`); sem ele, a semente é 35.
-- **Sem áudio**: `-DS11_SEM_AUDIO` compila sem a miniaudio; as partículas continuam.
-- **Terreno**: `-DFREQUENCIA=0.06`, `-DOITAVAS=1`, `-DRAIO_PEDACOS=3` mudam o relevo e quantos pedaços ficam em volta; `-DUSA_LISTAS=0` desliga as display lists, para comparar o FPS.
+- **Sem áudio**: `make DEFS=-DS11_SEM_AUDIO BUILD=build/sem-audio` compila sem a miniaudio; as partículas continuam.
+- **Terreno**: com `DEFS`, `-DFREQUENCIA=0.06`, `-DOITAVAS=1`, `-DRAIO_PEDACOS=3` mudam o relevo e quantos pedaços ficam em volta; `-DUSA_LISTAS=0` desliga as display lists, para comparar o FPS.
 
 ## Controles
 
@@ -134,7 +152,14 @@ Os blocos usam o atlas `atlas.ppm`: 64 × 64 pixels em células de 16 × 16. O m
 
 ## Demonstrações de erros (semanas 10 e 12)
 
-Cada defeito mostrado em aula é uma macro de compilação; sem nenhuma, o jogo é o correto. Compile com a macro, por exemplo `gcc mine.c -DDEMO_PCG_RAND=1 -o mine-espetos ...`, e rode da pasta do projeto.
+Cada defeito mostrado em aula é uma macro de compilação; sem nenhuma, o jogo é o correto. Compile com a macro em `DEFS`, numa pasta de saída própria (cada combinação de macros precisa de objetos próprios), e rode da pasta do projeto:
+
+```bash
+make DEFS="-DDEMO_PCG_RAND=1" BUILD=build/espetos
+./build/espetos/mine
+```
+
+`make variantes` compila de uma vez todas as macros desta tabela, mais `-DS11_SEM_AUDIO`, `-DUSA_LISTAS=0` e `-DRAIO_PEDACOS=3`, exigindo zero aviso.
 
 | Macro | O que mostra |
 |---|---|
