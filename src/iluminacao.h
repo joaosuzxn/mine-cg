@@ -5,11 +5,16 @@
 
 #include "jogo.h"
 
-extern int   modoDemonstracao;      /* 0: mundo; 1: cubo e coluna isolados */
-extern int   modoComponentesLuz;    /* 1: ambiente; 2: + difusa; 3: todas */
-extern int   modoLuzPontual;        /* 1: lâmpada pontual (tecla O); 0: sol ou lua */
-extern int   modoSombreamento;      /* GL_FLAT ou GL_SMOOTH */
-extern float anguloDemonstracao;    /* giro do cubo e da coluna, em graus */
+/* Estado da demonstração da tecla I (e da luz pontual da tecla O). */
+typedef struct {
+    int   ativa;                    /* 0: mundo; 1: cubo e coluna isolados */
+    int   componentesLuz;           /* 1: ambiente; 2: + difusa; 3: todas */
+    int   luzPontual;               /* 1: lâmpada pontual (tecla O); 0: sol ou lua */
+    int   sombreamento;             /* GL_FLAT ou GL_SMOOTH */
+    float angulo;                   /* giro do cubo e da coluna, em graus */
+} Demonstracao;
+
+extern Demonstracao demo;
 
 void atualizaComponentesLuz(void);
 void inicializaIluminacao(void);

@@ -10,11 +10,15 @@
 /* de gluLookAt, portanto fica fixa no cenário, não na câmera.        */
 /* ================================================================== */
 
-int modoDemonstracao = 0;          /* 0: mundo; 1: cubo e coluna isolados */
-int modoComponentesLuz = 3;        /* 1: ambiente; 2: ambiente+difusa; 3: todas */
-int modoLuzPontual = 0;             /* 1: lâmpada pontual sobre o mapa; 0: sol ou lua (direcional) */
-int modoSombreamento = GL_SMOOTH;  /* GL_FLAT ou GL_SMOOTH */
-float anguloDemonstracao = 0.0f;
+/* Estado da demonstração (declarado em iluminacao.h): começa no mundo,  */
+/* com as três componentes de luz, sol ou lua direcional e Gouraud.      */
+Demonstracao demo = {
+    .ativa = 0,
+    .componentesLuz = 3,
+    .luzPontual = 0,
+    .sombreamento = GL_SMOOTH,
+    .angulo = 0.0f
+};
 
 void atualizaComponentesLuz(void)
 {
@@ -28,9 +32,9 @@ void atualizaComponentesLuz(void)
 
     glLightfv(GL_LIGHT0, GL_AMBIENT, ambiente);
     glLightfv(GL_LIGHT0, GL_DIFFUSE,
-              modoComponentesLuz >= 2 ? difusa : desligada);
+              demo.componentesLuz >= 2 ? difusa : desligada);
     glLightfv(GL_LIGHT0, GL_SPECULAR,
-              modoComponentesLuz >= 3 ? especular : desligada);
+              demo.componentesLuz >= 3 ? especular : desligada);
 }
 
 void inicializaIluminacao(void)
@@ -56,7 +60,7 @@ void inicializaIluminacao(void)
     glLightf(GL_LIGHT0, GL_CONSTANT_ATTENUATION, atenuacao[0]);
     glLightf(GL_LIGHT0, GL_LINEAR_ATTENUATION, atenuacao[1]);
     glLightf(GL_LIGHT0, GL_QUADRATIC_ATTENUATION, atenuacao[2]);
-    glShadeModel(modoSombreamento);
+    glShadeModel(demo.sombreamento);
     atualizaComponentesLuz();
 }
 
@@ -65,7 +69,7 @@ void defineLuzDoCenario(void)
 {
     /* a lâmpada fica acima do relevo mais alto (semana 12) */
     const GLfloat posicao[] = { 8.0f, ALTURA_MUNDO - 6.0f, 8.0f,
-                                modoLuzPontual ? 1.0f : 0.0f };
+                                demo.luzPontual ? 1.0f : 0.0f };
     glLightfv(GL_LIGHT0, GL_POSITION, posicao);
 }
 
@@ -104,7 +108,7 @@ void aplicaMaterial(int tipo)
 static void desenhaColunaDemonstracao(float raio, float altura, int lados)
 {
     int i;
-    if (modoSombreamento == GL_SMOOTH) {
+    if (demo.sombreamento == GL_SMOOTH) {
         glBegin(GL_QUAD_STRIP);
         for (i = 0; i <= lados; i++) {
             float a = 2.0f * PI * (float)i / (float)lados;
@@ -140,14 +144,14 @@ void desenhaDemonstracao(void)
     const GLfloat semEmissao[] = {0,0,0,1};
     glDisable(GL_TEXTURE_2D);
     glEnable(GL_LIGHTING);
-    glShadeModel(modoSombreamento);
+    glShadeModel(demo.sombreamento);
 
     glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, render.emissaoDemo ? emissaoAmarela : semEmissao);
     /* Cubo: normais constantes por face; FLAT e SMOOTH ficam iguais. */
     glPushMatrix();
     glTranslatef(-1.45f, 0.0f, 0.0f);
     glTranslatef(0.0f, 0.5f, 0.0f);
-    glRotatef(anguloDemonstracao, 0.6f, 1.0f, 0.3f);
+    glRotatef(demo.angulo, 0.6f, 1.0f, 0.3f);
     glTranslatef(0.0f, -0.5f, 0.0f);
     glColor3f(0.85f, 0.38f, 0.20f);
     glutSolidCube(1.0);
@@ -158,7 +162,7 @@ void desenhaDemonstracao(void)
     glPushMatrix();
     glTranslatef(1.35f, 0.0f, 0.0f);
     glTranslatef(0.0f, 1.25f, 0.0f);
-    glRotatef(anguloDemonstracao, 0.0f, 1.0f, 0.0f);
+    glRotatef(demo.angulo, 0.0f, 1.0f, 0.0f);
     glTranslatef(0.0f, -1.25f, 0.0f);
     glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, materialAmbiente);
     glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, materialDifuso);

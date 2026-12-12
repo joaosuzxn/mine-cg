@@ -132,7 +132,7 @@ void atualizaCeuELuz(void)
     am4[0] = amb.r; am4[1] = amb.g; am4[2] = amb.b; am4[3] = 1.0f;
     neb[0] = ceu.horizonte.r; neb[1] = ceu.horizonte.g; neb[2] = ceu.horizonte.b; neb[3] = 1.0f;
 
-    if (modoLuzPontual) {                               /* tecla O: a lâmpada */
+    if (demo.luzPontual) {                              /* tecla O: a lâmpada */
         defineLuzDoCenario();
         dif[0] = dif[1] = dif[2] = 0.9f;
     } else {
@@ -140,8 +140,8 @@ void atualizaCeuELuz(void)
     }
     /* teclas 1, 2 e 3 na demonstração: só ambiente, + difusa, + especular */
     esp[0] = dif[0] * 0.85f; esp[1] = dif[1] * 0.85f; esp[2] = dif[2] * 0.85f; esp[3] = 1.0f;
-    if (modoComponentesLuz < 3) esp[0] = esp[1] = esp[2] = 0.0f;
-    if (modoComponentesLuz < 2) dif[0] = dif[1] = dif[2] = 0.0f;
+    if (demo.componentesLuz < 3) esp[0] = esp[1] = esp[2] = 0.0f;
+    if (demo.componentesLuz < 2) dif[0] = dif[1] = dif[2] = 0.0f;
     glLightfv(GL_LIGHT0, GL_DIFFUSE, dif);
     glLightfv(GL_LIGHT0, GL_SPECULAR, esp);
     ceu.brilho = 0.25f + 0.75f * t;                    /* para o shader da água */

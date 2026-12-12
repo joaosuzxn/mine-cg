@@ -38,7 +38,7 @@ void desenha(void)
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
 
-    if (modoDemonstracao) {
+    if (demo.ativa) {
         /* A demonstração usa uma câmera própria, sem alterar a câmera do jogo. */
         glMatrixMode(GL_PROJECTION);
         glPushMatrix();
@@ -50,10 +50,10 @@ void desenha(void)
         gluLookAt(0.0, 2.8, 8.0, 0.0, 1.2, 0.0, 0.0, 1.0, 0.0);
         {
             const GLfloat posicaoDemo[] = { -3.0f, 6.0f, 5.0f,
-                                             modoLuzPontual ? 1.0f : 0.0f };
+                                             demo.luzPontual ? 1.0f : 0.0f };
             const GLfloat difusaDemo[] = { 0.90f, 0.90f, 0.90f, 1.0f };
             glLightfv(GL_LIGHT0, GL_POSITION, posicaoDemo);
-            if (modoComponentesLuz >= 2)
+            if (demo.componentesLuz >= 2)
                 glLightfv(GL_LIGHT0, GL_DIFFUSE, difusaDemo);
         }
         glDisable(GL_FOG);                  /* a neblina é só do mundo */

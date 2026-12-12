@@ -132,8 +132,8 @@ void teclado(unsigned char tecla, int x, int y)
         case 27:  abreMenu(); break;        /* ESC: menu de pausa */
         case '1': case '2': case '3': case '4': case '5':
         case '6': case '7': case '8': case '9':
-            if (modoDemonstracao && tecla <= '3') {  /* na demonstração: luz */
-                modoComponentesLuz = tecla - '0';
+            if (demo.ativa && tecla <= '3') {  /* na demonstração: luz */
+                demo.componentesLuz = tecla - '0';
                 atualizaComponentesLuz();
                 break;
             }
@@ -146,21 +146,21 @@ void teclado(unsigned char tecla, int x, int y)
             aplicaProjecao();
             break;
         case 'i':
-            modoDemonstracao = !modoDemonstracao;
+            demo.ativa = !demo.ativa;
             break;
         case 'o':
-            modoLuzPontual = !modoLuzPontual;
+            demo.luzPontual = !demo.luzPontual;
             break;
         case 'e':
             render.emissaoDemo = !render.emissaoDemo;
             break;
         case 'f':
-            modoSombreamento = GL_FLAT;
-            glShadeModel(modoSombreamento);
+            demo.sombreamento = GL_FLAT;
+            glShadeModel(demo.sombreamento);
             break;
         case 'g':
-            modoSombreamento = GL_SMOOTH;
-            glShadeModel(modoSombreamento);
+            demo.sombreamento = GL_SMOOTH;
+            glShadeModel(demo.sombreamento);
             break;
         case 'v':
             camera.modo = (camera.modo == PRIMEIRA_PESSOA) ? TERCEIRA_PESSOA
@@ -406,9 +406,9 @@ static void atualizaJogo(void)
     }
 #endif
 
-    if (modoDemonstracao) {
-        anguloDemonstracao += 35.0f * dt;
-        if (anguloDemonstracao >= 360.0f) anguloDemonstracao -= 360.0f;
+    if (demo.ativa) {
+        demo.angulo += 35.0f * dt;
+        if (demo.angulo >= 360.0f) demo.angulo -= 360.0f;
         glutPostRedisplay();
         return;
     }
@@ -494,7 +494,7 @@ void atualiza(void)
 
     entrada.dtDoQuadro = 0.0f;
     atualizaJogo();
-    if (ui.estado != ESTADO_JOGANDO || modoDemonstracao) {
+    if (ui.estado != ESTADO_JOGANDO || demo.ativa) {
         s11_audio_pause();
         return;
     }
