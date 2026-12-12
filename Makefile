@@ -22,6 +22,10 @@ CFLAGS  = $(STD) -Wall -Wextra -MMD -MP -I src -I . $(DEFS)
 
 # Plataforma: Windows (MinGW), macOS ou Linux, com as bibliotecas de cada uma
 ifeq ($(OS),Windows_NT)
+  # O make já define CC=cc, e o MinGW-w64 só tem gcc.exe; sem isso o link falha no Windows
+  ifeq ($(origin CC),default)
+    CC = gcc
+  endif
   EXE   = $(BUILD)/mine.exe
   LIBS  = -lglew32 -lfreeglut -lopengl32 -lglu32 -lwinmm -lole32 -luuid -lm
   RECURSO = $(BUILD)/obj/mine.res.o
@@ -73,7 +77,7 @@ $(BUILD)/obj/%.o: src/%.c
 # A miniaudio usa recursos de POSIX que o modo estrito do C99 esconde no Linux
 $(BUILD)/obj/miniaudio_impl.o: STD =
 
-$(BUILD)/obj/mine.res.o: mine.rc resource.h
+$(BUILD)/obj/mine.res.o: mine.rc resource.h assets/minecraft.ico
 	@mkdir -p $(BUILD)/obj
 	windres mine.rc -O coff -o $@
 

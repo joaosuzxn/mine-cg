@@ -21,7 +21,7 @@ Todo `.c` de `src/` começa incluindo `jogo.h`. Os arquivos estão na ordem em q
 | `iluminacao.c` | `Demonstracao demo`: estado da tecla I. Luz, materiais, sombreamento e a demonstração isolada (tecla I) | iluminação |
 | `geracao.c` | Função de espalhamento, ruído de valor com oitavas, altura do terreno, vegetação | 12 |
 | `mundo.c` | `Mundo mundo`: pedaços, alterações e semente. Pedaços gerados e descartados, `blocoNoMundo` / `colocaBloco`, alterações do jogador, casinha de vidro, árvores, nuvens | 12 |
-| `corpo.c` | `Corpo`, o corpo comum de tudo que se move: colisão por caixa alinhada aos eixos e física vertical (`moveCorpo`) | 5, 9 |
+| `corpo.c` | `Corpo`, o corpo comum de tudo que se move: colisão por caixa alinhada aos eixos e movimento com colisão (`moveCorpo`); a gravidade fica em quem chama | 5, 9 |
 | `jogador.c` | `Jogador jogador`: corpo, vida, barra de itens e caminhada. Posição e vida do personagem, `moveJogador`, reaparecer, personagem articulado | 5 |
 | `camera.c` | `Camera camera` e `Janela janela`. Projeção, olhar, primeira e terceira pessoa, janela | 1 a 5 |
 | `ceu.c` | `Ceu ceu`: relógio do dia, cores e texturas dos astros. Ciclo de dia e noite, domo celeste, sol, lua, neblina, luz do dia, `ehNoite` | 8 |
@@ -83,7 +83,7 @@ sudo apt install build-essential freeglut3-dev libglew-dev
 sudo pacman -S gcc freeglut glew glu
 ```
 
-**Windows**: MinGW com freeglut e GLEW.
+**Windows**: MinGW com freeglut e GLEW. O `make` usa receitas de shell POSIX (`mkdir -p`, `rm -rf`, `for`): rode-o no shell MSYS2 MINGW64 ou no Git Bash, não no `cmd` nem no PowerShell.
 
 **macOS**: usa a GLUT e o OpenGL do sistema. Essa GLUT não tem a roda do mouse, então a barra de itens é escolhida só pelas teclas 1 a 9.
 
