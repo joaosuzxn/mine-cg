@@ -636,6 +636,12 @@ const char *nomeDoTipo(int tipo)
         case ZUMBI_PELE: return "Carne";
         case PLANTA: return "Muda";
         case MACA:   return "Maca";
+        case MINERIO_DIAMANTE: return "Minerio de diamante";
+        case TERRACOTA:        return "Terracota";
+        case OBSIDIANA:        return "Obsidiana";
+        case CHAPEU_COGUMELO:  return "Chapeu de cogumelo";
+        case CAULE_COGUMELO:   return "Caule de cogumelo";
+        case CERCA:            return "Cerca";
         default:     return "?";
     }
 }

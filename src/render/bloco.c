@@ -44,6 +44,12 @@ int celulaDaFace(int tipo, int face)
         case VIDRO: return CEL_VIDRO;
         case AREIA: return CEL_AREIA;
         case NEVE:  return CEL_NEVE;
+        case MINERIO_DIAMANTE: return CEL_DIAMANTE;
+        case TERRACOTA:        return CEL_TERRACOTA;
+        case OBSIDIANA:        return CEL_OBSIDIANA;
+        case CHAPEU_COGUMELO:  return CEL_CHAPEU;
+        case CAULE_COGUMELO:   return CEL_CAULE;
+        case CERCA:            return CEL_CERCA;
         default:    return SEM_TEXTURA;
     }
 }
@@ -69,7 +75,7 @@ void coordenadasDaCelula(int celula, float *s0, float *t0, float *lado)
 
 /* ------------------------------------------------------------------ */
 /* Transparência: dois casos distintos                                */
-/*   recorte            folhas: cada texel é totalmente opaco ou      */
+/*   recorte            folhas e cerca: cada texel é totalmente opaco ou      */
 /*                      totalmente transparente (os vazados)          */
 /*   semitransparência  vidro e água: a cor do bloco é misturada à    */
 /*                      cor do que está atrás, na proporção do alfa   */
@@ -78,7 +84,7 @@ void coordenadasDaCelula(int celula, float *s0, float *t0, float *lado)
 
 int passadaDoBloco(int tipo)
 {
-    if (tipo == FOLHA || tipo == PLANTA)
+    if (tipo == FOLHA || tipo == PLANTA || tipo == CERCA)
         return PASSADA_RECORTE;
 
     if (tipo == VIDRO || tipo == AGUA)

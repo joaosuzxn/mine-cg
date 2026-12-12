@@ -10,7 +10,7 @@
 /* Estado do desenho: texturas, shaders GLSL e a emissão da demonstração. */
 typedef struct {
     GLuint atlas;                   /* objeto de textura do atlas */
-    GLuint texturasBlocos[18];      /* texturas procedurais, uma por tipo de bloco */
+    GLuint texturasBlocos[NUM_TIPOS];      /* texturas procedurais, uma por tipo de bloco */
     int    usaTexturasProcedurais;  /* tecla X; 0: atlas */
     GLuint programaAgua, programaFogo;          /* 0 sem shaders */
     GLint  tempoAguaLoc, tempoFogoLoc, luzAguaLoc;  /* uniforms; -1 sem shaders */

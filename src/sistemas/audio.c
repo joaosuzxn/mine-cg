@@ -97,8 +97,10 @@ static void tocarVar(const char *prefixo)
 static const char *materialSom(int tipo)
 {
     switch (tipo) {
-        case PEDRA:  return "pedra";
-        case TRONCO: return "madeira";
+        case PEDRA: case MINERIO_DIAMANTE: case TERRACOTA: case OBSIDIANA:
+            return "pedra";
+        case TRONCO: case CAULE_COGUMELO: case CHAPEU_COGUMELO: case CERCA:
+            return "madeira";
         case AREIA:  return "areia";
         case NEVE:   return "neve";
         case VIDRO:  return "vidro";

@@ -227,7 +227,13 @@
 #define ZUMBI_CALCA  21
 #define ZUMBI_DANO   22 /* o inimigo todo fica vermelho ao ser atingido */
 #define MACA         23 /* item: maçã, só aparece solta no chão          */
-#define NUM_TIPOS    24 /* tamanho dos vetores indexados pelo tipo */
+#define MINERIO_DIAMANTE 24 /* pedra com cristais, aparece nos andares baixos */
+#define TERRACOTA        25
+#define OBSIDIANA        26
+#define CHAPEU_COGUMELO  27
+#define CAULE_COGUMELO   28
+#define CERCA            29 /* recorte, como a folha: os vãos são vazados */
+#define NUM_TIPOS    30 /* tamanho dos vetores indexados pelo tipo */
 
 /* Em que passada de desenho cada tipo entra (ver desenhaOpacos):
    opacos primeiro, depois o recorte (folhas, com vazados) e por último
@@ -290,7 +296,8 @@
 /* Uma única imagem com a aparência de todas as faces, dividida em    */
 /* CELULAS_POR_LADO x CELULAS_POR_LADO células de mesmo tamanho. Cada */
 /* CEL_ é o índice de uma célula, contado da esquerda para a direita  */
-/* e de cima para baixo. O atlas é gerado por tools/atlas/gera-atlas.py. */
+/* e de cima para baixo. O atlas é gerado por                         */
+/* tools/atlas/gera-atlas.py.                                         */
 /* ------------------------------------------------------------------ */
 
 #define ARQUIVO_ATLAS    "atlas.ppm"

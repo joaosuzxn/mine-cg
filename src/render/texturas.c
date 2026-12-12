@@ -36,7 +36,7 @@ unsigned char *lerPPM(const char *nome, int *l, int *a)
 
     if (f == NULL) return NULL;
     /* o teto nas medidas impede que a conta do malloc estoure com um
-       cabeçalho absurdo; o atlas tem 64 x 64 */
+       cabeçalho absurdo; o atlas tem 128 x 128 (8 x 8 células) */
     if (fscanf(f, "P6 %d %d %d", l, a, &max) != 3 || max != 255 ||
         *l <= 0 || *a <= 0 || *l > 4096 || *a > 4096) {
         fclose(f);
@@ -195,6 +195,8 @@ int texturaDoBloco(int tipo)
     switch (tipo) {
         case GRAMA: case TERRA: case PEDRA: case TRONCO:
         case FOLHA: case AREIA: case NEVE: case NUVEM:
+        case MINERIO_DIAMANTE: case TERRACOTA: case OBSIDIANA:
+        case CHAPEU_COGUMELO: case CAULE_COGUMELO: case CERCA:
             return tipo;
         default: return -1;
     }
@@ -210,13 +212,21 @@ static void corBaseTextura(int tipo, int *r, int *g, int *b)
         case FOLHA: *r=45; *g=112; *b=38; break;
         case AREIA: *r=218; *g=199; *b=135; break;
         case NEVE: *r=225; *g=238; *b=248; break;
+        case MINERIO_DIAMANTE: *r=112; *g=116; *b=122; break;
+        case TERRACOTA: *r=160; *g=82; *b=45; break;
+        case OBSIDIANA: *r=25; *g=18; *b=38; break;
+        case CHAPEU_COGUMELO: *r=175; *g=30; *b=30; break;
+        case CAULE_COGUMELO: *r=215; *g=205; *b=180; break;
+        case CERCA: *r=150; *g=110; *b=60; break;
         default: *r=220; *g=232; *b=240; break;
     }
 }
 
 void inicializaTexturas(void)
 {
-    const int tipos[] = {GRAMA,TERRA,PEDRA,TRONCO,FOLHA,AREIA,NEVE,NUVEM};
+    const int tipos[] = {GRAMA,TERRA,PEDRA,TRONCO,FOLHA,AREIA,NEVE,NUVEM,
+                         MINERIO_DIAMANTE,TERRACOTA,OBSIDIANA,CHAPEU_COGUMELO,
+                         CAULE_COGUMELO,CERCA};
     unsigned char pixels[16*16*4];
     int t,x,y,k;
     for (t=0; t<(int)(sizeof(tipos)/sizeof(tipos[0])); ++t) {
