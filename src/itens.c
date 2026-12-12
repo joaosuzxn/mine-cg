@@ -12,22 +12,22 @@
 /* ITENS                                                              */
 /*                                                                    */
 /* Quebrar um bloco solta um item: um cubo pequeno e giratório, do    */
-/* mesmo tipo, guardado no vetor itens[]. Ele cai com a mesma física  */
+/* mesmo tipo, guardado em itens.lista[]. Ele cai com a mesma física  */
 /* do personagem (sem pulo) e é recolhido quando o personagem chega   */
 /* perto: sai do vetor e o contador do tipo aumenta.                  */
 /* ================================================================== */
 
 
-Item itens[MAX_ITENS];
-int  numItens = 0;
+/* Os itens soltos e quantos há; vetor cheio descarta o novo (criaItem). */
+Itens itens = { .num = 0 };
 
 /* x e z são o centro; y, a base do cubo */
 void criaItem(int tipo, float x, float y, float z)
 {
     Item *it;
 
-    if (numItens >= MAX_ITENS) return;      /* vetor cheio: o item se perde */
-    it = &itens[numItens++];
+    if (itens.num >= MAX_ITENS) return;      /* vetor cheio: o item se perde */
+    it = &itens.lista[itens.num++];
     it->corpo.x = x;  it->corpo.y = y;  it->corpo.z = z;
     it->corpo.vy = 0.0f;
     it->corpo.largura = LADO_ITEM;  it->corpo.altura = LADO_ITEM;
@@ -44,8 +44,8 @@ void atualizaItens(float dt)
 {
     int i = 0;
 
-    while (i < numItens) {
-        Item *it = &itens[i];
+    while (i < itens.num) {
+        Item *it = &itens.lista[i];
         int b, tentativas = 0;
         float dx, dy, dz;
 
@@ -71,7 +71,7 @@ void atualizaItens(float dt)
             s11_collect(it->corpo.x, it->corpo.y, it->corpo.z);
             contagem[it->tipo]++;
             ui.tituloSujo = 1;
-            itens[i] = itens[--numItens];   /* sai do vetor; não avança i */
+            itens.lista[i] = itens.lista[--itens.num];   /* sai do vetor; não avança i */
         } else {
             i++;
         }
@@ -88,8 +88,8 @@ void desenhaItens(void)
     glEnable(GL_ALPHA_TEST);
     glAlphaFunc(GL_GREATER, 0.1f);
 
-    for (i = 0; i < numItens; i++) {
-        const Item *it = &itens[i];
+    for (i = 0; i < itens.num; i++) {
+        const Item *it = &itens.lista[i];
         float flutua = 0.1f + 0.05f * sinf(3.0f * it->idade);
 
         if (it->tipo == PLANTA || it->tipo == MACA) {   /* imagem (semana 8) */

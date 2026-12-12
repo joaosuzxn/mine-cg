@@ -11,8 +11,12 @@ typedef struct {
     int   tipo;
 } Item;
 
-extern Item itens[MAX_ITENS];
-extern int  numItens;
+typedef struct {
+    Item lista[MAX_ITENS];
+    int  num;
+} Itens;
+
+extern Itens itens;
 
 void criaItem(int tipo, float x, float y, float z);
 void atualizaItens(float dt);
