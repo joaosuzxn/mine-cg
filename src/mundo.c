@@ -1,0 +1,507 @@
+#include "jogo.h"
+#include "geracao.h"
+#include "mundo.h"
+#include "declaracoes.h"   /* criaItem, blocoSolido, jogadorX/Y/Z, velocidadeY */
+
+/* ================================================================== */
+/* MUNDO                                                              */
+/*                                                                    */
+/* O cenário: cores e desenho dos blocos, o mapa de alturas, a matriz */
+/* 3D do mundo, a construção do terreno, da árvore, das nuvens e da   */
+/* casinha de vidro. O desenho da cena em três passadas fica em       */
+/* TEXTURAS E TRANSPARÊNCIA (src/mine.c).                             */
+/* ================================================================== */
+
+
+/* ================================================================== */
+/* PEDAÇOS DO MUNDO (semana 12)                                       */
+/*                                                                    */
+/* Uma matriz infinita não existe. O mundo é dividido em pedaços de   */
+/* LADO_PEDACO x LADO_PEDACO colunas, cada um com a sua matriz        */
+/* [x][y][z]. Só os pedaços em volta do personagem existem na         */
+/* memória, numa tabela; a cada quadro, os que saíram do raio são     */
+/* descartados e os que entraram são gerados. Vista de cima, com      */
+/* RAIO_PEDACOS = 2 (J é o pedaço do personagem):                     */
+/*                                                                    */
+/*      .  .  .  .  .                                                 */
+/*      .  .  .  .  .       25 pedaços ativos; ao andar para a        */
+/*      .  .  J  .  .       direita, a coluna da esquerda sai e uma   */
+/*      .  .  .  .  .       nova entra pela direita                   */
+/*      .  .  .  .  .                                                 */
+/*                                                                    */
+/* Um pedaço descartado volta idêntico porque é recalculado pela      */
+/* semente. Só o que o jogador MUDOU (blocos quebrados e colocados)   */
+/* precisa ser guardado à parte: as alterações.                       */
+/* ================================================================== */
+
+Pedaco pedacos[MAX_PEDACOS];            /* a tabela dos pedaços ativos */
+static Pedaco *pedacoGerando = NULL;    /* durante geraPedaco: onde gravar */
+
+/* ------------------------------------------------------------------ */
+/* Conversão mundo -> pedaço. O índice do pedaço é a divisão por 16   */
+/* arredondada PARA BAIXO; a posição local é o que sobra, 0..15.      */
+/*                                                                    */
+/*   coluna c     -17   -16    -1     0    15    16                   */
+/*   pedaço        -2    -1    -1     0     0     1                   */
+/*   local         15     0    15     0    15     0                   */
+/*                                                                    */
+/* Em C, a divisão inteira arredonda RUMO A ZERO: -1 / 16 dá 0, e as  */
+/* colunas -1 e 0 cairiam no mesmo pedaço (coluna duplicada perto da  */
+/* origem). Por isso as negativas são tratadas à parte.               */
+/* ------------------------------------------------------------------ */
+
+int pedacoDe(int c)
+{
+#if DEMO_PCG_TRUNCA
+    return c / LADO_PEDACO;     /* DEFEITO: trunca rumo a zero */
+#else
+    return c >= 0 ? c / LADO_PEDACO : (c + 1) / LADO_PEDACO - 1;
+#endif
+}
+
+int localDe(int c)
+{
+    int r = c % LADO_PEDACO;    /* em C, -1 % 16 dá -1 */
+    return r < 0 ? r + LADO_PEDACO : r;     /* sempre 0..15 */
+}
+
+/* Busca o pedaço (px, pz) na tabela; NULL se não está gerado. A busca
+   é linear (são poucos); guarda o último achado, que quase sempre é o
+   da próxima consulta (blocos vizinhos). */
+Pedaco *pedacoEm(int px, int pz)
+{
+    static int ultimo = 0;
+    int i;
+
+    if (pedacos[ultimo].ativo &&
+        pedacos[ultimo].px == px && pedacos[ultimo].pz == pz)
+        return &pedacos[ultimo];
+
+    for (i = 0; i < MAX_PEDACOS; i++)
+        if (pedacos[i].ativo && pedacos[i].px == px && pedacos[i].pz == pz) {
+            ultimo = i;
+            return &pedacos[i];
+        }
+    return NULL;
+}
+
+/* ------------------------------------------------------------------ */
+/* Acesso à matriz, sempre em coordenadas de MUNDO. As três funções   */
+/* mantêm o nome e a assinatura de antes da semana 12; só passam a    */
+/* converter mundo -> pedaço. Assim o resto do jogo (faces ocultas,   */
+/* colisão, mira, edição) não precisou mudar.                         */
+/* ------------------------------------------------------------------ */
+
+/* 1 se (x, y, z) está num pedaço gerado e dentro da altura */
+int dentroDoMundo(int x, int y, int z)
+{
+    return y >= 0 && y < ALTURA_MUNDO &&
+           pedacoEm(pedacoDe(x), pedacoDe(z)) != NULL;
+}
+
+/* Grava um bloco. Durante a geração, grava SÓ no pedaço em geração e
+   ignora o que cai fora dele: é o que recorta a copa de uma árvore
+   plantada perto da borda (a outra parte aparece quando o vizinho for
+   gerado, igual, porque a decisão é determinística). */
+void colocaBloco(int tipo, int x, int y, int z)
+{
+    Pedaco *p;
+
+    if (y < 0 || y >= ALTURA_MUNDO) return;
+
+    if (pedacoGerando) {
+        p = pedacoGerando;
+        if (x <  p->px * LADO_PEDACO || x >= (p->px + 1) * LADO_PEDACO ||
+            z <  p->pz * LADO_PEDACO || z >= (p->pz + 1) * LADO_PEDACO)
+            return;                         /* fora do pedaço em geração */
+    } else {
+        p = pedacoEm(pedacoDe(x), pedacoDe(z));
+        if (!p) return;                     /* pedaço não gerado */
+        sujaPedacoEVizinhos(p->px, p->pz);  /* edição: regravar o desenho */
+    }
+    p->blocos[localDe(x)][y][localDe(z)] = (unsigned char)tipo;
+}
+
+/* Lê um bloco; fora do mundo gerado não há bloco */
+int blocoNoMundo(int x, int y, int z)
+{
+    Pedaco *p;
+
+    if (y < 0 || y >= ALTURA_MUNDO) return VAZIO;
+    p = pedacoEm(pedacoDe(x), pedacoDe(z));
+    if (!p) return VAZIO;
+    return p->blocos[localDe(x)][y][localDe(z)];
+}
+
+/* y do bloco mais alto da coluna (sem contar nuvens e plantas), ou -1
+   se a coluna está vazia ou o pedaço não está gerado */
+int topoDaColuna(int x, int z)
+{
+    int y;
+
+    for (y = ALTURA_MUNDO - 1; y >= 0; y--) {
+        int tipo = blocoNoMundo(x, y, z);
+        if (tipo != VAZIO && tipo != NUVEM && tipo != PLANTA) return y;
+    }
+    return -1;
+}
+
+/* ------------------------------------------------------------------ */
+/* Árvore no formato do Minecraft, plantada no quadrado (x, z).       */
+/* Primeiro descobre a altura do chão ali, para a árvore nascer em    */
+/* cima da grama. Depois empilha, a partir do chão:                   */
+/*                                                                    */
+/*   chao+7          F            1 folha no topo                     */
+/*   chao+6       F  F  F         camada 3 x 3                        */
+/*   chao+5    F  F  T  F  F      camada 5 x 5, tronco no meio        */
+/*   chao+4    F  F  T  F  F      camada 5 x 5, tronco no meio        */
+/*   chao+3          T                                                */
+/*   chao+2          T                                                */
+/*   chao+1          T            tronco: 5 blocos                    */
+/*   chao      (grama do mapa)                                        */
+/*                                                                    */
+/* dx e dz são deslocamentos em relação ao tronco: dx = -2 é dois     */
+/* blocos à esquerda, dx = 2 é dois à direita, e assim por diante.    */
+/* ------------------------------------------------------------------ */
+
+void arvoreEm(int x, int z)
+{
+    int chao = alturaDoTerreno(x, z);
+    int y, dx, dz;
+
+    /* tronco: mesma posição (x, z), subindo 5 andares */
+    for (y = chao + 1; y <= chao + 5; y++)
+        colocaBloco(TRONCO, x, y, z);
+
+    /* duas camadas largas de folhas, de 2 para cada lado do tronco */
+    for (y = chao + 4; y <= chao + 5; y++)
+        for (dx = -2; dx <= 2; dx++)
+            for (dz = -2; dz <= 2; dz++)
+                if (dx != 0 || dz != 0)     /* pula o centro: ali está o tronco */
+                    colocaBloco(FOLHA, x + dx, y, z + dz);
+
+    /* camada menor, de 1 para cada lado; o tronco já acabou, então o
+       centro também recebe folha */
+    for (dx = -1; dx <= 1; dx++)
+        for (dz = -1; dz <= 1; dz++)
+            colocaBloco(FOLHA, x + dx, chao + 6, z + dz);
+
+    /* folha do topo, bem em cima do tronco */
+    colocaBloco(FOLHA, x, chao + 7, z);
+}
+
+/* ------------------------------------------------------------------ */
+/* Nuvem: uma placa retangular de blocos brancos, sempre na altura    */
+/* y = ALTURA_NUVEM, como as nuvens achatadas do Minecraft.           */
+/*   (x, z)    canto da nuvem no mapa                                 */
+/*   largura   quantos blocos ela ocupa em x                          */
+/*   fundo     quantos blocos ela ocupa em z                          */
+/* Exemplo: nuvemEm(1, 2, 5, 3) ocupa x de 1 a 5 e z de 2 a 4.        */
+/* ------------------------------------------------------------------ */
+
+void nuvemEm(int x, int z, int largura, int fundo)
+{
+    int dx, dz;
+
+    for (dx = 0; dx < largura; dx++)
+        for (dz = 0; dz < fundo; dz++)
+            colocaBloco(NUVEM, x + dx, ALTURA_NUVEM, z + dz);
+}
+
+/* ------------------------------------------------------------------ */
+/* Alterações do jogador, guardadas à parte. O terreno, as árvores e  */
+/* as flores voltam iguais ao regerar um pedaço; o que o jogador      */
+/* quebrou ou colocou, não. Por isso só isso é guardado: uma lista de */
+/* (posição, tipo novo), reaplicada no fim de geraPedaco. Guardar só  */
+/* as diferenças gasta muito menos memória que guardar os pedaços.    */
+/* ------------------------------------------------------------------ */
+
+#define MAX_ALTERACOES 4096
+
+typedef struct {
+    int x, y, z;                /* posição no mundo */
+    unsigned char tipo;         /* o que ficou ali (VAZIO se quebrou) */
+} Alteracao;
+
+static Alteracao alteracoes[MAX_ALTERACOES];
+static int numAlteracoes = 0;
+
+/* Registra que (x, y, z) passou a ser tipo; se a posição já foi
+   alterada antes, só troca o tipo */
+void registraAlteracao(int x, int y, int z, int tipo)
+{
+    int i;
+
+    for (i = 0; i < numAlteracoes; i++)
+        if (alteracoes[i].x == x && alteracoes[i].y == y && alteracoes[i].z == z) {
+            alteracoes[i].tipo = (unsigned char)tipo;
+            return;
+        }
+
+    if (numAlteracoes >= MAX_ALTERACOES) {
+        printf("Aviso: limite de alteracoes atingido; esta nao sera lembrada.\n");
+        return;
+    }
+    alteracoes[numAlteracoes].x = x;
+    alteracoes[numAlteracoes].y = y;
+    alteracoes[numAlteracoes].z = z;
+    alteracoes[numAlteracoes].tipo = (unsigned char)tipo;
+    numAlteracoes++;
+}
+
+/* ------------------------------------------------------------------ */
+/* Casinha de vidro, oca, com 4 x 4 blocos de base e o canto em       */
+/* (x, z). Serve para mostrar a semitransparência: de fora, vê-se o   */
+/* terreno através dela; de dentro, o mundo em volta. Vista de cima,  */
+/* em cada andar das paredes (V vidro, . vazio, P porta):             */
+/*                                                                    */
+/*   z           V  V  V  V                                           */
+/*   z+1         V  .  .  V                                           */
+/*   z+2         V  .  .  V                                           */
+/*   z+3         V  P  V  V      parede virada para +z, para o        */
+/*               x        x+3    personagem, que começa mais à frente */
+/*                                                                    */
+/* As paredes vão de chao+1 a chao+3 e o telhado, inteiro, fica em    */
+/* chao+4. A porta tem 1 bloco de largura e 2 de altura, para o       */
+/* personagem (1.8 de altura) passar.                                 */
+/*                                                                    */
+/* Semana 12: o terreno agora vem do ruído e não é plano. O chão da   */
+/* casinha é a coluna mais alta da base 4 x 4; as mais baixas são     */
+/* completadas com terra até ele, e o espaço de dentro é esvaziado    */
+/* (uma flor ou folha gerada ali ficaria presa no vidro).             */
+/* ------------------------------------------------------------------ */
+
+void casinhaEm(int x, int z)
+{
+    int chao = 0;
+    int y, dx, dz;
+
+    for (dx = 0; dx < 4; dx++)              /* chão = a coluna mais alta */
+        for (dz = 0; dz < 4; dz++) {
+            int h = alturaDoTerreno(x + dx, z + dz);
+            if (h > chao) chao = h;
+        }
+    if (chao < NIVEL_AGUA) chao = NIVEL_AGUA;   /* nunca debaixo d'água */
+
+    for (dx = 0; dx < 4; dx++)
+        for (dz = 0; dz < 4; dz++) {
+            for (y = alturaDoTerreno(x + dx, z + dz) + 1; y < chao; y++)
+                colocaBloco(TERRA, x + dx, y, z + dz);  /* completa o desnível */
+            colocaBloco(GRAMA, x + dx, chao, z + dz);
+            for (y = chao + 1; y <= chao + 4; y++)
+                colocaBloco(VAZIO, x + dx, y, z + dz);  /* esvazia por dentro */
+        }
+
+    for (y = chao + 1; y <= chao + 3; y++)
+        for (dx = 0; dx < 4; dx++)
+            for (dz = 0; dz < 4; dz++)
+                if (dx == 0 || dx == 3 || dz == 0 || dz == 3)   /* só o perímetro */
+                    colocaBloco(VIDRO, x + dx, y, z + dz);
+
+    for (dx = 0; dx < 4; dx++)              /* telhado */
+        for (dz = 0; dz < 4; dz++)
+            colocaBloco(VIDRO, x + dx, chao + 4, z + dz);
+
+    colocaBloco(VAZIO, x + 1, chao + 1, z + 3);     /* porta */
+    colocaBloco(VAZIO, x + 1, chao + 2, z + 3);
+}
+
+/* ------------------------------------------------------------------ */
+/* O cenário fixo de antes da semana 12, perto do ponto inicial: a    */
+/* casinha de vidro, a fogueira e as duas nuvens. É chamado na        */
+/* geração de TODO pedaço, mas colocaBloco recorta o que cai fora do  */
+/* pedaço em geração, então cada parte aparece só no pedaço dela.     */
+/* ------------------------------------------------------------------ */
+
+static void cenarioFixo(void)
+{
+    int y, h = alturaDoTerreno(10, 10);
+
+    casinhaEm(4, 7);                        /* à esquerda de onde o personagem começa */
+
+    for (y = h + 1; y <= h + 8; y++)        /* lugar livre para a fogueira */
+        colocaBloco(VAZIO, 10, y, 10);      /* (desenhaFogo), sem árvore ou flor */
+
+    nuvemEm(1, 2, 5, 3);                    /* duas nuvens perto do início */
+    nuvemEm(10, 0, 4, 2);
+}
+
+/* ------------------------------------------------------------------ */
+/* Gera o pedaço (px, pz) na entrada p da tabela:                     */
+/*                                                                    */
+/*   1. zera a matriz e marca p como o pedaço em geração;             */
+/*   2. as 16 x 16 colunas do terreno, com coordenadas de MUNDO       */
+/*      (px * 16 + lx). Com as locais (lx, 0..15), todos os pedaços   */
+/*      sairiam iguais;                                               */
+/*   3. a vegetação, olhando também 2 colunas ALÉM da borda: a copa   */
+/*      tem raio 2, e uma árvore plantada no vizinho pode ter folhas  */
+/*      dentro deste pedaço. colocaBloco grava só o que cai dentro;   */
+/*   4. o cenário fixo perto do início;                               */
+/*   5. as alterações do jogador que caem neste pedaço.               */
+/* ------------------------------------------------------------------ */
+
+#define MARGEM_COPA 2               /* raio da copa da árvore (arvoreEm) */
+
+void geraPedaco(Pedaco *p, int px, int pz)
+{
+    int x0 = px * LADO_PEDACO, z0 = pz * LADO_PEDACO;
+    int lx, y, lz, i;
+
+    for (lx = 0; lx < LADO_PEDACO; lx++)                    /* 1 */
+        for (y = 0; y < ALTURA_MUNDO; y++)
+            for (lz = 0; lz < LADO_PEDACO; lz++)
+                p->blocos[lx][y][lz] = VAZIO;
+    p->px = px;
+    p->pz = pz;
+    pedacoGerando = p;
+
+    for (lx = 0; lx < LADO_PEDACO; lx++)                    /* 2 */
+        for (lz = 0; lz < LADO_PEDACO; lz++)
+            colunaEm(x0 + lx, z0 + lz);
+
+#if !DEMO_PCG_RAND      /* com rand() o relevo não bate com alturaDoTerreno */
+    int x, z;
+    for (x = x0 - MARGEM_COPA; x < x0 + LADO_PEDACO + MARGEM_COPA; x++)   /* 3 */
+        for (z = z0 - MARGEM_COPA; z < z0 + LADO_PEDACO + MARGEM_COPA; z++) {
+            int v = vegetacaoEm(x, z);
+            if (v == TRONCO)      arvoreEm(x, z);
+            else if (v == PLANTA) colocaBloco(PLANTA, x, alturaDoTerreno(x, z) + 1, z);
+        }
+#endif
+
+    cenarioFixo();                                          /* 4 */
+
+    for (i = 0; i < numAlteracoes; i++)                     /* 5 */
+        colocaBloco(alteracoes[i].tipo,
+                    alteracoes[i].x, alteracoes[i].y, alteracoes[i].z);
+
+    pedacoGerando = NULL;
+    p->ativo = 1;
+    sujaPedacoEVizinhos(px, pz);    /* o novo e as bordas dos vizinhos */
+}
+
+/* ------------------------------------------------------------------ */
+/* A cada quadro: descarta os pedaços que saíram do raio em volta do  */
+/* personagem e gera os que entraram. A neblina esconde a borda do    */
+/* mundo gerado (ver main).                                           */
+/* ------------------------------------------------------------------ */
+
+void atualizaPedacos(void)
+{
+    int jx = pedacoDe((int)floorf(jogadorX));   /* pedaço do personagem */
+    int jz = pedacoDe((int)floorf(jogadorZ));
+    int i, px, pz;
+
+    for (i = 0; i < MAX_PEDACOS; i++)           /* descarta */
+        if (pedacos[i].ativo &&
+            (abs(pedacos[i].px - jx) > RAIO_PEDACOS ||
+             abs(pedacos[i].pz - jz) > RAIO_PEDACOS))
+            pedacos[i].ativo = 0;
+
+    for (px = jx - RAIO_PEDACOS; px <= jx + RAIO_PEDACOS; px++)     /* gera */
+        for (pz = jz - RAIO_PEDACOS; pz <= jz + RAIO_PEDACOS; pz++)
+            if (!pedacoEm(px, pz))
+                for (i = 0; i < MAX_PEDACOS; i++)
+                    if (!pedacos[i].ativo) {
+                        geraPedaco(&pedacos[i], px, pz);
+                        break;
+                    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Põe o personagem no início, de pé sobre o chão. A altura vem do    */
+/* terreno gerado. Se a coluna inicial for água, árvore ou vidro,     */
+/* procura em anéis em volta a primeira coluna de terra firme.        */
+/* ------------------------------------------------------------------ */
+
+void posicaoInicial(void)
+{
+    int cx = (int)floorf(INICIO_X), cz = (int)floorf(INICIO_Z);
+    int r, dx, dz;
+
+    jogadorX = INICIO_X;
+    jogadorZ = INICIO_Z;
+    jogadorY = ALTURA_MUNDO - 2.0f;         /* se nada servir, cai do alto */
+    velocidadeY = 0.0f;
+    atualizaPedacos();                      /* garante o chão gerado */
+
+#if DEMO_PCG_RAND
+    /* nos espetos, começa no topo do mais alto por perto, para ver o
+       defeito de cima (no chão, a câmera ficaria presa num poço) */
+    {
+        int melhor = -1;
+        for (dx = -6; dx <= 6; dx++)
+            for (dz = -6; dz <= 6; dz++) {
+                int y = topoDaColuna(cx + dx, cz + dz);
+                if (y > melhor) {
+                    melhor = y;
+                    jogadorX = cx + dx + 0.5f;
+                    jogadorY = (float)(y + 1);
+                    jogadorZ = cz + dz + 0.5f;
+                }
+            }
+        return;
+    }
+#endif
+
+    for (r = 0; r <= 6; r++)
+        for (dx = -r; dx <= r; dx++)
+            for (dz = -r; dz <= r; dz++) {
+                int x = cx + dx, z = cz + dz, y, tipo;
+
+                if (abs(dx) != r && abs(dz) != r) continue;     /* só o anel */
+                y = topoDaColuna(x, z);
+                if (y < 0) continue;
+                tipo = blocoNoMundo(x, y, z);
+                if (tipo == AGUA || tipo == FOLHA || tipo == TRONCO || tipo == VIDRO)
+                    continue;
+                if (blocoSolido(x, y + 1, z) || blocoSolido(x, y + 2, z))
+                    continue;
+                jogadorX = x + 0.5f;
+                jogadorY = (float)(y + 1);
+                jogadorZ = z + 0.5f;
+                return;
+            }
+}
+
+/* ------------------------------------------------------------------ */
+/* Atalho para as demonstrações da aula (tecla K): leva o personagem  */
+/* 4 pedaços (64 blocos) à frente, na direção do olhar, de pé sobre o */
+/* chão. Os pedaços de antes saem do raio e são descartados. Com H    */
+/* (posicaoInicial) ele volta ao início: o mundo volta igual, porque  */
+/* é recalculado pela semente, e as alterações do jogador continuam   */
+/* lá. No modo DEMO_PCG_RAND, volta diferente.                        */
+/* ------------------------------------------------------------------ */
+
+void saltoDemonstracao(void)
+{
+    float dx, dy, dz, n;
+    int y;
+
+    direcaoDoOlhar(&dx, &dy, &dz);
+    n = sqrtf(dx * dx + dz * dz);           /* só a direção horizontal */
+    if (n < 0.01f) return;                  /* olhando reto para cima ou baixo */
+
+    jogadorX += dx / n * 4 * LADO_PEDACO;
+    jogadorZ += dz / n * 4 * LADO_PEDACO;
+    atualizaPedacos();                      /* gera o chão de destino */
+
+    y = topoDaColuna((int)floorf(jogadorX), (int)floorf(jogadorZ));
+    jogadorY = y < 0 ? ALTURA_MUNDO - 2.0f : (float)(y + 1);
+    velocidadeY = 0.0f;
+}
+
+/* ------------------------------------------------------------------ */
+/* Começo do jogo: gera os pedaços em volta do início, põe o          */
+/* personagem no chão e solta os itens iniciais para recolher.        */
+/* ------------------------------------------------------------------ */
+
+void iniciaMundo(void)
+{
+    posicaoInicial();
+
+    /* itens soltos perto do início (semana 8); caem até o chão */
+    criaItem(PLANTA, 11.5f, topoDaColuna(11, 10) + 1.05f, 10.5f);  /* muda */
+    criaItem(TERRA,  12.5f, topoDaColuna(12, 10) + 1.05f, 10.5f);
+    criaItem(MACA,   13.5f, topoDaColuna(13, 10) + 1.05f, 10.5f);
+}

@@ -8,6 +8,7 @@
 #include "geracao.h"
 #include "bloco.h"
 #include "texturas.h"
+#include "mundo.h"
 
 /* ================================================================== */
 /* Declarações antecipadas                                            */
@@ -20,9 +21,6 @@
  * ocultas, a casinha de vidro e o desenho em três passadas. Tudo
  * definido na seção TEXTURAS E TRANSPARÊNCIA.
  */
-/* 1. casinha de vidro */
-void casinhaEm(int x, int z);
-
 /* 2. desenho da cena, em três passadas (ver desenhaOpacos) */
 typedef struct {
     int x, y, z;                    /* posição do bloco na matriz */
@@ -42,23 +40,9 @@ void posicaoDoOlho(float *x, float *y, float *z);
  * O cenário: a geração procedural (semente, ruído e oitavas), os
  * pedaços do mundo, cada um com a sua matriz 3D, e o desenho dos blocos.
  */
-/* Um pedaço do mundo (semana 12): LADO_PEDACO x LADO_PEDACO colunas.
-   A coluna x do mundo vai de px * LADO_PEDACO a px * LADO_PEDACO + 15. */
-typedef struct {
-    int ativo;                  /* 1 se esta entrada da tabela está em uso */
-    int px, pz;                 /* índice do pedaço */
-    unsigned char blocos[LADO_PEDACO][ALTURA_MUNDO][LADO_PEDACO];  /* [x][y][z] locais */
-    GLuint listas;              /* 3 display lists: opacos, recorte e a  */
-    int sujo;                   /* superfície da água; sujo = regravar   */
-} Pedaco;
-
 /* desenho por pedaço (provisório: vai para render.h; texturas.c os chama) */
 void superficieAguaDoPedaco(Pedaco *p);
 void gravaListas(Pedaco *p);
-
-void sujaPedacoEVizinhos(int px, int pz);   /* regravar na próxima vez */
-void sujaTodosOsPedacos(void);
-extern Pedaco pedacos[MAX_PEDACOS]; /* a tabela dos pedaços ativos (ver MUNDO) */
 
 /* Barra de itens da Semana 10. Os nove tipos são os blocos que o botão
    direito coloca; o número de cada espaço é quantos itens daquele tipo
@@ -107,24 +91,6 @@ void s11_land(float x, float y, float z, int blocoPes);
 void desenhaBillboard(float meiaLargura, float base, float topo,
                       int texturizado, float s0, float t0, float lado);
 
-/* pedaços e acesso à matriz, sempre em coordenadas de MUNDO */
-int  pedacoDe(int c);               /* índice do pedaço da coluna c */
-int  localDe(int c);                /* posição de c dentro do pedaço, 0..15 */
-Pedaco *pedacoEm(int px, int pz);   /* NULL se não está gerado */
-int  dentroDoMundo(int x, int y, int z);
-void colocaBloco(int tipo, int x, int y, int z);
-int  blocoNoMundo(int x, int y, int z);
-
-/* construção de cada pedaço e do mundo em volta do personagem */
-void arvoreEm(int x, int z);
-void nuvemEm(int x, int z, int largura, int fundo);
-void geraPedaco(Pedaco *p, int px, int pz);
-void atualizaPedacos(void);
-void iniciaMundo(void);
-void registraAlteracao(int x, int y, int z, int tipo);
-int  topoDaColuna(int x, int z);    /* y do bloco mais alto, ou -1 */
-void posicaoInicial(void);          /* põe o personagem no início, no chão */
-void saltoDemonstracao(void);       /* tecla K: 4 pedaços à frente */
 
 /*
  * A posição do personagem e a colisão dele com o mundo.
