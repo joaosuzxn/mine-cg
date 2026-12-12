@@ -20,8 +20,8 @@
 /* ================================================================== */
 
 
-Inimigo inimigos[MAX_INIMIGOS];
-int     numInimigos = 0;
+/* Os zumbis vivos, quantos são e os dois temporizadores de surgir e sumir. */
+Inimigos inimigos = { .num = 0, .tempoSurgir = INTERVALO_SPAWN, .tempoSumir = 1.0f };
 
 /* ------------------------------------------------------------------ */
 /* Raio contra caixa alinhada aos eixos, pelo método das placas. Em   */
@@ -69,8 +69,8 @@ int criaInimigo(float x, float y, float z)
 {
     Inimigo *e;
 
-    if (numInimigos >= MAX_INIMIGOS) return 0;
-    e = &inimigos[numInimigos++];
+    if (inimigos.num >= MAX_INIMIGOS) return 0;
+    e = &inimigos.lista[inimigos.num++];
     e->corpo.x = x;  e->corpo.y = y;  e->corpo.z = z;
     e->corpo.vy = 0.0f;  e->kx = 0.0f;  e->kz = 0.0f;
     e->corpo.largura = LARGURA_INIMIGO;  e->corpo.altura = ALTURA_INIMIGO;
@@ -84,7 +84,7 @@ int criaInimigo(float x, float y, float z)
 
 static void removeInimigo(int i)
 {
-    inimigos[i] = inimigos[--numInimigos];
+    inimigos.lista[i] = inimigos.lista[--inimigos.num];
 }
 
 /* ------------------------------------------------------------------ */
@@ -165,27 +165,24 @@ static int chaoParaSurgir(int x, int z)
     return -1;
 }
 
-static float tempoSurgir = INTERVALO_SPAWN;
-static float tempoSumir  = 1.0f;
-
 static void surgeEDesaparece(float dt)
 {
     int tentativa;
 
     if (!ehNoite()) {
-        if (DESAPARECEM_DE_DIA && numInimigos > 0) {
-            tempoSumir -= dt;               /* um por segundo, sem item */
-            if (tempoSumir <= 0.0f) {
+        if (DESAPARECEM_DE_DIA && inimigos.num > 0) {
+            inimigos.tempoSumir -= dt;               /* um por segundo, sem item */
+            if (inimigos.tempoSumir <= 0.0f) {
                 removeInimigo(0);
-                tempoSumir = 1.0f;
+                inimigos.tempoSumir = 1.0f;
             }
         }
         return;
     }
 
-    tempoSurgir -= dt;
-    if (tempoSurgir > 0.0f || numInimigos >= MAX_INIMIGOS) return;
-    tempoSurgir = INTERVALO_SPAWN;
+    inimigos.tempoSurgir -= dt;
+    if (inimigos.tempoSurgir > 0.0f || inimigos.num >= MAX_INIMIGOS) return;
+    inimigos.tempoSurgir = INTERVALO_SPAWN;
 
     for (tentativa = 0; tentativa < 20; tentativa++) {
         /* perto do personagem, até 16 colunas para cada lado; o rand()
@@ -217,8 +214,8 @@ void atualizaInimigos(float dt)
     surgeEDesaparece(dt);
     if (invulnerabilidade > 0.0f) invulnerabilidade -= dt;
 
-    for (i = 0; i < numInimigos; i++) {
-        Inimigo *e = &inimigos[i];
+    for (i = 0; i < inimigos.num; i++) {
+        Inimigo *e = &inimigos.lista[i];
 
         atualizaInimigo(e, dt);
 
@@ -242,7 +239,7 @@ void atualizaInimigos(float dt)
    com um saltinho. Sem vida, ele sai do vetor e deixa um item. */
 void atacaInimigo(int i)
 {
-    Inimigo *e = &inimigos[i];
+    Inimigo *e = &inimigos.lista[i];
     float dx = e->corpo.x - corpoJogador.x, dz = e->corpo.z - corpoJogador.z;
     float distancia = sqrtf(dx * dx + dz * dz);
 

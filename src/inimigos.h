@@ -15,8 +15,14 @@ typedef struct {
     int   vida;
 } Inimigo;
 
-extern Inimigo inimigos[MAX_INIMIGOS];
-extern int     numInimigos;
+typedef struct {
+    Inimigo lista[MAX_INIMIGOS];
+    int     num;
+    float   tempoSurgir;            /* s até a próxima tentativa de surgir um */
+    float   tempoSumir;             /* s até o próximo sumir de dia */
+} Inimigos;
+
+extern Inimigos inimigos;
 
 int  raioContraCaixa(float ox, float oy, float oz, float dx, float dy, float dz,
                      const float minimo[3], const float maximo[3], float *entrada);

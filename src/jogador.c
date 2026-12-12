@@ -74,7 +74,7 @@ void reapareceJogador(void)
     posicaoInicial();                       /* gera o início e põe no chão */
     vidaJogador = VIDA_JOGADOR;
     invulnerabilidade = 2.0f;
-    numInimigos = 0;
+    inimigos.num = 0;
     ui.tituloSujo = 1;
 }
 

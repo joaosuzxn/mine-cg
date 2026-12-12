@@ -136,8 +136,8 @@ void atualizaMira(void)
     mira.inimigoMirado = -1;
     melhor = mira.alvo.acertou ? mira.alvo.distancia : INFINITO;
 
-    for (i = 0; i < numInimigos; i++) {
-        const Inimigo *e = &inimigos[i];
+    for (i = 0; i < inimigos.num; i++) {
+        const Inimigo *e = &inimigos.lista[i];
         float minimo[3] = { e->corpo.x - LARGURA_INIMIGO / 2.0f, e->corpo.y,
                             e->corpo.z - LARGURA_INIMIGO / 2.0f };
         float maximo[3] = { e->corpo.x + LARGURA_INIMIGO / 2.0f, e->corpo.y + ALTURA_INIMIGO,
@@ -242,8 +242,8 @@ void colocaBlocoMirado(void)
     colocaBloco(tipo, mira.alvo.ax, mira.alvo.ay, mira.alvo.az);
 
     ok = posicaoLivre(corpoJogador.x, corpoJogador.y, corpoJogador.z);
-    for (i = 0; i < numInimigos; i++)
-        if (!caixaLivre(inimigos[i].corpo.x, inimigos[i].corpo.y, inimigos[i].corpo.z,
+    for (i = 0; i < inimigos.num; i++)
+        if (!caixaLivre(inimigos.lista[i].corpo.x, inimigos.lista[i].corpo.y, inimigos.lista[i].corpo.z,
                         LARGURA_INIMIGO, ALTURA_INIMIGO))
             ok = 0;
     if (!ok) {                              /* prenderia alguém: desfaz */
