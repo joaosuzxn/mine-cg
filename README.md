@@ -17,23 +17,29 @@ Todo `.c` de `src/` começa incluindo `jogo.h`. Os arquivos estão na ordem em q
 | `jogo.h` | Constantes, tipos de bloco, tamanho do mundo e dos pedaços, parâmetros do terreno, medidas do personagem, macros `DEMO_*`, includes de cada plataforma | todas |
 | `bloco.c` | Cor e célula do atlas de cada face, faces ocultas, desenho do cubo | 1 a 4, texturas |
 | `texturas.c` | Leitor de PPM, atlas, texturas da interface, texturas procedurais (tecla X), shaders da água e do fogo | texturas, shaders |
-| `render.c` | Passadas de desenho, display lists por pedaço, fila ordenada de semitransparentes, billboards, plantas e itens como imagem | texturas, 8, 12 |
-| `iluminacao.c` | Luz, materiais, sombreamento e a demonstração isolada (tecla I) | iluminação |
+| `render.c` | `Render render`: atlas, texturas procedurais e shaders. Passadas de desenho, display lists por pedaço, fila ordenada de semitransparentes, billboards, plantas e itens como imagem | texturas, 8, 12 |
+| `iluminacao.c` | `Demonstracao demo`: estado da tecla I. Luz, materiais, sombreamento e a demonstração isolada (tecla I) | iluminação |
 | `geracao.c` | Função de espalhamento, ruído de valor com oitavas, altura do terreno, vegetação | 12 |
-| `mundo.c` | Pedaços gerados e descartados, `blocoNoMundo` / `colocaBloco`, alterações do jogador, casinha de vidro, árvores, nuvens | 12 |
-| `corpo.c` | Colisão por caixa alinhada aos eixos e física vertical | 5, 9 |
-| `jogador.c` | Posição e vida do personagem, `moveJogador`, reaparecer, personagem articulado | 5 |
-| `camera.c` | Projeção, olhar, primeira e terceira pessoa, janela | 1 a 5 |
-| `ceu.c` | Ciclo de dia e noite, domo celeste, sol, lua, neblina, luz do dia, `ehNoite` | 8 |
-| `mira.c` | Raio da mira por percurso em grade, contorno, quebrar e colocar blocos | 9 |
-| `itens.c` | Itens soltos que caem e são recolhidos | 9 |
-| `inimigos.c` | Zumbis: surgir, perseguir, dano e combate | 9 |
-| `audio.c` | Sons dos eventos, passos e sons contínuos posicionais; a fachada `s11_*` | 11 |
-| `particulas.c` | Partículas: fragmentos, fumaça, faíscas, respingos e poeira, em vetor fixo | 11 |
-| `entrada.c` | Teclado, mouse, cursor e atualização de cada quadro | 1 a 5 |
-| `interface.c` | Estados do jogo, menus, botões, mira, barra de itens, corações, informações em tela | 10 |
+| `mundo.c` | `Mundo mundo`: pedaços, alterações e semente. Pedaços gerados e descartados, `blocoNoMundo` / `colocaBloco`, alterações do jogador, casinha de vidro, árvores, nuvens | 12 |
+| `corpo.c` | `Corpo`, o corpo comum de tudo que se move: colisão por caixa alinhada aos eixos e física vertical (`moveCorpo`) | 5, 9 |
+| `jogador.c` | `Jogador jogador`: corpo, vida, barra de itens e caminhada. Posição e vida do personagem, `moveJogador`, reaparecer, personagem articulado | 5 |
+| `camera.c` | `Camera camera` e `Janela janela`. Projeção, olhar, primeira e terceira pessoa, janela | 1 a 5 |
+| `ceu.c` | `Ceu ceu`: relógio do dia, cores e texturas dos astros. Ciclo de dia e noite, domo celeste, sol, lua, neblina, luz do dia, `ehNoite` | 8 |
+| `mira.c` | `Mira mira`: alvo do quadro e inimigo mirado. Raio da mira por percurso em grade, contorno, quebrar e colocar blocos | 9 |
+| `itens.c` | `Itens itens`: lista de itens soltos. Itens soltos que caem e são recolhidos | 9 |
+| `inimigos.c` | `Inimigos inimigos`: lista de zumbis e temporizadores. Zumbis: surgir, perseguir, dano e combate | 9 |
+| `audio.c` | `Audio`, `static` no próprio arquivo (só ele o lê). Sons dos eventos, passos e sons contínuos posicionais; a fachada `s11_*` | 11 |
+| `particulas.c` | `Particulas particulas`: vetor fixo e sorteio. Partículas: fragmentos, fumaça, faíscas, respingos e poeira, em vetor fixo | 11 |
+| `entrada.c` | `Entrada entrada`: teclas e relógio do quadro. Teclado, mouse, cursor e atualização de cada quadro | 1 a 5 |
+| `interface.c` | `Interface ui`: estado do jogo, botões, imagens do menu e FPS. Estados do jogo, menus, botões, mira, barra de itens, corações, informações em tela | 10 |
 | `main.c` | Desenho do quadro, contagem de FPS e `main` | 1 a 4 |
 | `miniaudio_impl.c` | Compila a implementação da miniaudio (vazio com `-DS11_SEM_AUDIO`) | 11 |
+
+### Como o estado está organizado
+
+Cada módulo guarda o seu estado numa struct, com uma única instância global: `jogador.vida`, `mundo.semente`, `ceu.brilho`, `camera.yaw`. Quem quer saber de onde vem um valor lê o `.h` do módulo dono. O que se move (jogador, zumbi, item solto) tem um `Corpo` (`corpo.h`) e anda por `moveCorpo`, com a mesma colisão e a mesma gravidade para todos.
+
+Para acrescentar algo novo: um módulo novo é um `.c` e um `.h` em `src/`, com `#include "jogo.h"` na primeira linha do `.c` e o estado numa struct do módulo. Estado novo de módulo que já existe entra na struct dele. Se a coisa se move, ela leva um `Corpo`. A única exceção é o `Audio`, uma struct `static` dentro de `audio.c`, porque nenhum outro arquivo a lê.
 
 ## O que tem no jogo
 
