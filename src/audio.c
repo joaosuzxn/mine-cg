@@ -145,10 +145,10 @@ int s11_init(void)
 #ifdef S11_SEM_AUDIO
     fprintf(stderr, "[Semana11] Modo de teste SEM AUDIO: particulas visuais ativas.\n");
 #endif
-    s11_rng = 0xA11CE11u; audio_rng = 0x71A0D11u; ultimaVariante = -1;
+    particulas.rng = 0xA11CE11u; audio_rng = 0x71A0D11u; ultimaVariante = -1;
     audioOK = 0; loopsOK = 0;
     primeiroPasso = 1; passosAcumulados = 0; estavaNaAgua = 0; acumuladorFogo = 0;
-    memset(particulas, 0, sizeof particulas);
+    memset(particulas.lista, 0, sizeof particulas.lista);
     if (ma_engine_init(NULL, &motorAudio) != MA_SUCCESS) {
         fprintf(stderr, "[Semana11] Sem dispositivo de audio; particulas continuam ativas.\n");
         return 0;

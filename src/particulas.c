@@ -12,13 +12,12 @@
 /* partículas é a fachada s11_* de audio.c.                           */
 /* ================================================================== */
 
-S11Particula particulas[S11_CAPACIDADE];
-uint32_t s11_rng = 0xA11CE11u;              /* sorteio das partículas */
+Particulas particulas = { .rng = 0xA11CE11u };   /* lista zerada; rng: sorteio das partículas */
 
 float s11rand(void)
 {
-    s11_rng ^= s11_rng << 13; s11_rng ^= s11_rng >> 17; s11_rng ^= s11_rng << 5;
-    return (float)(s11_rng & 0xFFFFFFu) / 16777216.0f;
+    particulas.rng ^= particulas.rng << 13; particulas.rng ^= particulas.rng >> 17; particulas.rng ^= particulas.rng << 5;
+    return (float)(particulas.rng & 0xFFFFFFu) / 16777216.0f;
 }
 static float s11entre(float a, float b) { return a + (b - a) * s11rand(); }
 
@@ -26,7 +25,7 @@ static S11Particula *novaParticula(void)
 {
     int i;
     for (i = 0; i < S11_CAPACIDADE; i++)
-        if (!particulas[i].vivo) { particulas[i].vivo = 1; return &particulas[i]; }
+        if (!particulas.lista[i].vivo) { particulas.lista[i].vivo = 1; return &particulas.lista[i]; }
     return NULL;                            /* vetor cheio: a partícula se perde */
 }
 
@@ -73,8 +72,8 @@ void corBloco(int t, float *r, float *g, float *b)
 void atualizaParticulas(float dt, float gravidade)
 {
     int i;
-    for (i = 0; i < S11_CAPACIDADE; i++) if (particulas[i].vivo) {
-        S11Particula *q = &particulas[i];
+    for (i = 0; i < S11_CAPACIDADE; i++) if (particulas.lista[i].vivo) {
+        S11Particula *q = &particulas.lista[i];
         float restante;
 
         q->vida -= dt;
@@ -94,7 +93,7 @@ void atualizaParticulas(float dt, float gravidade)
 int s11_count(void)
 {
     int i, n = 0;
-    for (i = 0; i < S11_CAPACIDADE; i++) n += particulas[i].vivo;
+    for (i = 0; i < S11_CAPACIDADE; i++) n += particulas.lista[i].vivo;
     return n;
 }
 
@@ -119,17 +118,17 @@ void s11_draw_opacas(void)
     glDisable(GL_ALPHA_TEST); glEnable(GL_DEPTH_TEST);
     glDisable(GL_BLEND); glDepthMask(GL_TRUE);
     for (i = 0; i < S11_CAPACIDADE; i++)
-        if (particulas[i].vivo && particulas[i].tipo == S11_FRAGMENTO)
-            desenhaParticula(&particulas[i]);
+        if (particulas.lista[i].vivo && particulas.lista[i].tipo == S11_FRAGMENTO)
+            desenhaParticula(&particulas.lista[i]);
     glPopAttrib();
 }
 
 /* posição de uma partícula semitransparente, para a fila; 0 se não é */
 int s11_posicao_transparente(int i, float *x, float *y, float *z)
 {
-    if (i < 0 || i >= S11_CAPACIDADE || !particulas[i].vivo ||
-        particulas[i].tipo == S11_FRAGMENTO) return 0;
-    *x = particulas[i].x; *y = particulas[i].y; *z = particulas[i].z;
+    if (i < 0 || i >= S11_CAPACIDADE || !particulas.lista[i].vivo ||
+        particulas.lista[i].tipo == S11_FRAGMENTO) return 0;
+    *x = particulas.lista[i].x; *y = particulas.lista[i].y; *z = particulas.lista[i].z;
     return 1;
 }
 
@@ -141,7 +140,7 @@ void s11_draw_transparente(int i)
     glPushAttrib(GL_ENABLE_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_CURRENT_BIT | GL_TEXTURE_BIT);
     glDisable(GL_LIGHTING); glDisable(GL_TEXTURE_2D); glDisable(GL_CULL_FACE); glDisable(GL_ALPHA_TEST);
     glEnable(GL_DEPTH_TEST); glEnable(GL_BLEND); glDepthMask(GL_FALSE);
-    glBlendFunc(GL_SRC_ALPHA, particulas[i].tipo == S11_FAISCA ? GL_ONE : GL_ONE_MINUS_SRC_ALPHA);
-    desenhaParticula(&particulas[i]);
+    glBlendFunc(GL_SRC_ALPHA, particulas.lista[i].tipo == S11_FAISCA ? GL_ONE : GL_ONE_MINUS_SRC_ALPHA);
+    desenhaParticula(&particulas.lista[i]);
     glPopAttrib();
 }

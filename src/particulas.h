@@ -19,8 +19,12 @@ typedef struct {
     int tipo, vivo;
 } S11Particula;
 
-extern S11Particula particulas[S11_CAPACIDADE];
-extern uint32_t s11_rng;                    /* sorteio das partículas */
+typedef struct {
+    S11Particula lista[S11_CAPACIDADE];
+    uint32_t rng;                           /* sorteio das partículas */
+} Particulas;
+
+extern Particulas particulas;
 
 float s11rand(void);
 void emitir(int tipo, float x, float y, float z, int n, float r, float g, float b);
