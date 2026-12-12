@@ -73,23 +73,24 @@ static int materialDeApoio(void)
 
 /* ------------------------------------------------------------------ */
 /* Teclado. A GLUT só avisa eventos (pressionar e soltar); o estado é */
-/* construído aqui: teclas[] fica em 1 do pressionar ao soltar e é    */
-/* lido a cada quadro em atualiza(). Por isso a repetição automática  */
-/* do sistema está desligada (glutIgnoreKeyRepeat em main).           */
+/* construído aqui: entrada.teclas[] fica em 1 do pressionar ao     */
+/* soltar e é lido a cada quadro em atualiza(). Por isso a repetição  */
+/* automática do sistema está desligada (glutIgnoreKeyRepeat em main).*/
 /*                                                                    */
 /* As ações discretas (menu, cursor, projeção, câmera, zoom)          */
 /* continuam por evento, uma vez por toque. tolower nos dois lados    */
 /* evita tecla presa quando o Shift muda entre pressionar e soltar.   */
-/* As setas usam o mesmo esquema em especiais[].                      */
+/* As setas usam o mesmo esquema em entrada.especiais[].             */
 /* ------------------------------------------------------------------ */
 
-int teclas[256];        /* teclas de caractere: 1 pressionada, 0 solta */
-int especiais[256];     /* teclas especiais (setas, F5): idem */
+/* Estado do teclado e do relógio da atualização (declarado em entrada.h) */
+Entrada entrada = {0};
+
 void teclado(unsigned char tecla, int x, int y)
 {
     (void)x; (void)y;                       /* posição do mouse: não usada */
 
-    teclas[tolower(tecla)] = 1;             /* estado: para as ações contínuas */
+    entrada.teclas[tolower(tecla)] = 1;             /* estado: para as ações contínuas */
 
     if (ui.estado == ESTADO_MENU_PRINCIPAL) {
         if (tecla == 27 || tolower(tecla) == 'q') exit(0);
@@ -189,14 +190,14 @@ void teclado(unsigned char tecla, int x, int y)
 void tecladoSolto(unsigned char tecla, int x, int y)
 {
     (void)x; (void)y;
-    teclas[tolower(tecla)] = 0;
+    entrada.teclas[tolower(tecla)] = 0;
 }
 
 void especial(int tecla, int x, int y)
 {
     (void)x; (void)y;
 
-    if (tecla >= 0 && tecla < 256) especiais[tecla] = 1;
+    if (tecla >= 0 && tecla < 256) entrada.especiais[tecla] = 1;
 
     if (tecla == GLUT_KEY_F5 && ui.estado == ESTADO_JOGANDO)
         camera.modo = (camera.modo == PRIMEIRA_PESSOA) ? TERCEIRA_PESSOA
@@ -206,7 +207,7 @@ void especial(int tecla, int x, int y)
 void especialSolto(int tecla, int x, int y)
 {
     (void)x; (void)y;
-    if (tecla >= 0 && tecla < 256) especiais[tecla] = 0;
+    if (tecla >= 0 && tecla < 256) entrada.especiais[tecla] = 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -381,10 +382,6 @@ void rodaMouse(int roda, int direcao, int x, int y)
 /* realmente andada.                                                  */
 /* ------------------------------------------------------------------ */
 
-int ultimoTempo = 0;    /* tempo da atualização anterior, em ms */
-
-static float dtDoQuadro = 0.0f;     /* o dt da última atualizaJogo, para o áudio */
-
 static void atualizaJogo(void)
 {
     int agora = glutGet(GLUT_ELAPSED_TIME);
@@ -396,11 +393,11 @@ static void atualizaJogo(void)
         return;
     }
 
-    float dt = (agora - ultimoTempo) / 1000.0f;
-    ultimoTempo = agora;
+    float dt = (agora - entrada.ultimoTempo) / 1000.0f;
+    entrada.ultimoTempo = agora;
 #else
-    float dt = (agora - ultimoTempo) / 1000.0f;
-    ultimoTempo = agora;
+    float dt = (agora - entrada.ultimoTempo) / 1000.0f;
+    entrada.ultimoTempo = agora;
     if (dt > DT_MAXIMO) dt = DT_MAXIMO;
 
     if (ui.estado != ESTADO_JOGANDO) {
@@ -417,24 +414,24 @@ static void atualizaJogo(void)
     }
 
     if (dt <= 0.0f) return;                 /* sem tempo, nada a simular */
-    dtDoQuadro = dt;
+    entrada.dtDoQuadro = dt;
     ceu.anguloSol += (360.0f / ceu.duracaoCiclo) * dt;
     if (ceu.anguloSol >= 360.0f) ceu.anguloSol -= 360.0f;
 
     float passo = VELOCIDADE * dt;
     float giro  = VELOCIDADE_GIRO * dt;
-    if (teclas['r']) passo *= FATOR_CORRIDA;    /* correr */
+    if (entrada.teclas['r']) passo *= FATOR_CORRIDA;    /* correr */
 
-    if (especiais[GLUT_KEY_LEFT])  camera.yaw -= giro;
-    if (especiais[GLUT_KEY_RIGHT]) camera.yaw += giro;
+    if (entrada.especiais[GLUT_KEY_LEFT])  camera.yaw -= giro;
+    if (entrada.especiais[GLUT_KEY_RIGHT]) camera.yaw += giro;
 
     float rad = camera.yaw * PI / 180.0f;
     float frenteX  =  sinf(rad), frenteZ  = -cosf(rad);
     float direitaX =  cosf(rad), direitaZ =  sinf(rad);
 
     /* direção desejada no chão: cada tecla vale 1 (pressionada) ou 0 */
-    float frente = (float)(teclas['w'] - teclas['s']);
-    float lado   = (float)(teclas['d'] - teclas['a']);
+    float frente = (float)(entrada.teclas['w'] - entrada.teclas['s']);
+    float lado   = (float)(entrada.teclas['d'] - entrada.teclas['a']);
     float mx = frenteX * frente + direitaX * lado;
     float mz = frenteZ * frente + direitaZ * lado;
 
@@ -449,7 +446,7 @@ static void atualizaJogo(void)
        com o personagem apoiado. A cada atualização, a velocidade recebe
        a gravidade vezes dt e a posição recebe a velocidade vezes dt (uma
        integração numérica). A velocidade de queda é limitada. */
-    if (teclas[' '] && corpoJogador.noChao) {
+    if (entrada.teclas[' '] && corpoJogador.noChao) {
         corpoJogador.vy = VELOCIDADE_PULO;
         s11_jump(corpoJogador.x, corpoJogador.y, corpoJogador.z);
     }
@@ -495,7 +492,7 @@ void atualiza(void)
     float dx, dy, dz, cx, cy, cz, ax, ay, az;
     int tipo, naAgua;
 
-    dtDoQuadro = 0.0f;
+    entrada.dtDoQuadro = 0.0f;
     atualizaJogo();
     if (ui.estado != ESTADO_JOGANDO || modoDemonstracao) {
         s11_audio_pause();
@@ -518,7 +515,7 @@ void atualiza(void)
         if (len > 0.0001f) { dx = vx / len; dy = vy / len; dz = vz / len; }
     }
     fonteDeAgua(cx, cy, cz, &ax, &ay, &az);
-    s11_update(dtDoQuadro, corpoJogador.x, corpoJogador.y, corpoJogador.z, cx, cy, cz, dx, dy, dz,
+    s11_update(entrada.dtDoQuadro, corpoJogador.x, corpoJogador.y, corpoJogador.z, cx, cy, cz, dx, dy, dz,
                naAgua ? AGUA : tipo, corpoJogador.noChao,
                1.0f - suave((sinf(ceu.anguloSol * PI / 180.0f) + .15f) / .35f), GRAVIDADE,
                10.5f, (float)alturaDoTerreno(10, 10) + 1.0f, 10.5f,

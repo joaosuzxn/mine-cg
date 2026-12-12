@@ -5,9 +5,14 @@
 
 #include "jogo.h"
 
-extern int teclas[256];             /* teclas de caractere: 1 pressionada, 0 solta */
-extern int especiais[256];          /* teclas especiais (setas, F5): idem */
-extern int ultimoTempo;             /* tempo da atualização anterior, em ms */
+typedef struct {
+    int teclas[256];                /* teclas de caractere: 1 pressionada, 0 solta */
+    int especiais[256];             /* teclas especiais (setas, F5): idem */
+    int ultimoTempo;                /* tempo da atualização anterior, em ms */
+    float dtDoQuadro;               /* o dt da última atualizaJogo, para o áudio */
+} Entrada;
+
+extern Entrada entrada;
 
 /* teclado */
 void teclado(unsigned char tecla, int x, int y);

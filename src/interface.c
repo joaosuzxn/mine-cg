@@ -54,10 +54,10 @@ void fechaMenu(void)
     /* O menu principal não deve gerar um arremesso ao iniciar. O defeito
        demonstrado vale somente para o retorno de uma pausa. */
     if (estadoAnterior != ESTADO_PAUSADO)
-        ultimoTempo = glutGet(GLUT_ELAPSED_TIME);
+        entrada.ultimoTempo = glutGet(GLUT_ELAPSED_TIME);
 #else
     (void)estadoAnterior;
-    ultimoTempo = glutGet(GLUT_ELAPSED_TIME);
+    entrada.ultimoTempo = glutGet(GLUT_ELAPSED_TIME);
 #endif
 }
 

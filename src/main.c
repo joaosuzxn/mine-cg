@@ -215,8 +215,8 @@ int main(int argc, char **argv)
     iniciaMundo();                          /* gera os pedaços em volta do início */
     liberaCursor();                         /* menu inicial: cursor visivel */
 
-    ultimoTempo = glutGet(GLUT_ELAPSED_TIME);
-    ui.inicioContagem = ultimoTempo;
+    entrada.ultimoTempo = glutGet(GLUT_ELAPSED_TIME);
+    ui.inicioContagem = entrada.ultimoTempo;
 
     s11_init();                             /* áudio e partículas (semana 11) */
     atexit(s11_shutdown);                   /* fecha o áudio ao sair com Q */
