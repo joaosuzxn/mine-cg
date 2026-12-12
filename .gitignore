@@ -6,3 +6,4 @@ demonstracao/mine-*
 demonstracao/**/*.exe
 demonstracao/**/mine-*
 *.o
+build/
