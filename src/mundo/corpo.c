@@ -1,6 +1,6 @@
 #include "jogo.h"
-#include "mundo.h"
-#include "corpo.h"
+#include "mundo/mundo.h"
+#include "mundo/corpo.h"
 
 /* ================================================================== */
 /* COLISÃO                                                            */

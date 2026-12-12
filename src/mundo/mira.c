@@ -1,13 +1,13 @@
 #include "jogo.h"
-#include "mira.h"
-#include "mundo.h"
-#include "corpo.h"
-#include "jogador.h"
-#include "camera.h"
-#include "itens.h"
-#include "inimigos.h"
-#include "audio.h"
-#include "interface.h"
+#include "mundo/mira.h"
+#include "mundo/mundo.h"
+#include "mundo/corpo.h"
+#include "entidades/jogador.h"
+#include "render/camera.h"
+#include "entidades/itens.h"
+#include "entidades/inimigos.h"
+#include "sistemas/audio.h"
+#include "interface/interface.h"
 
 /* ================================================================== */
 /* SELEÇÃO DE BLOCOS                                                  */

@@ -1,7 +1,7 @@
 #include "jogo.h"
-#include "render.h"
-#include "audio.h"
-#include "particulas.h"
+#include "render/render.h"
+#include "sistemas/audio.h"
+#include "sistemas/particulas.h"
 
 
 /* Semana 11: áudio pela miniaudio, biblioteca de um arquivo só (domínio

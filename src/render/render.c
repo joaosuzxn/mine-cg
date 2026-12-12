@@ -1,13 +1,13 @@
 #include "jogo.h"
-#include "render.h"
-#include "geracao.h"
-#include "bloco.h"
-#include "texturas.h"
-#include "mundo.h"
-#include "jogador.h"
-#include "camera.h"
-#include "audio.h"
-#include "particulas.h"
+#include "render/render.h"
+#include "mundo/geracao.h"
+#include "render/bloco.h"
+#include "render/texturas.h"
+#include "mundo/mundo.h"
+#include "entidades/jogador.h"
+#include "render/camera.h"
+#include "sistemas/audio.h"
+#include "sistemas/particulas.h"
 
 /* Estado do desenho (declarado em render.h): nenhuma textura nem shader   */
 /* até carregaAtlas() e inicializaShaders(); uniforms em -1 = inexistentes. */

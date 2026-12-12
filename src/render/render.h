@@ -5,7 +5,7 @@
 #define RENDER_H
 
 #include "jogo.h"
-#include "mundo.h"
+#include "mundo/mundo.h"
 
 /* Estado do desenho: texturas, shaders GLSL e a emissão da demonstração. */
 typedef struct {

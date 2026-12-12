@@ -1,6 +1,6 @@
 #include "jogo.h"
-#include "camera.h"
-#include "jogador.h"
+#include "render/camera.h"
+#include "entidades/jogador.h"
 
 /* ================================================================== */
 /* CÂMERA                                                             */

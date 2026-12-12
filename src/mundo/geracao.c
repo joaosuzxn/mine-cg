@@ -1,6 +1,6 @@
 #include "jogo.h"
-#include "geracao.h"
-#include "mundo.h"
+#include "mundo/geracao.h"
+#include "mundo/mundo.h"
 
 /* ================================================================== */
 /* GERAÇÃO PROCEDURAL (semana 12)                                     */

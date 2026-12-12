@@ -1,9 +1,9 @@
 #include "jogo.h"
-#include "texturas.h"
-#include "geracao.h"
-#include "mundo.h"
-#include "render.h"
-#include "ceu.h"
+#include "render/texturas.h"
+#include "mundo/geracao.h"
+#include "mundo/mundo.h"
+#include "render/render.h"
+#include "render/ceu.h"
 
 /* ================================================================== */
 /* TEXTURAS E SHADERS                                                 */

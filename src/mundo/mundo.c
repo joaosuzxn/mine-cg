@@ -1,11 +1,11 @@
 #include "jogo.h"
-#include "geracao.h"
-#include "mundo.h"
-#include "render.h"
-#include "itens.h"
-#include "camera.h"
-#include "corpo.h"
-#include "jogador.h"
+#include "mundo/geracao.h"
+#include "mundo/mundo.h"
+#include "render/render.h"
+#include "entidades/itens.h"
+#include "render/camera.h"
+#include "mundo/corpo.h"
+#include "entidades/jogador.h"
 
 /* ================================================================== */
 /* MUNDO                                                              */

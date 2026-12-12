@@ -3,7 +3,7 @@
 #define ITENS_H
 
 #include "jogo.h"
-#include "corpo.h"
+#include "mundo/corpo.h"
 
 typedef struct {
     Corpo corpo;                    /* corpo.y é a base do cubo */

@@ -4,7 +4,7 @@
 #define INTERFACE_H
 
 #include "jogo.h"
-#include "texturas.h"
+#include "render/texturas.h"
 
 typedef enum {
     ESTADO_MENU_PRINCIPAL,

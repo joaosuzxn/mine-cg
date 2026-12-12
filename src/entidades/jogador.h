@@ -4,7 +4,7 @@
 #define JOGADOR_H
 
 #include "jogo.h"
-#include "corpo.h"
+#include "mundo/corpo.h"
 
 /* Barra de itens da Semana 10. Os nove tipos são os blocos que o botão
    direito coloca; o número de cada espaço é quantos itens daquele tipo

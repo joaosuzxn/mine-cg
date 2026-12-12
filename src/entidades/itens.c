@@ -1,12 +1,12 @@
 #include "jogo.h"
-#include "itens.h"
-#include "bloco.h"
-#include "render.h"
-#include "corpo.h"
-#include "jogador.h"
-#include "audio.h"
-#include "interface.h"
-#include "mundo.h"
+#include "entidades/itens.h"
+#include "render/bloco.h"
+#include "render/render.h"
+#include "mundo/corpo.h"
+#include "entidades/jogador.h"
+#include "sistemas/audio.h"
+#include "interface/interface.h"
+#include "mundo/mundo.h"
 
 /* ================================================================== */
 /* ITENS                                                              */

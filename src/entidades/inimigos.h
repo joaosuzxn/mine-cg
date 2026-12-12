@@ -4,7 +4,7 @@
 #define INIMIGOS_H
 
 #include "jogo.h"
-#include "corpo.h"
+#include "mundo/corpo.h"
 
 typedef struct {
     Corpo corpo;                    /* pés (x, y, z) no centro da caixa */

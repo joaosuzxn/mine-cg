@@ -88,7 +88,7 @@
  *   ESC          abrir / fechar a pausa, ou voltar das instruções
  *   Q            sair (em um menu)
  *
- * Organização do código: um .c/.h por assunto em src/, na ordem de leitura
+ * Organização do código: um .c/.h por assunto, em pastas de src/ por domínio, na ordem de leitura
  *   bloco, texturas, render, iluminação, geração, mundo, corpo, jogador,
  *   câmera, céu, mira, itens, inimigos, áudio, partículas, entrada,
  *   interface e main (tabela no README.md)
@@ -102,11 +102,11 @@
  * windres embute o ícone). Sem áudio (sem a miniaudio): make DEFS=-DS11_SEM_AUDIO.
  *
  * Os mesmos comandos de uma linha, sem o make (da raiz do projeto):
- *   Linux:   gcc <os .c de src> -Isrc -I. -o mine -lGLEW -lGL -lGLU -lglut -lm -lpthread -ldl
+ *   Linux:   gcc <os .c de src e de suas subpastas> -Isrc -I. -o mine -lGLEW -lGL -lGLU -lglut -lm -lpthread -ldl
  *   Windows: windres mine.rc -O coff -o mine.res.o
- *            gcc <os .c de src> -Isrc -I. mine.res.o -o mine.exe -lglew32 -lfreeglut \
+ *            gcc <os .c de src e de suas subpastas> -Isrc -I. mine.res.o -o mine.exe -lglew32 -lfreeglut \
  *                -lopengl32 -lglu32 -lwinmm -lole32 -luuid -lm
- *   macOS:   clang <os .c de src> -Isrc -I. -o mine -framework OpenGL -framework GLUT \
+ *   macOS:   clang <os .c de src e de suas subpastas> -Isrc -I. -o mine -framework OpenGL -framework GLUT \
  *                -framework ApplicationServices -lpthread -lm
  *
  * A semente do mundo é o primeiro argumento (sem ele, SEMENTE_PADRAO):

@@ -1,4 +1,4 @@
-# Makefile do jogo: compila src/*.c para $(BUILD)/mine ($(BUILD)/mine.exe no Windows).
+# Makefile do jogo: compila src/*.c e src/*/*.c (um módulo por pasta de domínio) para $(BUILD)/mine ($(BUILD)/mine.exe no Windows).
 #
 #   make                  compila (BUILD=build por padrão)
 #   make BUILD=/caminho   compila para outra pasta, fora do repositório
@@ -6,7 +6,7 @@
 #   make variantes        compila cada variante em BUILD/var-<nome>, exigindo zero aviso
 #   make check-cabecalhos nenhum .h pode definir variável nem função static (cada .c
 #                         ganharia a sua cópia e os módulos divergiriam em silêncio)
-#   make check-funcoes    as funções definidas em src/*.c têm de ser as do mine.c
+#   make check-funcoes    as funções definidas em src/*.c e src/*/*.c têm de ser as do mine.c
 #                         original (commit-base), ajustadas por FUNCOES_NOVAS e
 #                         FUNCOES_REMOVIDAS
 #   make clean            apaga BUILD
@@ -39,7 +39,7 @@ else
   endif
 endif
 
-FONTES  = $(wildcard src/*.c)
+FONTES  = $(wildcard src/*.c src/*/*.c)
 OBJETOS = $(patsubst src/%.c,$(BUILD)/obj/%.o,$(FONTES)) $(RECURSO)
 
 # Commit com o mine.c original, referência do check-funcoes
@@ -71,7 +71,7 @@ $(EXE): $(OBJETOS)
 	$(CC) $(OBJETOS) -o $@ $(LIBS)
 
 $(BUILD)/obj/%.o: src/%.c
-	@mkdir -p $(BUILD)/obj
+	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # A miniaudio usa recursos de POSIX que o modo estrito do C99 esconde no Linux
@@ -152,7 +152,7 @@ endef
 export AWK_C
 
 check-cabecalhos:
-	@lista=$$(ls src/*.h 2>/dev/null | grep -v -x -F "$$(printf '%s\n' $(CABECALHOS_ISENTOS))" || true); \
+	@lista=$$(ls src/*.h src/*/*.h 2>/dev/null | grep -v -x -F "$$(printf '%s\n' $(CABECALHOS_ISENTOS))" || true); \
 	if [ -z "$$lista" ]; then echo "check-cabecalhos: nenhum cabeçalho para checar"; exit 0; fi; \
 	r=$$(LC_ALL=C awk -v modo=cab "$$AWK_C" $$lista); \
 	if [ -n "$$r" ]; then printf '%s\n' "$$r"; echo "check-cabecalhos: FALHOU"; exit 1; fi; \
@@ -163,7 +163,7 @@ check-funcoes:
 	git show $(BASE):mine.c > $$tmp/base.c || { echo "check-funcoes: sem $(BASE):mine.c"; exit 1; }; \
 	LC_ALL=C awk -v modo=fun "$$AWK_C" $$tmp/base.c | sort > $$tmp/base.txt; \
 	( cat $$tmp/base.txt | grep -v -x -F "$$(printf '%s\n' $(FUNCOES_REMOVIDAS) _nada_)" ; printf '%s\n' $(FUNCOES_NOVAS) ) | grep -v '^$$' | sort > $$tmp/esperado.txt; \
-	LC_ALL=C awk -v modo=fun "$$AWK_C" src/*.c | sort > $$tmp/atual.txt; \
+	LC_ALL=C awk -v modo=fun "$$AWK_C" src/*.c src/*/*.c | sort > $$tmp/atual.txt; \
 	rc=0; \
 	dup=$$(uniq -d $$tmp/atual.txt); \
 	if [ -n "$$dup" ]; then echo "definidas mais de uma vez:"; echo "$$dup"; rc=1; fi; \

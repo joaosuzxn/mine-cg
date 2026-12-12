@@ -1,6 +1,6 @@
 #include "jogo.h"
-#include "render.h"
-#include "particulas.h"
+#include "render/render.h"
+#include "sistemas/particulas.h"
 
 /* ================================================================== */
 /* PARTÍCULAS (semana 11)                                             */

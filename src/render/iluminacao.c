@@ -1,6 +1,6 @@
 #include "jogo.h"
-#include "iluminacao.h"
-#include "render.h"
+#include "render/iluminacao.h"
+#include "render/render.h"
 
 /* ================================================================== */
 /* ILUMINAÇÃO FIXA E DEMONSTRAÇÃO (BLOCOS 3 E 4)                      */

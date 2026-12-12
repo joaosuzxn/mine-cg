@@ -1,9 +1,9 @@
 #include "jogo.h"
-#include "bloco.h"
-#include "texturas.h"
-#include "mundo.h"
-#include "render.h"
-#include "iluminacao.h"
+#include "render/bloco.h"
+#include "render/texturas.h"
+#include "mundo/mundo.h"
+#include "render/render.h"
+#include "render/iluminacao.h"
 
 /* ================================================================== */
 /* BLOCO                                                              */

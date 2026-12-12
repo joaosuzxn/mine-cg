@@ -1,11 +1,11 @@
 #include "jogo.h"
-#include "mundo.h"
-#include "corpo.h"
-#include "jogador.h"
-#include "camera.h"
-#include "render.h"
-#include "inimigos.h"
-#include "interface.h"
+#include "mundo/mundo.h"
+#include "mundo/corpo.h"
+#include "entidades/jogador.h"
+#include "render/camera.h"
+#include "render/render.h"
+#include "entidades/inimigos.h"
+#include "interface/interface.h"
 
 /* ================================================================== */
 /* JOGADOR                                                            */

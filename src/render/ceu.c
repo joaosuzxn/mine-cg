@@ -1,10 +1,10 @@
 #include "jogo.h"
-#include "ceu.h"
-#include "geracao.h"
-#include "texturas.h"
-#include "render.h"
-#include "iluminacao.h"
-#include "camera.h"
+#include "render/ceu.h"
+#include "mundo/geracao.h"
+#include "render/texturas.h"
+#include "render/render.h"
+#include "render/iluminacao.h"
+#include "render/camera.h"
 
 /* ================================================================== */
 /* CÉU                                                                */
