@@ -1,7 +1,9 @@
 #include "jogo.h"
 #include "texturas.h"
 #include "geracao.h"
-#include "declaracoes.h"   /* pedacos, gravaListas, superficieAguaDoPedaco */
+#include "mundo.h"
+#include "render.h"
+#include "ceu.h"
 
 /* ------------------------------------------------------------------ */
 /* Leitura do atlas: PPM binário                                      */

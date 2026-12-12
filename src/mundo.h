@@ -37,9 +37,4 @@ int  topoDaColuna(int x, int z);    /* y do bloco mais alto, ou -1 */
 void posicaoInicial(void);          /* põe o personagem no início, no chão */
 void saltoDemonstracao(void);       /* tecla K: 4 pedaços à frente */
 
-/* regravar o desenho na próxima vez; definidas no desenho por pedaço
-   (ainda em src/mine.c), mas fazem parte do contrato do mundo */
-void sujaPedacoEVizinhos(int px, int pz);
-void sujaTodosOsPedacos(void);
-
 #endif /* MUNDO_H */

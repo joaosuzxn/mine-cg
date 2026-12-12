@@ -14,37 +14,13 @@
 #include "iluminacao.h"
 #include "camera.h"
 #include "ceu.h"
+#include "render.h"
 
 /* ================================================================== */
 /* Declarações antecipadas                                            */
 /* Funções e variáveis usadas antes do ponto do arquivo em que        */
 /* são definidas. Servem também de índice do que cada parte faz.      */
 /* ================================================================== */
-
-/*
- * Texturas e transparência: o atlas, a célula de cada face, as faces
- * ocultas, a casinha de vidro e o desenho em três passadas. Tudo
- * definido na seção TEXTURAS E TRANSPARÊNCIA.
- */
-/* 2. desenho da cena, em três passadas (ver desenhaOpacos) */
-typedef struct {
-    int x, y, z;                    /* posição do bloco na matriz */
-    float distancia;                /* ao olho, ao quadrado */
-} BlocoTransparente;
-#define MAX_TRANSPARENTES (MAX_PEDACOS * LADO_PEDACO * ALTURA_MUNDO * LADO_PEDACO)
-
-void desenhaOpacos(void);           /* passadas 1 (opacos) e 2 (recorte) */
-int  listaTransparentes(float olhoX, float olhoY, float olhoZ,
-                        BlocoTransparente *lista);
-void desenhaTransparentes(void);    /* passada 3 (vidro e água) */
-
-/*
- * O cenário: a geração procedural (semente, ruído e oitavas), os
- * pedaços do mundo, cada um com a sua matriz 3D, e o desenho dos blocos.
- */
-/* desenho por pedaço (provisório: vai para render.h; texturas.c os chama) */
-void superficieAguaDoPedaco(Pedaco *p);
-void gravaListas(Pedaco *p);
 
 /* Semana 11: áudio e partículas (ver ÁUDIO E PARTÍCULAS) */
 #define S11_CAPACIDADE 768          /* partículas vivas ao mesmo tempo */
@@ -68,17 +44,7 @@ void s11_hit(float x, float y, float z);
 void s11_dano_jogador(int fatal);
 void s11_splash(float x, float y, float z);
 void s11_land(float x, float y, float z, int blocoPes);
-/* billboard: geometria dos itens da semana 8, também usada pelas partículas */
-void desenhaBillboard(float meiaLargura, float base, float topo,
-                      int texturizado, float s0, float t0, float lado);
 
-
-/* peças do boneco de desenhaJogador (jogador.c): ainda em mine.c, vão para
-   render.h na Task 4 */
-void caixa(int tipo, float x, float y, float z,
-           float largura, float altura, float profundidade);
-void membro(float x, float y, float angulo, float largura,
-            int tipoCima, int tipoBaixo, float alturaBaixo);
 
 /*
  * Semana 9. Seleção do bloco sob a mira: percurso em grade, contorno e

@@ -1,15 +1,16 @@
 #include "jogo.h"
 #include "geracao.h"
 #include "mundo.h"
+#include "render.h"
 #include "declaracoes.h"   /* criaItem, blocoSolido, jogadorX/Y/Z, velocidadeY */
 
 /* ================================================================== */
 /* MUNDO                                                              */
 /*                                                                    */
-/* O cenário: cores e desenho dos blocos, o mapa de alturas, a matriz */
-/* 3D do mundo, a construção do terreno, da árvore, das nuvens e da   */
-/* casinha de vidro. O desenho da cena em três passadas fica em       */
-/* TEXTURAS E TRANSPARÊNCIA (src/mine.c).                             */
+/* O cenário: os pedaços e a matriz 3D do mundo, o acesso a ela em    */
+/* coordenadas de mundo, as alterações do jogador, e a construção da  */
+/* árvore, das nuvens e da casinha de vidro. Quem sorteia o terreno é */
+/* geracao.c; quem desenha a cena é render.c.                         */
 /* ================================================================== */
 
 

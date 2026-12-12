@@ -2,7 +2,9 @@
 #include "mundo.h"
 #include "corpo.h"
 #include "jogador.h"
-#include "declaracoes.h"   /* yaw, caixa, membro, numInimigos, tituloSujo */
+#include "camera.h"
+#include "render.h"
+#include "declaracoes.h"   /* numInimigos, tituloSujo */
 
 /* ================================================================== */
 /* JOGADOR                                                            */
