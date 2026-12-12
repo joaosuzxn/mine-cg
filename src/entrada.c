@@ -231,12 +231,9 @@ void especialSolto(int tecla, int x, int y)
 /* vetorial que monta os eixos da câmera se anula e a imagem inverte. */
 /* ------------------------------------------------------------------ */
 
-int cursorCapturado = 0;    /* 1 enquanto o mouse controla o olhar */
-int recentrar = 0;          /* 1: o próximo evento só leva o cursor ao centro */
-
 void movimentoMouse(int x, int y)
 {
-    int cx = larguraJanela / 2, cy = alturaJanela / 2;
+    int cx = janela.largura / 2, cy = janela.altura / 2;
     int dx = x - cx, dy = y - cy;
 
     if (estadoJogo != ESTADO_JOGANDO) {
@@ -244,10 +241,10 @@ void movimentoMouse(int x, int y)
         return;
     }
 
-    if (!cursorCapturado) return;
+    if (!janela.cursorCapturado) return;
 
-    if (recentrar) {                        /* cursor fora do centro: só */
-        recentrar = 0;                      /* reposiciona, sem girar    */
+    if (janela.recentrar) {                        /* cursor fora do centro: só */
+        janela.recentrar = 0;                      /* reposiciona, sem girar    */
 #ifndef __APPLE__
         glutWarpPointer(cx, cy);
 #endif
@@ -286,8 +283,8 @@ void movimentoMouse(int x, int y)
    reposicionamento só funciona com o cursor oculto). */
 void capturaCursor(void)
 {
-    cursorCapturado = 1;
-    recentrar = 1;
+    janela.cursorCapturado = 1;
+    janela.recentrar = 1;
     glutSetCursor(GLUT_CURSOR_NONE);
 #ifdef __APPLE__
     CGAssociateMouseAndMouseCursorPosition(false);  /* cursor parado */
@@ -296,7 +293,7 @@ void capturaCursor(void)
 
 void liberaCursor(void)
 {
-    cursorCapturado = 0;
+    janela.cursorCapturado = 0;
     glutSetCursor(GLUT_CURSOR_INHERIT);
 #ifdef __APPLE__
     CGAssociateMouseAndMouseCursorPosition(true);   /* cursor volta a andar */
@@ -305,7 +302,7 @@ void liberaCursor(void)
 
 void alternaCaptura(void)
 {
-    if (cursorCapturado) liberaCursor();
+    if (janela.cursorCapturado) liberaCursor();
     else                 capturaCursor();
 }
 
@@ -335,7 +332,7 @@ void cliqueMouse(int botao, int estado, int x, int y)
 
     /* jogando: com o cursor liberado, o clique só captura de novo; com
        ele capturado, quebra, ataca ou coloca (ver cliqueEdicao) */
-    if (!cursorCapturado) capturaCursor();
+    if (!janela.cursorCapturado) capturaCursor();
     else                  cliqueEdicao(botao);
 }
 
@@ -344,7 +341,7 @@ void cliqueMouse(int botao, int estado, int x, int y)
    leva ao centro, sem girar o olhar */
 void entradaJanela(int estado)
 {
-    if (estado == GLUT_ENTERED) recentrar = 1;
+    if (estado == GLUT_ENTERED) janela.recentrar = 1;
 }
 
 /* ------------------------------------------------------------------ */

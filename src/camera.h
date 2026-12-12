@@ -13,7 +13,14 @@ typedef struct {
 
 extern Camera camera;
 
-extern int   larguraJanela, alturaJanela;
+/* A janela e o estado do cursor, que depende dela. */
+typedef struct {
+    int largura, altura;    /* atualizados em redimensiona() */
+    int cursorCapturado;    /* 1 enquanto o mouse controla o olhar */
+    int recentrar;          /* 1: o próximo evento só leva o cursor ao centro */
+} Janela;
+
+extern Janela janela;
 
 void aplicaProjecao(void);
 void redimensiona(int largura, int altura);

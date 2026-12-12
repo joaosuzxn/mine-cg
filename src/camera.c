@@ -31,8 +31,12 @@ Camera camera = {
 /* Janela e projeção                                                  */
 /* ------------------------------------------------------------------ */
 
-int larguraJanela = 1024;       /* atualizados em redimensiona() */
-int alturaJanela  = 768;
+Janela janela = {
+    .largura = 1024,                /* atualizados em redimensiona() */
+    .altura = 768,
+    .cursorCapturado = 0,           /* 1 enquanto o mouse controla o olhar */
+    .recentrar = 0                  /* 1: o próximo evento só leva o cursor ao centro */
+};
 
 /* ------------------------------------------------------------------ */
 /* Projeção: monta a "lente" da câmera na matriz GL_PROJECTION.       */
@@ -46,7 +50,7 @@ int alturaJanela  = 768;
 
 void aplicaProjecao(void)
 {
-    double aspecto = (double)larguraJanela / alturaJanela;
+    double aspecto = (double)janela.largura / janela.altura;
 
     glMatrixMode(GL_PROJECTION);            /* as próximas operações mexem na lente */
     glLoadIdentity();
@@ -70,8 +74,8 @@ void redimensiona(int largura, int altura)
 {
     if (altura == 0) altura = 1;            /* evita divisão por zero */
 
-    larguraJanela = largura;
-    alturaJanela  = altura;
+    janela.largura = largura;
+    janela.altura  = altura;
 
     glViewport(0, 0, largura, altura);      /* desenha na janela inteira */
     aplicaProjecao();

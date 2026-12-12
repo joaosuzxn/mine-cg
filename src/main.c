@@ -43,7 +43,7 @@ void desenha(void)
         glMatrixMode(GL_PROJECTION);
         glPushMatrix();
         glLoadIdentity();
-        gluPerspective(50.0, (double)larguraJanela / (double)alturaJanela,
+        gluPerspective(50.0, (double)janela.largura / (double)janela.altura,
                        0.1, 100.0);
         glMatrixMode(GL_MODELVIEW);
         glLoadIdentity();
@@ -123,14 +123,14 @@ int main(int argc, char **argv)
     printf("Semente: %u\n", semente);
 
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
-    glutInitWindowSize(larguraJanela, alturaJanela);
+    glutInitWindowSize(janela.largura, janela.altura);
     glutCreateWindow("Minecraft");
 
 #ifdef _WIN32
     /* Maximiza a janela mantendo a moldura e a barra de título, e usa
        o ícone embutido no executável nos dois tamanhos da janela. */
     {
-        HWND janela = GetForegroundWindow();
+        HWND janelaWin = GetForegroundWindow();
         HINSTANCE modulo = GetModuleHandle(NULL);
         HICON iconeGrande = (HICON)LoadImage(
             modulo, MAKEINTRESOURCE(IDI_MINECRAFT), IMAGE_ICON,
@@ -139,12 +139,12 @@ int main(int argc, char **argv)
             modulo, MAKEINTRESOURCE(IDI_MINECRAFT), IMAGE_ICON,
             16, 16, LR_DEFAULTSIZE);
 
-        if (janela != NULL) {
+        if (janelaWin != NULL) {
             if (iconeGrande != NULL)
-                SendMessage(janela, WM_SETICON, ICON_BIG, (LPARAM)iconeGrande);
+                SendMessage(janelaWin, WM_SETICON, ICON_BIG, (LPARAM)iconeGrande);
             if (iconePequeno != NULL)
-                SendMessage(janela, WM_SETICON, ICON_SMALL, (LPARAM)iconePequeno);
-            ShowWindow(janela, SW_MAXIMIZE);
+                SendMessage(janelaWin, WM_SETICON, ICON_SMALL, (LPARAM)iconePequeno);
+            ShowWindow(janelaWin, SW_MAXIMIZE);
         }
     }
 #endif

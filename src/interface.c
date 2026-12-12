@@ -128,7 +128,7 @@ void iniciaInterface(void)
     glLoadIdentity();
     /* Mantem uma unidade em x/y igual a um pixel, mas deixa profundidade
        suficiente para os mini-cubos da barra usarem o Z-buffer. */
-    glOrtho(0, larguraJanela, 0, alturaJanela, -200.0, 200.0);
+    glOrtho(0, janela.largura, 0, janela.altura, -200.0, 200.0);
     glMatrixMode(GL_MODELVIEW);
 #if DEMO_UI_MATRIX_ONLY
     /* Defeito intencional para a demonstração: a matriz de modelo e visão
@@ -198,7 +198,7 @@ static void desenhaImagemUI(const TexturaUI *imagem,
 static float larguraLimitada(float larguraOriginal, float larguraMaxima,
                              float margem)
 {
-    float disponivel = larguraJanela - 2.0f * margem;
+    float disponivel = janela.largura - 2.0f * margem;
     if (disponivel < 1.0f) disponivel = 1.0f;
     return larguraOriginal < larguraMaxima
         ? (larguraOriginal < disponivel ? larguraOriginal : disponivel)
@@ -210,14 +210,14 @@ static void desenhaIdentidadeMenuPrincipal(void)
     float larguraLogo = larguraLimitada((float)texturaLogo.largura,
                                          760.0f, 40.0f);
     float alturaLogo = larguraLogo * texturaLogo.altura / texturaLogo.largura;
-    float xLogo = (larguraJanela - larguraLogo) / 2.0f;
-    float yLogo = alturaJanela - 28.0f - alturaLogo;
+    float xLogo = (janela.largura - larguraLogo) / 2.0f;
+    float yLogo = janela.altura - 28.0f - alturaLogo;
 
     float larguraSubtitulo = larguraLimitada((float)texturaSubtitulo.largura,
                                               380.0f, 40.0f);
     float alturaSubtitulo = larguraSubtitulo * texturaSubtitulo.altura /
                             texturaSubtitulo.largura;
-    float xSubtitulo = (larguraJanela - larguraSubtitulo) / 2.0f;
+    float xSubtitulo = (janela.largura - larguraSubtitulo) / 2.0f;
     float ySubtitulo = yLogo - alturaSubtitulo + 8.0f;
 
     float larguraVersao = larguraLimitada((float)texturaVersao.largura,
@@ -262,14 +262,14 @@ static void limitesBotao(int indice, float *x0, float *y0,
     float centroY;
 
     if (numeroBotoesTela() == 3)
-        centroY = alturaJanela * (indice == 0 ? 0.42f :
+        centroY = janela.altura * (indice == 0 ? 0.42f :
                                   indice == 1 ? 0.29f : 0.16f);
     else if (numeroBotoesTela() == 1)
-        centroY = alturaJanela * 0.16f;
+        centroY = janela.altura * 0.16f;
     else
-        centroY = alturaJanela * (indice == 0 ? 0.38f : 0.25f);
+        centroY = janela.altura * (indice == 0 ? 0.38f : 0.25f);
 
-    *x0 = (larguraJanela - 300.0f) / 2.0f;
+    *x0 = (janela.largura - 300.0f) / 2.0f;
     *x1 = *x0 + 300.0f;
     *y0 = centroY - 36.0f;
     *y1 = centroY + 36.0f;
@@ -280,7 +280,7 @@ int pontoNoBotao(int x, int y, int indice)
     float x0, y0, x1, y1;
     limitesBotao(indice, &x0, &y0, &x1, &y1);
 #if !DEMO_UI_RAW_MOUSE_Y
-    y = alturaJanela - y;
+    y = janela.altura - y;
 #endif
     return x >= x0 && x <= x1 && y >= y0 && y <= y1;
 }
@@ -345,7 +345,7 @@ static void limitesBarraItens(float *x0, float *y0, float *largura, float *altur
     /* Defeito intencional: a barra fica presa à posição da janela inicial. */
     *x0 = DEMO_UI_FIXED_BAR_X;
 #else
-    *x0 = (larguraJanela - *largura) / 2.0f;
+    *x0 = (janela.largura - *largura) / 2.0f;
 #endif
     *y0 = 18.0f;
 }
@@ -482,9 +482,9 @@ static void desenhaInstrucoes(void)
     };
     int i;
     float painelY = 78.0f;
-    float painelW = larguraJanela < 868 ? larguraJanela - 48.0f : 820.0f;
-    float painelX = (larguraJanela - painelW) / 2.0f;
-    float painelH = alturaJanela - 120.0f;
+    float painelW = janela.largura < 868 ? janela.largura - 48.0f : 820.0f;
+    float painelX = (janela.largura - painelW) / 2.0f;
+    float painelH = janela.altura - 120.0f;
 
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -493,7 +493,7 @@ static void desenhaInstrucoes(void)
     glDisable(GL_BLEND);
 
     glColor3f(1.0f, 0.86f, 0.30f);
-    desenhaTextoCentralizado(FONTE_TITULO, larguraJanela / 2.0f,
+    desenhaTextoCentralizado(FONTE_TITULO, janela.largura / 2.0f,
                              painelY + painelH - 42.0f, "INSTRUÇÕES");
 
     for (i = 0; i < (int)(sizeof(linhas) / sizeof(linhas[0])); i++) {
@@ -519,7 +519,7 @@ static void desenhaInformacoes(void)
             semente);
     glDisable(GL_TEXTURE_2D);
     glColor3f(1.0f, 1.0f, 1.0f);
-    escreve(FONTE, 14.0f, alturaJanela - 28.0f, texto);
+    escreve(FONTE, 14.0f, janela.altura - 28.0f, texto);
 }
 
 void movimentoInterface(int x, int y)
@@ -551,7 +551,7 @@ void desenhaInterface(void)
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glColor4f(0.0f, 0.0f, 0.0f,
               estadoJogo == ESTADO_MENU_PRINCIPAL ? 0.58f : 0.50f);
-    retangulo(0, 0, larguraJanela, alturaJanela);
+    retangulo(0, 0, janela.largura, janela.altura);
     glDisable(GL_BLEND);
 
     if (estadoJogo == ESTADO_INSTRUCOES) {
@@ -563,8 +563,8 @@ void desenhaInterface(void)
         desenhaIdentidadeMenuPrincipal();
     } else {
         glColor3f(1.0f, 0.86f, 0.30f);
-        desenhaTextoCentralizado(FONTE_TITULO, larguraJanela / 2.0f,
-                                 alturaJanela * 0.72f, "PAUSADO");
+        desenhaTextoCentralizado(FONTE_TITULO, janela.largura / 2.0f,
+                                 janela.altura * 0.72f, "PAUSADO");
     }
     desenhaBotao(0, estadoJogo == ESTADO_MENU_PRINCIPAL ? "JOGAR" : "CONTINUAR");
     if (estadoJogo == ESTADO_MENU_PRINCIPAL) {
@@ -576,8 +576,8 @@ void desenhaInterface(void)
 
     glColor3f(0.82f, 0.82f, 0.86f);
     if (estadoJogo == ESTADO_PAUSADO)
-        desenhaTextoCentralizado(FONTE, larguraJanela / 2.0f,
-                                 alturaJanela * 0.035f,
+        desenhaTextoCentralizado(FONTE, janela.largura / 2.0f,
+                                 janela.altura * 0.035f,
                                  "ESC ou CONTINUAR volta ao jogo");
 }
 
@@ -596,7 +596,7 @@ void desenhaInterface(void)
    sem profundidade e sem luz (iniciaInterface). */
 void desenhaMira(void)
 {
-    float cx = larguraJanela / 2.0f, cy = alturaJanela / 2.0f;
+    float cx = janela.largura / 2.0f, cy = janela.altura / 2.0f;
 
     glDisable(GL_TEXTURE_2D);
     glColor3f(0.0f, 0.0f, 0.0f);
