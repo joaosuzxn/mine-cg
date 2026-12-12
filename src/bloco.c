@@ -5,6 +5,14 @@
 #include "render.h"
 #include "iluminacao.h"
 
+/* ================================================================== */
+/* BLOCO                                                              */
+/*                                                                    */
+/* Como cada tipo de bloco aparece: a cor e a célula do atlas de cada */
+/* face, quais faces ficam ocultas por um vizinho opaco e o desenho   */
+/* do cubo. É a base de tudo que o render desenha.                    */
+/* ================================================================== */
+
 /* ------------------------------------------------------------------ */
 /* Células por face (atlas)                                           */
 /* Cada face de bloco tem a aparência de uma célula do atlas. A       */

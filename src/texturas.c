@@ -5,6 +5,14 @@
 #include "render.h"
 #include "ceu.h"
 
+/* ================================================================== */
+/* TEXTURAS E SHADERS                                                 */
+/*                                                                    */
+/* Leitor de PPM, atlas dos blocos, texturas da interface, texturas   */
+/* procedurais (tecla X) e os shaders GLSL da água e do fogo. Sem     */
+/* OpenGL 2.0 a água cai para a versão sem ondas.                     */
+/* ================================================================== */
+
 /* ------------------------------------------------------------------ */
 /* Leitura do atlas: PPM binário                                      */
 /* Nenhuma das bibliotecas da disciplina lê arquivos de imagem. O PPM */

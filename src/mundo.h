@@ -24,7 +24,7 @@ typedef struct {
 } Alteracao;
 
 typedef struct {
-    Pedaco pedacos[MAX_PEDACOS];            /* a tabela dos pedaços ativos (ver MUNDO) */
+    Pedaco pedacos[MAX_PEDACOS];            /* a tabela dos pedaços ativos (ver mundo.c) */
     Pedaco *gerando;                        /* durante geraPedaco: onde gravar */
     Alteracao alteracoes[MAX_ALTERACOES];   /* o que o jogador mudou */
     int numAlteracoes;                      /* quantas estão em uso */

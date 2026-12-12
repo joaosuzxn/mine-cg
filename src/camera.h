@@ -3,6 +3,8 @@
 #ifndef CAMERA_H
 #define CAMERA_H
 
+#include "jogo.h"
+
 /* A câmera numa struct só: orientação do olhar e lente. */
 typedef struct {
     float yaw, pitch;       /* orientação do olhar, em graus */

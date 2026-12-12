@@ -14,7 +14,7 @@ extern const int tiposItens[NUM_ITENS];
 
 /* Tudo o que é do personagem numa instância só, jogador. */
 typedef struct {
-    /* o corpo: jogador.corpo.y é a altura dos PÉS (ver COLISÃO); .vy, a
+    /* o corpo: jogador.corpo.y é a altura dos PÉS (ver corpo.c); .vy, a
        velocidade vertical em blocos/s; .noChao, 1 se está apoiado em um bloco */
     Corpo corpo;
     int   vida;

@@ -410,8 +410,8 @@ static void desenhaBarraItens(void)
 /* desenho de 9 x 8 pixels, feito de quadradinhos (retangulo), com    */
 /* contorno, preenchimento e um brilho:                               */
 /*   K contorno   R vermelho   W brilho   . transparente              */
-/* A linha 0 é a de cima. Logo depois de um dano (jogador.invulnerabilidade), */
-/* o contorno pisca em branco.                                        */
+/* A linha 0 é a de cima. Logo depois de um dano, o contorno pisca   */
+/* em branco (jogador.invulnerabilidade).                             */
 /* ------------------------------------------------------------------ */
 
 static const char *desenhoCoracao[8] = {

@@ -88,12 +88,10 @@
  *   ESC          abrir / fechar a pausa, ou voltar das instruções
  *   Q            sair (em um menu)
  *
- * Organização do arquivo, de cima para baixo:
- *   constantes, declarações antecipadas, texturas e transparência,
- *   iluminação, texturas procedurais e shaders, mundo, colisão, câmera,
- *   seleção e edição de blocos, itens, inimigos, dia e noite, áudio e
- *   partículas, entrada,
- *   menu e interface, mira e, no fim, desenho do quadro e main()
+ * Organização do código: um .c/.h por assunto em src/, na ordem de leitura
+ *   bloco, texturas, render, iluminação, geração, mundo, corpo, jogador,
+ *   câmera, céu, mira, itens, inimigos, áudio, partículas, entrada,
+ *   interface e main (tabela no README.md)
  *
  * Compilar e rodar (qualquer sistema, com o make da pasta do projeto):
  *   make                 compila para build/mine (build/mine.exe no Windows)

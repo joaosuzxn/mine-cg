@@ -3,6 +3,8 @@
 #ifndef CORPO_H
 #define CORPO_H
 
+#include "jogo.h"
+
 /* resultado de moveCaixa: eixos em que o movimento foi barrado */
 #define BLOQ_X     1
 #define BLOQ_Z     2

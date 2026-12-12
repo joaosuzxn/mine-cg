@@ -41,7 +41,7 @@ Render render = {
 /* item que não é bloco (a muda e a maçã) como uma imagem que gira    */
 /* conforme a direção horizontal da câmera (yaw), criando um          */
 /* billboard. A posição e a flutuação ficam por conta de quem chama   */
-/* (desenhaItens, na seção ITENS). O item pode usar uma célula do     */
+/* (desenhaItens, em itens.c). O item pode usar uma célula do     */
 /* atlas ou uma representação provisória, desenhada com cor sólida.   */
 /*                                                                    */
 /* A função desenhaPlanta() utiliza a textura de uma folha para        */

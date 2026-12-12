@@ -36,7 +36,7 @@ static void ma_sound_uninit(ma_sound *m) { (void)m; }
 
 
 /* ================================================================== */
-/* ÁUDIO E PARTÍCULAS (semana 11)                                     */
+/* ÁUDIO (semana 11)                                                  */
 /*                                                                    */
 /* Sons dos eventos do jogo (quebrar, colocar, pular, recolher,       */
 /* atingir, levar dano), passos conforme o material sob os pés, sons  */
@@ -47,8 +47,8 @@ static void ma_sound_uninit(ma_sound *m) { (void)m; }
 /* sons/; origem e créditos em ORIGEM_E_LICENCAS.md e                 */
 /* FONTES_DOS_SONS.md.                                                */
 /*                                                                    */
-/* As partículas (fragmentos, fumaça, faíscas, respingos, poeira) ficam */
-/* em particulas.c; aqui só se pede para emiti-las junto com o som.   */
+/* As partículas (fragmentos, fumaça, faíscas, respingos, poeira)     */
+/* ficam em particulas.c; aqui só se pede para emiti-las com o som.   */
 /*                                                                    */
 /* Os sons são tocados nos eventos e em atualiza(), nunca no desenho. */
 /* ================================================================== */
