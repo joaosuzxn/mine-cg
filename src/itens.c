@@ -28,8 +28,10 @@ void criaItem(int tipo, float x, float y, float z)
 
     if (numItens >= MAX_ITENS) return;      /* vetor cheio: o item se perde */
     it = &itens[numItens++];
-    it->x = x;  it->y = y;  it->z = z;
-    it->vy = 0.0f;
+    it->corpo.x = x;  it->corpo.y = y;  it->corpo.z = z;
+    it->corpo.vy = 0.0f;
+    it->corpo.largura = LADO_ITEM;  it->corpo.altura = LADO_ITEM;
+    it->corpo.noChao = 0;
     it->idade = 0.0f;
     it->tipo = tipo;
 }
@@ -50,24 +52,23 @@ void atualizaItens(float dt)
         it->idade += dt;
 
         /* um bloco colocado sobre o item o enterraria: sobe até sair */
-        while (!caixaLivre(it->x, it->y, it->z, LADO_ITEM, LADO_ITEM) &&
+        while (!caixaLivre(it->corpo.x, it->corpo.y, it->corpo.z, LADO_ITEM, LADO_ITEM) &&
                tentativas++ < ALTURA_MUNDO)
-            it->y += 1.0f;
+            it->corpo.y += 1.0f;
 
-        it->vy -= GRAVIDADE * dt;
-        if (it->vy < -VELOCIDADE_QUEDA_MAXIMA) it->vy = -VELOCIDADE_QUEDA_MAXIMA;
-        b = moveCaixa(&it->x, &it->y, &it->z, LADO_ITEM, LADO_ITEM,
-                      0.0f, it->vy * dt, 0.0f);
-        if (b & (BLOQ_BAIXO | BLOQ_CIMA)) it->vy = 0.0f;
+        it->corpo.vy -= GRAVIDADE * dt;
+        if (it->corpo.vy < -VELOCIDADE_QUEDA_MAXIMA) it->corpo.vy = -VELOCIDADE_QUEDA_MAXIMA;
+        b = moveCorpo(&it->corpo, 0.0f, it->corpo.vy * dt, 0.0f);
+        if (b & (BLOQ_BAIXO | BLOQ_CIMA)) it->corpo.vy = 0.0f;
 
         /* distância entre o centro do item e o do personagem */
-        dx = it->x - jogadorX;
-        dy = (it->y + LADO_ITEM / 2.0f) - (jogadorY + ALTURA_JOGADOR / 2.0f);
-        dz = it->z - jogadorZ;
+        dx = it->corpo.x - corpoJogador.x;
+        dy = (it->corpo.y + LADO_ITEM / 2.0f) - (corpoJogador.y + ALTURA_JOGADOR / 2.0f);
+        dz = it->corpo.z - corpoJogador.z;
 
         if (it->idade >= ATRASO_COLETA &&
             dx * dx + dy * dy + dz * dz < RAIO_COLETA * RAIO_COLETA) {
-            s11_collect(it->x, it->y, it->z);
+            s11_collect(it->corpo.x, it->corpo.y, it->corpo.z);
             contagem[it->tipo]++;
             tituloSujo = 1;
             itens[i] = itens[--numItens];   /* sai do vetor; não avança i */
@@ -93,7 +94,7 @@ void desenhaItens(void)
 
         if (it->tipo == PLANTA || it->tipo == MACA) {   /* imagem (semana 8) */
             glPushMatrix();
-            glTranslatef(it->x, it->y + flutua, it->z);
+            glTranslatef(it->corpo.x, it->corpo.y + flutua, it->corpo.z);
             glScalef(0.6f, 0.6f, 0.6f);
             glDisable(GL_CULL_FACE);
             desenhaItem(it->tipo == PLANTA ? CEL_FOLHA : SEM_TEXTURA);
@@ -103,7 +104,7 @@ void desenhaItens(void)
         }
 
         glPushMatrix();
-        glTranslatef(it->x, it->y + LADO_ITEM / 2.0f + flutua, it->z);
+        glTranslatef(it->corpo.x, it->corpo.y + LADO_ITEM / 2.0f + flutua, it->corpo.z);
         glRotatef(90.0f * it->idade, 0.0f, 1.0f, 0.0f);
         glScalef(LADO_ITEM, LADO_ITEM, LADO_ITEM);
         glTranslatef(-0.5f, -0.5f, -0.5f);  /* o cubo vai de 0 a 1: centra */

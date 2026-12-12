@@ -4,6 +4,7 @@
 #define JOGADOR_H
 
 #include "jogo.h"
+#include "corpo.h"
 
 /* Barra de itens da Semana 10. Os nove tipos são os blocos que o botão
    direito coloca; o número de cada espaço é quantos itens daquele tipo
@@ -13,11 +14,10 @@ extern const int tiposItens[NUM_ITENS];
 extern int itemSelecionado;
 extern int contagem[NUM_TIPOS];    /* itens recolhidos, por tipo */
 
-/* posição do personagem; jogadorY é a altura dos PÉS (ver COLISÃO) */
-extern float jogadorX, jogadorY, jogadorZ;
-
-extern float velocidadeY;           /* velocidade vertical, blocos/s */
-extern int   jogadorNoChao;         /* 1 se está apoiado em um bloco */
+/* o corpo do personagem (provisório: passa para a struct Jogador).
+   corpoJogador.y é a altura dos PÉS (ver COLISÃO); .vy, a velocidade
+   vertical em blocos/s; .noChao, 1 se está apoiado em um bloco */
+extern Corpo corpoJogador;
 
 extern int   vidaJogador;
 extern float invulnerabilidade;     /* s restantes sem levar dano */

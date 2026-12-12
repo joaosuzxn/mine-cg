@@ -3,10 +3,10 @@
 #define ITENS_H
 
 #include "jogo.h"
+#include "corpo.h"
 
 typedef struct {
-    float x, y, z;                  /* y é a base do cubo */
-    float vy;                       /* velocidade vertical */
+    Corpo corpo;                    /* corpo.y é a base do cubo */
     float idade;                    /* s desde que apareceu */
     int   tipo;
 } Item;

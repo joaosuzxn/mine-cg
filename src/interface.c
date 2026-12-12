@@ -514,8 +514,8 @@ static void desenhaInformacoes(void)
     sprintf(texto, "FPS: %d   Vida: %d   %s   Posicao: (%.2f, %.2f, %.2f)"
                    "   Pedaco: (%d, %d)   Semente: %u",
             fpsExibido, vidaJogador, ehNoite() ? "Noite" : "Dia",
-            jogadorX, jogadorY, jogadorZ,
-            pedacoDe((int)floorf(jogadorX)), pedacoDe((int)floorf(jogadorZ)),
+            corpoJogador.x, corpoJogador.y, corpoJogador.z,
+            pedacoDe((int)floorf(corpoJogador.x)), pedacoDe((int)floorf(corpoJogador.z)),
             semente);
     glDisable(GL_TEXTURE_2D);
     glColor3f(1.0f, 1.0f, 1.0f);

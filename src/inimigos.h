@@ -4,10 +4,10 @@
 #define INIMIGOS_H
 
 #include "jogo.h"
+#include "corpo.h"
 
 typedef struct {
-    float x, y, z;                  /* pés, centro da caixa */
-    float vy;                       /* velocidade vertical */
+    Corpo corpo;                    /* pés (x, y, z) no centro da caixa */
     float kx, kz;                   /* velocidade do recuo, decai sozinha */
     float yaw;                      /* orientação, como a da câmera */
     float fase, amplitude;          /* animação das pernas */

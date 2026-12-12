@@ -71,8 +71,10 @@ int criaInimigo(float x, float y, float z)
 
     if (numInimigos >= MAX_INIMIGOS) return 0;
     e = &inimigos[numInimigos++];
-    e->x = x;  e->y = y;  e->z = z;
-    e->vy = 0.0f;  e->kx = 0.0f;  e->kz = 0.0f;
+    e->corpo.x = x;  e->corpo.y = y;  e->corpo.z = z;
+    e->corpo.vy = 0.0f;  e->kx = 0.0f;  e->kz = 0.0f;
+    e->corpo.largura = LARGURA_INIMIGO;  e->corpo.altura = ALTURA_INIMIGO;
+    e->corpo.noChao = 0;
     e->yaw = 0.0f;
     e->fase = 0.0f;  e->amplitude = 0.0f;
     e->ferido = 0.0f;
@@ -101,10 +103,10 @@ static void removeInimigo(int i)
 
 void atualizaInimigo(Inimigo *e, float dt)
 {
-    float dx = jogadorX - e->x, dz = jogadorZ - e->z;
+    float dx = corpoJogador.x - e->corpo.x, dz = corpoJogador.z - e->corpo.z;
     float distancia = sqrtf(dx * dx + dz * dz);
     float mx = 0.0f, mz = 0.0f;
-    float antesX = e->x, antesZ = e->z, andou;
+    float antesX = e->corpo.x, antesZ = e->corpo.z, andou;
     float vx, vz;
     int b;
 
@@ -120,17 +122,16 @@ void atualizaInimigo(Inimigo *e, float dt)
     e->kx -= e->kx * fminf(1.0f, 8.0f * dt);    /* o recuo se esgota */
     e->kz -= e->kz * fminf(1.0f, 8.0f * dt);
 
-    e->vy -= GRAVIDADE * dt;
-    if (e->vy < -VELOCIDADE_QUEDA_MAXIMA) e->vy = -VELOCIDADE_QUEDA_MAXIMA;
+    e->corpo.vy -= GRAVIDADE * dt;
+    if (e->corpo.vy < -VELOCIDADE_QUEDA_MAXIMA) e->corpo.vy = -VELOCIDADE_QUEDA_MAXIMA;
 
-    b = moveCaixa(&e->x, &e->y, &e->z, LARGURA_INIMIGO, ALTURA_INIMIGO,
-                  vx * dt, e->vy * dt, vz * dt);
-    if (b & (BLOQ_BAIXO | BLOQ_CIMA)) e->vy = 0.0f;
+    b = moveCorpo(&e->corpo, vx * dt, e->corpo.vy * dt, vz * dt);
+    if (b & (BLOQ_BAIXO | BLOQ_CIMA)) e->corpo.vy = 0.0f;
     if ((b & BLOQ_BAIXO) && (b & (BLOQ_X | BLOQ_Z)) && (mx != 0.0f || mz != 0.0f))
-        e->vy = VELOCIDADE_PULO;            /* um bloco na frente: pula */
+        e->corpo.vy = VELOCIDADE_PULO;            /* um bloco na frente: pula */
 
-    andou = sqrtf((e->x - antesX) * (e->x - antesX) +
-                  (e->z - antesZ) * (e->z - antesZ));
+    andou = sqrtf((e->corpo.x - antesX) * (e->corpo.x - antesX) +
+                  (e->corpo.z - antesZ) * (e->corpo.z - antesZ));
     e->fase += andou * FASE_POR_BLOCO;
     if (andou > 0.0f) e->amplitude += VELOCIDADE_AMPLITUDE * dt;
     else              e->amplitude -= VELOCIDADE_AMPLITUDE * dt;
@@ -189,9 +190,9 @@ static void surgeEDesaparece(float dt)
     for (tentativa = 0; tentativa < 20; tentativa++) {
         /* perto do personagem, até 16 colunas para cada lado; o rand()
            serve aqui: o lugar em que o zumbi surge não precisa se repetir */
-        int x = (int)floorf(jogadorX) + rand() % 33 - 16;
-        int z = (int)floorf(jogadorZ) + rand() % 33 - 16;
-        float dx = x + 0.5f - jogadorX, dz = z + 0.5f - jogadorZ;
+        int x = (int)floorf(corpoJogador.x) + rand() % 33 - 16;
+        int z = (int)floorf(corpoJogador.z) + rand() % 33 - 16;
+        float dx = x + 0.5f - corpoJogador.x, dz = z + 0.5f - corpoJogador.z;
         int y;
 
         if (dx * dx + dz * dz < DISTANCIA_SPAWN * DISTANCIA_SPAWN) continue;
@@ -222,9 +223,9 @@ void atualizaInimigos(float dt)
         atualizaInimigo(e, dt);
 
         if (invulnerabilidade <= 0.0f &&
-            fabsf(e->x - jogadorX) < LARGURA_INIMIGO / 2.0f + LARGURA_JOGADOR / 2.0f &&
-            fabsf(e->z - jogadorZ) < LARGURA_INIMIGO / 2.0f + LARGURA_JOGADOR / 2.0f &&
-            e->y < jogadorY + ALTURA_JOGADOR && jogadorY < e->y + ALTURA_INIMIGO) {
+            fabsf(e->corpo.x - corpoJogador.x) < LARGURA_INIMIGO / 2.0f + LARGURA_JOGADOR / 2.0f &&
+            fabsf(e->corpo.z - corpoJogador.z) < LARGURA_INIMIGO / 2.0f + LARGURA_JOGADOR / 2.0f &&
+            e->corpo.y < corpoJogador.y + ALTURA_JOGADOR && corpoJogador.y < e->corpo.y + ALTURA_INIMIGO) {
             vidaJogador -= DANO_CONTATO;
             invulnerabilidade = INVULNERAVEL_TEMPO;
             tituloSujo = 1;
@@ -242,20 +243,20 @@ void atualizaInimigos(float dt)
 void atacaInimigo(int i)
 {
     Inimigo *e = &inimigos[i];
-    float dx = e->x - jogadorX, dz = e->z - jogadorZ;
+    float dx = e->corpo.x - corpoJogador.x, dz = e->corpo.z - corpoJogador.z;
     float distancia = sqrtf(dx * dx + dz * dz);
 
     if (distancia < 0.001f) { dx = 0.0f; dz = -1.0f; distancia = 1.0f; }
 
-    s11_hit(e->x, e->y + 1.0f, e->z);       /* som e fragmentos (semana 11) */
+    s11_hit(e->corpo.x, e->corpo.y + 1.0f, e->corpo.z);       /* som e fragmentos (semana 11) */
     e->vida -= DANO_ATAQUE;
     e->ferido = 0.3f;
     e->kx = dx / distancia * RECUO_HORIZONTAL;
     e->kz = dz / distancia * RECUO_HORIZONTAL;
-    e->vy = RECUO_VERTICAL;
+    e->corpo.vy = RECUO_VERTICAL;
 
     if (e->vida <= 0) {
-        criaItem(ZUMBI_PELE, e->x, e->y, e->z);
+        criaItem(ZUMBI_PELE, e->corpo.x, e->corpo.y, e->corpo.z);
         removeInimigo(i);
         atualizaMira();                     /* o índice mirado mudou */
     }
@@ -286,7 +287,7 @@ void desenhaInimigo(const Inimigo *e)
     float angulo  = BALANCO_MAXIMO * e->amplitude * sinf(e->fase);
 
     glPushMatrix();
-    glTranslatef(e->x, e->y, e->z);
+    glTranslatef(e->corpo.x, e->corpo.y, e->corpo.z);
     glRotatef(-e->yaw, 0.0f, 1.0f, 0.0f);   /* frente do inimigo = -z local */
 
     membro(-0.1f, quadril,  angulo, 0.18f, calca, calca, 0.1f);

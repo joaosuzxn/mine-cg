@@ -30,20 +30,20 @@ int  contagem[NUM_TIPOS];
 
 /* ------------------------------------------------------------------ */
 /* Posição do personagem                                              */
-/* jogadorY é a altura dos PÉS; os olhos ficam ALTURA_OLHOS acima.    */
+/* corpoJogador.y é a altura dos PÉS; os olhos ficam ALTURA_OLHOS    */
+/* acima.                                                             */
 /* Só moveJogador() a altera, sempre depois de testar a colisão.      */
 /* ------------------------------------------------------------------ */
 
-float jogadorX = INICIO_X;  /* começa perto da casinha de vidro; a */
-float jogadorY = 0.0f;      /* altura vem do terreno gerado        */
-float jogadorZ = INICIO_Z;  /* (posicaoInicial, chamada em main)   */
+/* começa perto da casinha de vidro; a altura vem do terreno gerado
+   (posicaoInicial, chamada em main) */
+Corpo corpoJogador = { INICIO_X, 0.0f, INICIO_Z, 0.0f,
+                       LARGURA_JOGADOR, ALTURA_JOGADOR, 0 };
 
 /* Física vertical (semana 9). A altura deixa de ser controlada por
-   teclas: velocidadeY (blocos/s) muda com a gravidade e jogadorNoChao
-   diz se há um bloco sob os pés. Ambos são atualizados em moveJogador()
-   e lidos em atualiza(). */
-float velocidadeY = 0.0f;
-int   jogadorNoChao = 0;
+   teclas: corpoJogador.vy (blocos/s) muda com a gravidade e
+   corpoJogador.noChao diz se há um bloco sob os pés. Ambos são
+   atualizados em moveJogador() e lidos em atualiza(). */
 
 /* Vida e dano (semana 9): a vida cheia e o tempo sem levar dano */
 int     vidaJogador = VIDA_JOGADOR;
@@ -61,12 +61,11 @@ int posicaoLivre(float x, float y, float z)
 
 void moveJogador(float dx, float dy, float dz)
 {
-    int b = moveCaixa(&jogadorX, &jogadorY, &jogadorZ,
-                      LARGURA_JOGADOR, ALTURA_JOGADOR, dx, dy, dz);
+    int b = moveCorpo(&corpoJogador, dx, dy, dz);
 
-    jogadorNoChao = (b & BLOQ_BAIXO) != 0;
+    corpoJogador.noChao = (b & BLOQ_BAIXO) != 0;
     if (b & (BLOQ_BAIXO | BLOQ_CIMA))
-        velocidadeY = 0.0f;                 /* pisou ou bateu a cabeça */
+        corpoJogador.vy = 0.0f;                 /* pisou ou bateu a cabeça */
 }
 
 /* O personagem volta ao início com a vida cheia, e os inimigos somem */
@@ -103,7 +102,7 @@ void desenhaJogador(void)
     float angulo = BALANCO_MAXIMO * amplitudeCaminhada * sinf(faseCaminhada);
 
     glPushMatrix();
-    glTranslatef(jogadorX, jogadorY, jogadorZ);         /* pés, centro da caixa */
+    glTranslatef(corpoJogador.x, corpoJogador.y, corpoJogador.z);         /* pés, centro da caixa */
     glRotatef(-yaw, 0.0f, 1.0f, 0.0f);                  /* frente do boneco = -z local */
 
     /* pernas (x negativo é a esquerda, x positivo a direita) */

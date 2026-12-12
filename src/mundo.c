@@ -392,8 +392,8 @@ void geraPedaco(Pedaco *p, int px, int pz)
 
 void atualizaPedacos(void)
 {
-    int jx = pedacoDe((int)floorf(jogadorX));   /* pedaço do personagem */
-    int jz = pedacoDe((int)floorf(jogadorZ));
+    int jx = pedacoDe((int)floorf(corpoJogador.x));   /* pedaço do personagem */
+    int jz = pedacoDe((int)floorf(corpoJogador.z));
     int i, px, pz;
 
     for (i = 0; i < MAX_PEDACOS; i++)           /* descarta */
@@ -423,10 +423,10 @@ void posicaoInicial(void)
     int cx = (int)floorf(INICIO_X), cz = (int)floorf(INICIO_Z);
     int r, dx, dz;
 
-    jogadorX = INICIO_X;
-    jogadorZ = INICIO_Z;
-    jogadorY = ALTURA_MUNDO - 2.0f;         /* se nada servir, cai do alto */
-    velocidadeY = 0.0f;
+    corpoJogador.x = INICIO_X;
+    corpoJogador.z = INICIO_Z;
+    corpoJogador.y = ALTURA_MUNDO - 2.0f;         /* se nada servir, cai do alto */
+    corpoJogador.vy = 0.0f;
     atualizaPedacos();                      /* garante o chão gerado */
 
 #if DEMO_PCG_RAND
@@ -439,9 +439,9 @@ void posicaoInicial(void)
                 int y = topoDaColuna(cx + dx, cz + dz);
                 if (y > melhor) {
                     melhor = y;
-                    jogadorX = cx + dx + 0.5f;
-                    jogadorY = (float)(y + 1);
-                    jogadorZ = cz + dz + 0.5f;
+                    corpoJogador.x = cx + dx + 0.5f;
+                    corpoJogador.y = (float)(y + 1);
+                    corpoJogador.z = cz + dz + 0.5f;
                 }
             }
         return;
@@ -461,9 +461,9 @@ void posicaoInicial(void)
                     continue;
                 if (blocoSolido(x, y + 1, z) || blocoSolido(x, y + 2, z))
                     continue;
-                jogadorX = x + 0.5f;
-                jogadorY = (float)(y + 1);
-                jogadorZ = z + 0.5f;
+                corpoJogador.x = x + 0.5f;
+                corpoJogador.y = (float)(y + 1);
+                corpoJogador.z = z + 0.5f;
                 return;
             }
 }
@@ -486,13 +486,13 @@ void saltoDemonstracao(void)
     n = sqrtf(dx * dx + dz * dz);           /* só a direção horizontal */
     if (n < 0.01f) return;                  /* olhando reto para cima ou baixo */
 
-    jogadorX += dx / n * 4 * LADO_PEDACO;
-    jogadorZ += dz / n * 4 * LADO_PEDACO;
+    corpoJogador.x += dx / n * 4 * LADO_PEDACO;
+    corpoJogador.z += dz / n * 4 * LADO_PEDACO;
     atualizaPedacos();                      /* gera o chão de destino */
 
-    y = topoDaColuna((int)floorf(jogadorX), (int)floorf(jogadorZ));
-    jogadorY = y < 0 ? ALTURA_MUNDO - 2.0f : (float)(y + 1);
-    velocidadeY = 0.0f;
+    y = topoDaColuna((int)floorf(corpoJogador.x), (int)floorf(corpoJogador.z));
+    corpoJogador.y = y < 0 ? ALTURA_MUNDO - 2.0f : (float)(y + 1);
+    corpoJogador.vy = 0.0f;
 }
 
 /* ------------------------------------------------------------------ */

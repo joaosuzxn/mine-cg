@@ -103,9 +103,9 @@ void raioDaMira(float *ox, float *oy, float *oz, float *dx, float *dy, float *dz
     *inicio = 0.0f;
 
     if (modoCamera == TERCEIRA_PESSOA) {
-        float alvoX = jogadorX;
-        float alvoY = jogadorY + ALTURA_OLHOS + *dy * DISTANCIA_CAMERA;
-        float alvoZ = jogadorZ;
+        float alvoX = corpoJogador.x;
+        float alvoY = corpoJogador.y + ALTURA_OLHOS + *dy * DISTANCIA_CAMERA;
+        float alvoZ = corpoJogador.z;
         float vx = alvoX - *ox, vy = alvoY - *oy, vz = alvoZ - *oz;
         float comprimento = sqrtf(vx * vx + vy * vy + vz * vz);
 
@@ -138,10 +138,10 @@ void atualizaMira(void)
 
     for (i = 0; i < numInimigos; i++) {
         const Inimigo *e = &inimigos[i];
-        float minimo[3] = { e->x - LARGURA_INIMIGO / 2.0f, e->y,
-                            e->z - LARGURA_INIMIGO / 2.0f };
-        float maximo[3] = { e->x + LARGURA_INIMIGO / 2.0f, e->y + ALTURA_INIMIGO,
-                            e->z + LARGURA_INIMIGO / 2.0f };
+        float minimo[3] = { e->corpo.x - LARGURA_INIMIGO / 2.0f, e->corpo.y,
+                            e->corpo.z - LARGURA_INIMIGO / 2.0f };
+        float maximo[3] = { e->corpo.x + LARGURA_INIMIGO / 2.0f, e->corpo.y + ALTURA_INIMIGO,
+                            e->corpo.z + LARGURA_INIMIGO / 2.0f };
         float t;
 
         if (raioContraCaixa(ox, oy, oz, dx, dy, dz, minimo, maximo, &t) &&
@@ -241,9 +241,9 @@ void colocaBlocoMirado(void)
 
     colocaBloco(tipo, alvo.ax, alvo.ay, alvo.az);
 
-    ok = posicaoLivre(jogadorX, jogadorY, jogadorZ);
+    ok = posicaoLivre(corpoJogador.x, corpoJogador.y, corpoJogador.z);
     for (i = 0; i < numInimigos; i++)
-        if (!caixaLivre(inimigos[i].x, inimigos[i].y, inimigos[i].z,
+        if (!caixaLivre(inimigos[i].corpo.x, inimigos[i].corpo.y, inimigos[i].corpo.z,
                         LARGURA_INIMIGO, ALTURA_INIMIGO))
             ok = 0;
     if (!ok) {                              /* prenderia alguém: desfaz */
