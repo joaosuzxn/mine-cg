@@ -1,0 +1,238 @@
+#include "jogo.h"
+#include "geracao.h"
+#include "declaracoes.h"   /* localDe, colocaBloco */
+
+/* ================================================================== */
+/* GERAÇÃO PROCEDURAL (semana 12)                                     */
+/*                                                                    */
+/* O terreno não é mais uma tabela escrita à mão: a altura de cada    */
+/* coluna é calculada por uma função, altura = f(x, z), a partir de   */
+/* uma SEMENTE. O mundo não fica guardado em lugar nenhum; cada       */
+/* região é recalculada quando é preciso, e sai igual porque a        */
+/* função é determinística: mesma semente, mesmo mundo.               */
+/*                                                                    */
+/*   semente -> espalha -> ruidoValor -> ruidoOitavas                 */
+/*           -> alturaDoTerreno -> colunaEm                           */
+/*                                                                    */
+/* Por que não rand(): o valor do rand() depende de quantas vezes ele */
+/* já foi chamado. Gerando as regiões A e B na ordem A, B, a região B */
+/* recebe outros números que na ordem B, A; com pedaços gerados       */
+/* conforme o jogador anda, o mundo mudaria a cada partida. A função  */
+/* de espalhamento (hash) depende só da posição e da semente.         */
+/*                                                                    */
+/* Sozinho, o hash ainda é ruído branco (espetos): resolve a ORDEM,   */
+/* não a SUAVIDADE. A suavidade vem do ruído de valor, e o detalhe    */
+/* das oitavas.                                                       */
+/* ================================================================== */
+
+unsigned int semente = SEMENTE_PADRAO;  /* lida de argv em main */
+
+/* ------------------------------------------------------------------ */
+/* Função de espalhamento: um número "com cara de aleatório" em       */
+/* [0, 1) para a coluna (x, z) e a semente.                           */
+/*                                                                    */
+/*   - determinística: a mesma entrada dá sempre a mesma saída, em    */
+/*     qualquer ordem, ao contrário do rand();                        */
+/*   - colunas vizinhas dão saídas sem relação entre si;              */
+/*   - não guarda estado.                                             */
+/*                                                                    */
+/* Multiplica as coordenadas por constantes ímpares grandes e         */
+/* embaralha os bits com deslocamentos e XOR. O canal separa usos     */
+/* independentes: CANAL_TERRENO e CANAL_VEGETACAO dão sorteios        */
+/* diferentes na mesma coluna, e a árvore não fica presa ao relevo.   */
+/* ------------------------------------------------------------------ */
+
+float espalha(int x, int z, unsigned int canal)
+{
+    unsigned int h = (unsigned int)x * 374761393u
+                   + (unsigned int)z * 668265263u
+                   + (semente + canal * 1013904223u) * 2246822519u;
+
+    h = (h ^ (h >> 13)) * 1274126177u;
+    h ^= h >> 16;
+    return (h & 0xFFFFFF) / 16777216.0f;    /* 24 bits -> [0, 1) */
+}
+
+/* ------------------------------------------------------------------ */
+/* Curva de suavização: 0..1 com transição suave, 3t^2 - 2t^3. Nasceu   */
+/* no céu (dia e noite) e o ruído de valor a reaproveita; por isso mora */
+/* aqui e o céu a chama de fora.                                        */
+/* ------------------------------------------------------------------ */
+
+float suave(float t)                     /* 0..1 com transição suave */
+{
+    if (t < 0.0f) t = 0.0f;
+    if (t > 1.0f) t = 1.0f;
+    return t * t * (3.0f - 2.0f * t);
+}
+
+/* ------------------------------------------------------------------ */
+/* Ruído de valor 2D: contínuo, sem espetos.                          */
+/* Cada vértice inteiro da grade recebe um valor do espalhamento. Um  */
+/* ponto dentro de uma célula usa os 4 vértices em volta:             */
+/*                                                                    */
+/*      v01 ---------- v11      (z0 + 1)                              */
+/*       |      .p      |       interpola em x embaixo (v00 -> v10)   */
+/*       |              |       e em cima (v01 -> v11); depois        */
+/*      v00 ---------- v10      (z0)  interpola os dois em z          */
+/*     (x0)         (x0 + 1)                                          */
+/*                                                                    */
+/* É a interpolação bilinear da rasterização (semana 2). O parâmetro  */
+/* passa antes pela curva de suavização suave(t) = 3t^2 - 2t^3, a     */
+/* mesma que o céu já usava: inclinação zero nas pontas, sem quinas   */
+/* nos vértices. floorf, e não (int), acha a célula: (int)(-0.5) dá   */
+/* 0, floorf dá -1. O ruído de Perlin trocaria só esta função.        */
+/* ------------------------------------------------------------------ */
+
+float ruidoValor(float x, float z)
+{
+    float fx = floorf(x), fz = floorf(z);
+    int   x0 = (int)fx, z0 = (int)fz;
+    float tx = suave(x - fx), tz = suave(z - fz);
+
+    float v00 = espalha(x0,     z0,     CANAL_TERRENO);
+    float v10 = espalha(x0 + 1, z0,     CANAL_TERRENO);
+    float v01 = espalha(x0,     z0 + 1, CANAL_TERRENO);
+    float v11 = espalha(x0 + 1, z0 + 1, CANAL_TERRENO);
+
+    float baixo = v00 + tx * (v10 - v00);
+    float cima  = v01 + tx * (v11 - v01);
+    return baixo + tz * (cima - baixo);
+}
+
+/* ------------------------------------------------------------------ */
+/* Oitavas: soma de OITAVAS camadas de ruído de valor. Cada camada    */
+/* multiplica a frequência por LACUNARIDADE e a amplitude por         */
+/* PERSISTENCIA. As primeiras fazem montanhas e vales; as últimas,    */
+/* as irregularidades. Com os valores padrão:                         */
+/*                                                                    */
+/*   oitava   frequência   amplitude                                  */
+/*     1          1          1                                        */
+/*     2          2          0,5                                      */
+/*     3          4          0,25                                     */
+/*     4          8          0,125      soma das amplitudes: 1,875    */
+/*                                                                    */
+/* O total é dividido pela soma das amplitudes para voltar a [0, 1].  */
+/* Cada oitava é deslocada um pouco, para que os vértices das grades  */
+/* não coincidam na origem.                                           */
+/* ------------------------------------------------------------------ */
+
+float ruidoOitavas(float x, float z)
+{
+    float total = 0.0f, soma = 0.0f;
+    float frequencia = 1.0f, amplitude = 1.0f;
+    int o;
+
+    for (o = 0; o < OITAVAS; o++) {
+        total += amplitude * ruidoValor(x * frequencia + o * 31.7f,
+                                        z * frequencia + o * 47.3f);
+        soma  += amplitude;
+        frequencia *= LACUNARIDADE;
+        amplitude  *= PERSISTENCIA;
+    }
+    return total / soma;
+}
+
+/* ------------------------------------------------------------------ */
+/* Mapa de altura: a altura da coluna (x, z), em coordenadas de MUNDO.*/
+/*                                                                    */
+/*   altura = ALTURA_BASE + AMPLITUDE * ruido(x * FREQ, z * FREQ)     */
+/*                                                                    */
+/* com o ruído levado de [0, 1] para [-1, 1]. FREQUENCIA pequena      */
+/* "estica" o ruído: com 0,03, uma célula da grade vira cerca de 33   */
+/* blocos. O resultado é limitado para caber a árvore mais alta.      */
+/* ------------------------------------------------------------------ */
+
+int alturaDoTerreno(int x, int z)
+{
+    float r;
+    int h;
+
+#if DEMO_PCG_LOCAL
+    /* DEFEITO: o ruído recebe a posição DENTRO do pedaço (0..15), e
+       todos os pedaços saem iguais. O certo é usar sempre a de mundo. */
+    x = localDe(x);
+    z = localDe(z);
+#endif
+
+    /* (float): -DFREQUENCIA=0.06 chega como double; a conta fica em
+       float, como no valor padrão. */
+    r = ruidoOitavas(x * (float)(FREQUENCIA),
+                     z * (float)(FREQUENCIA));                 /* 0..1 */
+    h = ALTURA_BASE + (int)floorf(AMPLITUDE * (r - 0.5f) * 2.0f + 0.5f);
+
+    if (h < 1) h = 1;
+    if (h > ALTURA_MUNDO - 10) h = ALTURA_MUNDO - 10;   /* cabe a árvore */
+    return h;
+}
+
+/* ------------------------------------------------------------------ */
+/* Uma coluna do terreno na posição (x, z) do mundo.                  */
+/* Calcula a altura h e coloca blocos de y = 0 até o topo. Para cada  */
+/* andar y, a sequência de if escolhe o tipo comparando y com h:      */
+/*                                                                    */
+/*   y > h, até NIVEL_AGUA            AGUA   lagos e mar: onde o      */
+/*                                           terreno fica abaixo do   */
+/*                                           nível do mar             */
+/*   h <= NIVEL_AGUA + FAIXA_AREIA                                    */
+/*   e y >= h - 2                     AREIA  margens e fundo          */
+/*   y == h e h >= NIVEL_NEVE         NEVE   picos                    */
+/*   y == h                           GRAMA  o topo das demais        */
+/*   y >= h - 3                       TERRA  algumas camadas          */
+/*   o resto, mais embaixo            PEDRA                           */
+/*                                                                    */
+/* A ordem dos if importa: o primeiro que for verdadeiro decide. Por  */
+/* isso a NEVE vem antes da GRAMA; se viesse depois, nunca seria      */
+/* escolhida, porque o topo já teria virado grama.                    */
+/* ------------------------------------------------------------------ */
+
+void colunaEm(int x, int z)
+{
+#if DEMO_PCG_RAND
+    /* DEFEITO: cada coluna sorteada sozinha, com rand(). Ruído branco:
+       espetos; e, como depende da ordem das chamadas, o terreno muda
+       quando o pedaço é descartado e gerado de novo. */
+    int h = ALTURA_BASE - (int)AMPLITUDE / 2 + rand() % (int)AMPLITUDE;
+#else
+    int h = alturaDoTerreno(x, z);
+#endif
+    int y;
+
+    /* sobe até o topo da coluna, ou até o nível da água se ela for mais
+       baixa, para preencher lagos e mar */
+    for (y = 0; y <= h || y <= NIVEL_AGUA; y++) {
+        if (y > h)                                colocaBloco(AGUA,  x, y, z);
+        else if (h <= NIVEL_AGUA + FAIXA_AREIA &&
+                 y >= h - 2)                      colocaBloco(AREIA, x, y, z);
+        else if (y == h && h >= NIVEL_NEVE)       colocaBloco(NEVE,  x, y, z);
+        else if (y == h)                          colocaBloco(GRAMA, x, y, z);
+        else if (y >= h - 3)                      colocaBloco(TERRA, x, y, z);
+        else                                      colocaBloco(PEDRA, x, y, z);
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Vegetação: decide, só pela posição e pela semente, o que nasce na  */
+/* coluna (x, z). Só na grama: nem na areia, nem na neve. Usa o canal */
+/* da vegetação, independente do relevo.                              */
+/*                                                                    */
+/*   r < PROB_ARVORE                  TRONCO  uma árvore (arvoreEm)   */
+/*   r < PROB_ARVORE + PROB_FLOR      PLANTA  uma flor, em planos     */
+/*                                            cruzados (semana 8)     */
+/*   o resto                          VAZIO   nada                    */
+/* ------------------------------------------------------------------ */
+
+int vegetacaoEm(int x, int z)
+{
+    int h = alturaDoTerreno(x, z);
+    float r;
+
+    if (h <= NIVEL_AGUA + FAIXA_AREIA || h >= NIVEL_NEVE) return VAZIO;
+    if (abs(x - (int)INICIO_X) <= RAIO_CLAREIRA &&
+        abs(z - (int)INICIO_Z) <= RAIO_CLAREIRA)
+        return VAZIO;   /* clareira no início: nada tapa a câmera de trás */
+    r = espalha(x, z, CANAL_VEGETACAO);
+    if (r < PROB_ARVORE)             return TRONCO;
+    if (r < PROB_ARVORE + PROB_FLOR) return PLANTA;
+    return VAZIO;
+}

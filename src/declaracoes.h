@@ -5,6 +5,8 @@
 #ifndef DECLARACOES_H
 #define DECLARACOES_H
 
+#include "geracao.h"
+
 /* ================================================================== */
 /* Declarações antecipadas                                            */
 /* Funções e variáveis usadas antes do ponto do arquivo em que        */
@@ -68,7 +70,6 @@ typedef struct {
 void sujaPedacoEVizinhos(int px, int pz);   /* regravar na próxima vez */
 void sujaTodosOsPedacos(void);
 extern Pedaco pedacos[MAX_PEDACOS]; /* a tabela dos pedaços ativos (ver MUNDO) */
-extern unsigned int semente;        /* semente do mundo (lida de argv em main) */
 
 /* Barra de itens da Semana 10. Os nove tipos são os blocos que o botão
    direito coloca; o número de cada espaço é quantos itens daquele tipo
@@ -80,9 +81,6 @@ extern int itemSelecionado;
 /* desenho de um bloco */
 void corDaFace(int tipo, float brilho, float tom);
 void desenhaBloco(int tipo, float tom, int faces);  /* cubo de lado 1 na origem */
-static void estadoDoBloco(int tipo);                /* material e textura */
-static void facesDoBloco(int tipo, float tom, int faces,
-                         float ox, float oy, float oz);  /* só vértices */
 void blocoEm(int tipo, int x, int y, int z);
 
 /* Iluminação fixa (OpenGL 1.0) e demonstração isolada do Bloco 3. */
@@ -102,11 +100,6 @@ static GLuint programaAgua = 0, programaFogo = 0;
 static GLint tempoAguaLoc = -1, tempoFogoLoc = -1, luzAguaLoc = -1;
 static int shadersDisponiveis = 0;
 static int emissaoDemo = 0;
-static int texturaDoBloco(int tipo);
-static void inicializaTexturas(void);
-static void inicializaShaders(void);
-static void desenhaAgua(void);
-static void desenhaFogo(void);
 
 /* Semana 11: áudio e partículas (ver ÁUDIO E PARTÍCULAS) */
 #define S11_CAPACIDADE 768          /* partículas vivas ao mesmo tempo */
@@ -134,14 +127,6 @@ void s11_land(float x, float y, float z, int blocoPes);
 void desenhaBillboard(float meiaLargura, float base, float topo,
                       int texturizado, float s0, float t0, float lado);
 
-/* geração procedural (semana 12) */
-static float suave(float t);        /* 3t^2 - 2t^3, definida em CÂMERA */
-float espalha(int x, int z, unsigned int canal);
-float ruidoValor(float x, float z);
-float ruidoOitavas(float x, float z);
-int   alturaDoTerreno(int x, int z);
-int   vegetacaoEm(int x, int z);
-
 /* pedaços e acesso à matriz, sempre em coordenadas de MUNDO */
 int  pedacoDe(int c);               /* índice do pedaço da coluna c */
 int  localDe(int c);                /* posição de c dentro do pedaço, 0..15 */
@@ -151,7 +136,6 @@ void colocaBloco(int tipo, int x, int y, int z);
 int  blocoNoMundo(int x, int y, int z);
 
 /* construção de cada pedaço e do mundo em volta do personagem */
-void colunaEm(int x, int z);
 void arvoreEm(int x, int z);
 void nuvemEm(int x, int z, int largura, int fundo);
 void geraPedaco(Pedaco *p, int px, int pz);
@@ -325,9 +309,6 @@ void fechaMenu(void);
 void alternaMenu(void);
 void desenhaInterface(void);
 void movimentoInterface(int x, int y);
-static int numeroBotoesTela(void);
-static void acionaBotaoTela(int indice);
-static int pontoNoBotao(int x, int y, int indice);
 
 /*
  * Mira no centro da tela e informações provisórias no título da janela
