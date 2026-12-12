@@ -6,6 +6,7 @@
 #define DECLARACOES_H
 
 #include "geracao.h"
+#include "texturas.h"
 
 /* ================================================================== */
 /* Declarações antecipadas                                            */
@@ -18,13 +19,6 @@
  * ocultas, a casinha de vidro e o desenho em três passadas. Tudo
  * definido na seção TEXTURAS E TRANSPARÊNCIA.
  */
-/* 1. atlas: leitura do arquivo e envio à placa de vídeo */
-extern GLuint atlas;                /* objeto de textura do atlas */
-unsigned char *lerPPM(const char *nome, int *l, int *a);
-unsigned char *converteRGBA(const unsigned char *rgb, int l, int a);
-void carregaAtlas(void);
-void carregaTexturasUI(void);
-
 /* 2. célula do atlas de cada face */
 int  celulaDaFace(int tipo, int face);
 void coordenadasDaCelula(int celula, float *s0, float *t0, float *lado);
@@ -67,6 +61,10 @@ typedef struct {
     int sujo;                   /* superfície da água; sujo = regravar   */
 } Pedaco;
 
+/* desenho por pedaço (provisório: vai para render.h; texturas.c os chama) */
+void superficieAguaDoPedaco(Pedaco *p);
+void gravaListas(Pedaco *p);
+
 void sujaPedacoEVizinhos(int px, int pz);   /* regravar na próxima vez */
 void sujaTodosOsPedacos(void);
 extern Pedaco pedacos[MAX_PEDACOS]; /* a tabela dos pedaços ativos (ver MUNDO) */
@@ -92,14 +90,10 @@ void desenhaDemonstracao(void);
 extern int modoDemonstracao, modoComponentesLuz, modoSombreamento;
 extern float anguloDemonstracao;
 
-/* Recursos acrescentados: texturas procedurais e shaders de agua/fogo. */
-static GLuint texturasBlocos[18] = {0};
-static int usaTexturasProcedurais = 0;  /* tecla X; 0: atlas */
+/* Recursos acrescentados: shaders de agua/fogo (ver texturas.h). A água e o
+   fogo dependem do brilho do céu e do desenho por pedaço, ainda no mine.c. */
 extern float brilhoDoCeu;
-static GLuint programaAgua = 0, programaFogo = 0;
-static GLint tempoAguaLoc = -1, tempoFogoLoc = -1, luzAguaLoc = -1;
-static int shadersDisponiveis = 0;
-static int emissaoDemo = 0;
+extern int emissaoDemo;
 
 /* Semana 11: áudio e partículas (ver ÁUDIO E PARTÍCULAS) */
 #define S11_CAPACIDADE 768          /* partículas vivas ao mesmo tempo */
