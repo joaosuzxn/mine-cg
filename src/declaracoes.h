@@ -10,6 +10,7 @@
 #include "texturas.h"
 #include "mundo.h"
 #include "corpo.h"
+#include "jogador.h"
 
 /* ================================================================== */
 /* Declarações antecipadas                                            */
@@ -44,13 +45,6 @@ void posicaoDoOlho(float *x, float *y, float *z);
 /* desenho por pedaço (provisório: vai para render.h; texturas.c os chama) */
 void superficieAguaDoPedaco(Pedaco *p);
 void gravaListas(Pedaco *p);
-
-/* Barra de itens da Semana 10. Os nove tipos são os blocos que o botão
-   direito coloca; o número de cada espaço é quantos itens daquele tipo
-   foram recolhidos (contagem[], da semana 9). */
-#define NUM_ITENS 9
-extern const int tiposItens[NUM_ITENS];
-extern int itemSelecionado;
 
 /* Iluminação fixa (OpenGL 1.0) e demonstração isolada do Bloco 3. */
 void inicializaIluminacao(void);
@@ -94,18 +88,6 @@ void desenhaBillboard(float meiaLargura, float base, float topo,
 
 
 /*
- * A posição do personagem e a colisão dele com o mundo.
- */
-/* posição do personagem; jogadorY é a altura dos PÉS (ver COLISÃO) */
-extern float jogadorX, jogadorY, jogadorZ;
-
-extern float velocidadeY;           /* velocidade vertical, blocos/s */
-extern int   jogadorNoChao;         /* 1 se está apoiado em um bloco */
-
-int  posicaoLivre(float x, float y, float z);
-void moveJogador(float dx, float dy, float dz);
-
-/*
  * Orientação do olhar, lente (projeção), posição da câmera em primeira
  * e terceira pessoa e desenho do personagem.
  */
@@ -119,7 +101,12 @@ extern float campoDeVisao;          /* graus */
 void aplicaProjecao(void);
 void redimensiona(int largura, int altura);
 void direcaoDoOlhar(float *dx, float *dy, float *dz);
-void desenhaJogador(void);
+/* peças do boneco de desenhaJogador (jogador.c): ainda em mine.c, vão para
+   render.h na Task 4 */
+void caixa(int tipo, float x, float y, float z,
+           float largura, float altura, float profundidade);
+void membro(float x, float y, float angulo, float largura,
+            int tipoCima, int tipoBaixo, float alturaBaixo);
 void posicionaCamera(void);
 
 /*
@@ -159,7 +146,6 @@ typedef struct {
 
 extern Item itens[MAX_ITENS];
 extern int  numItens;
-extern int  contagem[NUM_TIPOS];    /* itens recolhidos, por tipo */
 
 void criaItem(int tipo, float x, float y, float z);
 void atualizaItens(float dt);
@@ -180,8 +166,6 @@ typedef struct {
 
 extern Inimigo inimigos[MAX_INIMIGOS];
 extern int     numInimigos;
-extern int     vidaJogador;
-extern float   invulnerabilidade;   /* s restantes sem levar dano */
 
 int  raioContraCaixa(float ox, float oy, float oz, float dx, float dy, float dz,
                      const float minimo[3], const float maximo[3], float *entrada);
@@ -190,7 +174,6 @@ void atualizaInimigo(Inimigo *e, float dt);
 void atualizaInimigos(float dt);
 void desenhaInimigo(const Inimigo *e);
 void atacaInimigo(int i);
-void reapareceJogador(void);
 
 /*
  * Dia e noite: o relógio é o ângulo do sol (semana 8).
@@ -203,11 +186,6 @@ int  ehNoite(void);
  * As funções de callback são registradas na GLUT por main().
  */
 extern int ultimoTempo;             /* tempo da atualização anterior, em ms */
-
-/* animação de caminhada, atualizada em atualiza() e usada pelo desenho
-   do personagem */
-extern float faseCaminhada;         /* radianos; avança com a distância */
-extern float amplitudeCaminhada;    /* 0 parado, 1 andando */
 
 /* teclado */
 void teclado(unsigned char tecla, int x, int y);
