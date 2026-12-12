@@ -12,8 +12,13 @@ typedef struct {
     float distancia;                /* do início do raio até a célula, em blocos */
 } Alvo;
 
-extern Alvo alvo;                   /* resultado do quadro corrente */
-extern int  inimigoMirado;          /* índice do inimigo sob a mira, ou -1 */
+/* Estado da mira: o resultado do quadro corrente e o inimigo sob a mira. */
+typedef struct {
+    Alvo alvo;                      /* resultado do quadro corrente */
+    int  inimigoMirado;             /* índice do inimigo sob a mira, ou -1 */
+} Mira;
+
+extern Mira mira;
 
 int  blocoSelecionavel(int tipo);
 int  percursoEmGrade(float ox, float oy, float oz, float dx, float dy, float dz,
