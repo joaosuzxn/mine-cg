@@ -103,9 +103,9 @@ void raioDaMira(float *ox, float *oy, float *oz, float *dx, float *dy, float *dz
     *inicio = 0.0f;
 
     if (camera.modo == TERCEIRA_PESSOA) {
-        float alvoX = corpoJogador.x;
-        float alvoY = corpoJogador.y + ALTURA_OLHOS + *dy * DISTANCIA_CAMERA;
-        float alvoZ = corpoJogador.z;
+        float alvoX = jogador.corpo.x;
+        float alvoY = jogador.corpo.y + ALTURA_OLHOS + *dy * DISTANCIA_CAMERA;
+        float alvoZ = jogador.corpo.z;
         float vx = alvoX - *ox, vy = alvoY - *oy, vz = alvoZ - *oz;
         float comprimento = sqrtf(vx * vx + vy * vy + vz * vz);
 
@@ -209,7 +209,7 @@ void desenhaContorno(void)
 
 
 /* O tipo colocado é o do espaço escolhido na barra de itens da
-   semana 10 (teclas 1 a 9 ou roda do mouse): tiposItens[itemSelecionado]. */
+   semana 10 (teclas 1 a 9 ou roda do mouse): tiposItens[jogador.itemSelecionado]. */
 
 /* Botão esquerdo: a célula atingida vira ar e um item do mesmo tipo
    aparece no meio dela. Cai se não houver apoio embaixo. */
@@ -231,17 +231,17 @@ void quebraBloco(void)
    (e as dos inimigos) ainda cabe, e desfaz se não couber. */
 void colocaBlocoMirado(void)
 {
-    int tipo = tiposItens[itemSelecionado];
+    int tipo = tiposItens[jogador.itemSelecionado];
     int anterior, ok, i;
 
     if (!dentroDoMundo(mira.alvo.ax, mira.alvo.ay, mira.alvo.az)) return;
     anterior = blocoNoMundo(mira.alvo.ax, mira.alvo.ay, mira.alvo.az);
     if (anterior != VAZIO && anterior != AGUA) return;
-    if (CONSOME_ITENS && contagem[tipo] <= 0) return;
+    if (CONSOME_ITENS && jogador.contagem[tipo] <= 0) return;
 
     colocaBloco(tipo, mira.alvo.ax, mira.alvo.ay, mira.alvo.az);
 
-    ok = posicaoLivre(corpoJogador.x, corpoJogador.y, corpoJogador.z);
+    ok = posicaoLivre(jogador.corpo.x, jogador.corpo.y, jogador.corpo.z);
     for (i = 0; i < inimigos.num; i++)
         if (!caixaLivre(inimigos.lista[i].corpo.x, inimigos.lista[i].corpo.y, inimigos.lista[i].corpo.z,
                         LARGURA_INIMIGO, ALTURA_INIMIGO))
@@ -254,7 +254,7 @@ void colocaBlocoMirado(void)
     s11_place(tipo, (float)mira.alvo.ax, (float)mira.alvo.ay, (float)mira.alvo.az);  /* som */
 
     if (CONSOME_ITENS) {
-        contagem[tipo]--;
+        jogador.contagem[tipo]--;
         ui.tituloSujo = 1;
     }
     atualizaMira();

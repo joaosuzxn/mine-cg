@@ -8,24 +8,26 @@
 
 /* Barra de itens da Semana 10. Os nove tipos são os blocos que o botão
    direito coloca; o número de cada espaço é quantos itens daquele tipo
-   foram recolhidos (contagem[], da semana 9). */
+   foram recolhidos (jogador.contagem[], da semana 9). */
 #define NUM_ITENS 9
 extern const int tiposItens[NUM_ITENS];
-extern int itemSelecionado;
-extern int contagem[NUM_TIPOS];    /* itens recolhidos, por tipo */
 
-/* o corpo do personagem (provisório: passa para a struct Jogador).
-   corpoJogador.y é a altura dos PÉS (ver COLISÃO); .vy, a velocidade
-   vertical em blocos/s; .noChao, 1 se está apoiado em um bloco */
-extern Corpo corpoJogador;
+/* Tudo o que é do personagem numa instância só, jogador. */
+typedef struct {
+    /* o corpo: jogador.corpo.y é a altura dos PÉS (ver COLISÃO); .vy, a
+       velocidade vertical em blocos/s; .noChao, 1 se está apoiado em um bloco */
+    Corpo corpo;
+    int   vida;
+    float invulnerabilidade;        /* s restantes sem levar dano */
+    int   itemSelecionado;          /* espaço escolhido na barra */
+    int   contagem[NUM_TIPOS];      /* itens recolhidos, por tipo */
+    /* animação de caminhada, atualizada em atualiza() e usada pelo desenho
+       do personagem */
+    float faseCaminhada;            /* radianos; avança com a distância */
+    float amplitudeCaminhada;       /* 0 parado, 1 andando */
+} Jogador;
 
-extern int   vidaJogador;
-extern float invulnerabilidade;     /* s restantes sem levar dano */
-
-/* animação de caminhada, atualizada em atualiza() e usada pelo desenho
-   do personagem */
-extern float faseCaminhada;         /* radianos; avança com a distância */
-extern float amplitudeCaminhada;    /* 0 parado, 1 andando */
+extern Jogador jogador;
 
 int  posicaoLivre(float x, float y, float z);   /* a caixa do personagem */
 void moveJogador(float dx, float dy, float dz);

@@ -103,7 +103,7 @@ static void removeInimigo(int i)
 
 void atualizaInimigo(Inimigo *e, float dt)
 {
-    float dx = corpoJogador.x - e->corpo.x, dz = corpoJogador.z - e->corpo.z;
+    float dx = jogador.corpo.x - e->corpo.x, dz = jogador.corpo.z - e->corpo.z;
     float distancia = sqrtf(dx * dx + dz * dz);
     float mx = 0.0f, mz = 0.0f;
     float antesX = e->corpo.x, antesZ = e->corpo.z, andou;
@@ -187,9 +187,9 @@ static void surgeEDesaparece(float dt)
     for (tentativa = 0; tentativa < 20; tentativa++) {
         /* perto do personagem, até 16 colunas para cada lado; o rand()
            serve aqui: o lugar em que o zumbi surge não precisa se repetir */
-        int x = (int)floorf(corpoJogador.x) + rand() % 33 - 16;
-        int z = (int)floorf(corpoJogador.z) + rand() % 33 - 16;
-        float dx = x + 0.5f - corpoJogador.x, dz = z + 0.5f - corpoJogador.z;
+        int x = (int)floorf(jogador.corpo.x) + rand() % 33 - 16;
+        int z = (int)floorf(jogador.corpo.z) + rand() % 33 - 16;
+        float dx = x + 0.5f - jogador.corpo.x, dz = z + 0.5f - jogador.corpo.z;
         int y;
 
         if (dx * dx + dz * dz < DISTANCIA_SPAWN * DISTANCIA_SPAWN) continue;
@@ -212,22 +212,22 @@ void atualizaInimigos(float dt)
     int i;
 
     surgeEDesaparece(dt);
-    if (invulnerabilidade > 0.0f) invulnerabilidade -= dt;
+    if (jogador.invulnerabilidade > 0.0f) jogador.invulnerabilidade -= dt;
 
     for (i = 0; i < inimigos.num; i++) {
         Inimigo *e = &inimigos.lista[i];
 
         atualizaInimigo(e, dt);
 
-        if (invulnerabilidade <= 0.0f &&
-            fabsf(e->corpo.x - corpoJogador.x) < LARGURA_INIMIGO / 2.0f + LARGURA_JOGADOR / 2.0f &&
-            fabsf(e->corpo.z - corpoJogador.z) < LARGURA_INIMIGO / 2.0f + LARGURA_JOGADOR / 2.0f &&
-            e->corpo.y < corpoJogador.y + ALTURA_JOGADOR && corpoJogador.y < e->corpo.y + ALTURA_INIMIGO) {
-            vidaJogador -= DANO_CONTATO;
-            invulnerabilidade = INVULNERAVEL_TEMPO;
+        if (jogador.invulnerabilidade <= 0.0f &&
+            fabsf(e->corpo.x - jogador.corpo.x) < LARGURA_INIMIGO / 2.0f + LARGURA_JOGADOR / 2.0f &&
+            fabsf(e->corpo.z - jogador.corpo.z) < LARGURA_INIMIGO / 2.0f + LARGURA_JOGADOR / 2.0f &&
+            e->corpo.y < jogador.corpo.y + ALTURA_JOGADOR && jogador.corpo.y < e->corpo.y + ALTURA_INIMIGO) {
+            jogador.vida -= DANO_CONTATO;
+            jogador.invulnerabilidade = INVULNERAVEL_TEMPO;
             ui.tituloSujo = 1;
-            s11_dano_jogador(vidaJogador <= 0); /* um som por dano efetivo */
-            if (vidaJogador <= 0) {
+            s11_dano_jogador(jogador.vida <= 0); /* um som por dano efetivo */
+            if (jogador.vida <= 0) {
                 reapareceJogador();
                 return;                     /* o vetor foi esvaziado */
             }
@@ -240,7 +240,7 @@ void atualizaInimigos(float dt)
 void atacaInimigo(int i)
 {
     Inimigo *e = &inimigos.lista[i];
-    float dx = e->corpo.x - corpoJogador.x, dz = e->corpo.z - corpoJogador.z;
+    float dx = e->corpo.x - jogador.corpo.x, dz = e->corpo.z - jogador.corpo.z;
     float distancia = sqrtf(dx * dx + dz * dz);
 
     if (distancia < 0.001f) { dx = 0.0f; dz = -1.0f; distancia = 1.0f; }

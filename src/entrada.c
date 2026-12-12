@@ -48,13 +48,13 @@ static void fonteDeAgua(float px, float py, float pz, float *ax, float *ay, floa
 /* Material sob os pés: o centro primeiro, depois as células da caixa */
 static int materialDeApoio(void)
 {
-    int y = (int)floorf(corpoJogador.y - .09f), x = (int)floorf(corpoJogador.x), z = (int)floorf(corpoJogador.z);
+    int y = (int)floorf(jogador.corpo.y - .09f), x = (int)floorf(jogador.corpo.x), z = (int)floorf(jogador.corpo.z);
     int t = blocoNoMundo(x, y, z), a, b;
     float meia = LARGURA_JOGADOR * .5f;
 
     if (t != VAZIO && t != AGUA && t != PLANTA) return t;
-    for (a = (int)floorf(corpoJogador.x - meia); a <= (int)floorf(corpoJogador.x + meia - .001f); a++)
-        for (b = (int)floorf(corpoJogador.z - meia); b <= (int)floorf(corpoJogador.z + meia - .001f); b++) {
+    for (a = (int)floorf(jogador.corpo.x - meia); a <= (int)floorf(jogador.corpo.x + meia - .001f); a++)
+        for (b = (int)floorf(jogador.corpo.z - meia); b <= (int)floorf(jogador.corpo.z + meia - .001f); b++) {
             t = blocoNoMundo(a, y, b);
             if (t != VAZIO && t != AGUA && t != PLANTA) return t;
         }
@@ -137,7 +137,7 @@ void teclado(unsigned char tecla, int x, int y)
                 atualizaComponentesLuz();
                 break;
             }
-            itemSelecionado = tecla - '1';  /* espaço da barra = bloco colocado */
+            jogador.itemSelecionado = tecla - '1';  /* espaço da barra = bloco colocado */
             ui.tituloSujo = 1;
             break;
         case 9:   alternaCaptura(); break;  /* 9 é o código da tecla Tab */
@@ -366,7 +366,7 @@ void rodaMouse(int roda, int direcao, int x, int y)
 {
     (void)roda; (void)x; (void)y;
     if (ui.estado == ESTADO_JOGANDO)
-        itemSelecionado = (itemSelecionado + (direcao > 0 ? 1 : NUM_ITENS - 1)) % NUM_ITENS;
+        jogador.itemSelecionado = (jogador.itemSelecionado + (direcao > 0 ? 1 : NUM_ITENS - 1)) % NUM_ITENS;
     glutPostRedisplay();
 }
 
@@ -446,34 +446,34 @@ static void atualizaJogo(void)
        com o personagem apoiado. A cada atualização, a velocidade recebe
        a gravidade vezes dt e a posição recebe a velocidade vezes dt (uma
        integração numérica). A velocidade de queda é limitada. */
-    if (entrada.teclas[' '] && corpoJogador.noChao) {
-        corpoJogador.vy = VELOCIDADE_PULO;
-        s11_jump(corpoJogador.x, corpoJogador.y, corpoJogador.z);
+    if (entrada.teclas[' '] && jogador.corpo.noChao) {
+        jogador.corpo.vy = VELOCIDADE_PULO;
+        s11_jump(jogador.corpo.x, jogador.corpo.y, jogador.corpo.z);
     }
-    corpoJogador.vy -= GRAVIDADE * dt;
-    if (corpoJogador.vy < -VELOCIDADE_QUEDA_MAXIMA)
-        corpoJogador.vy = -VELOCIDADE_QUEDA_MAXIMA;
+    jogador.corpo.vy -= GRAVIDADE * dt;
+    if (jogador.corpo.vy < -VELOCIDADE_QUEDA_MAXIMA)
+        jogador.corpo.vy = -VELOCIDADE_QUEDA_MAXIMA;
 
-    float antesX = corpoJogador.x, antesZ = corpoJogador.z;
+    float antesX = jogador.corpo.x, antesZ = jogador.corpo.z;
     /* o impacto é lido ANTES de moveJogador zerar a velocidade vertical */
-    int estavaNoChao = corpoJogador.noChao;
-    float velocidadeImpacto = corpoJogador.vy;
-    moveJogador(mx * passo, corpoJogador.vy * dt, mz * passo);
-    if (!estavaNoChao && corpoJogador.noChao && velocidadeImpacto < -2.0f) {
+    int estavaNoChao = jogador.corpo.noChao;
+    float velocidadeImpacto = jogador.corpo.vy;
+    moveJogador(mx * passo, jogador.corpo.vy * dt, mz * passo);
+    if (!estavaNoChao && jogador.corpo.noChao && velocidadeImpacto < -2.0f) {
         int solo = materialDeApoio();       /* poeira e passo ao aterrissar */
-        if (solo != AGUA && solo != VAZIO) s11_land(corpoJogador.x, corpoJogador.y, corpoJogador.z, solo);
+        if (solo != AGUA && solo != VAZIO) s11_land(jogador.corpo.x, jogador.corpo.y, jogador.corpo.z, solo);
     }
     atualizaPedacos();      /* semana 12: gera e descarta pedaços em volta */
 
     /* animação: quanto o personagem realmente andou no chão (a colisão
        pode ter recusado parte do movimento) */
-    float andou = sqrtf((corpoJogador.x - antesX) * (corpoJogador.x - antesX) +
-                        (corpoJogador.z - antesZ) * (corpoJogador.z - antesZ));
-    faseCaminhada += andou * FASE_POR_BLOCO;
-    if (andou > 0.0f) amplitudeCaminhada += VELOCIDADE_AMPLITUDE * dt;
-    else              amplitudeCaminhada -= VELOCIDADE_AMPLITUDE * dt;
-    if (amplitudeCaminhada > 1.0f) amplitudeCaminhada = 1.0f;
-    if (amplitudeCaminhada < 0.0f) amplitudeCaminhada = 0.0f;
+    float andou = sqrtf((jogador.corpo.x - antesX) * (jogador.corpo.x - antesX) +
+                        (jogador.corpo.z - antesZ) * (jogador.corpo.z - antesZ));
+    jogador.faseCaminhada += andou * FASE_POR_BLOCO;
+    if (andou > 0.0f) jogador.amplitudeCaminhada += VELOCIDADE_AMPLITUDE * dt;
+    else              jogador.amplitudeCaminhada -= VELOCIDADE_AMPLITUDE * dt;
+    if (jogador.amplitudeCaminhada > 1.0f) jogador.amplitudeCaminhada = 1.0f;
+    if (jogador.amplitudeCaminhada < 0.0f) jogador.amplitudeCaminhada = 0.0f;
 
     /* o resto do mundo, depois do movimento do personagem; a mira vem por
        último, com a câmera, os inimigos e os blocos já atualizados */
@@ -501,22 +501,22 @@ void atualiza(void)
 
     direcaoDoOlhar(&dx, &dy, &dz);
     tipo = materialDeApoio();
-    naAgua = blocoNoMundo((int)floorf(corpoJogador.x), (int)floorf(corpoJogador.y + .1f),
-                          (int)floorf(corpoJogador.z)) == AGUA ||
-             blocoNoMundo((int)floorf(corpoJogador.x), (int)floorf(corpoJogador.y - .15f),
-                          (int)floorf(corpoJogador.z)) == AGUA;
+    naAgua = blocoNoMundo((int)floorf(jogador.corpo.x), (int)floorf(jogador.corpo.y + .1f),
+                          (int)floorf(jogador.corpo.z)) == AGUA ||
+             blocoNoMundo((int)floorf(jogador.corpo.x), (int)floorf(jogador.corpo.y - .15f),
+                          (int)floorf(jogador.corpo.z)) == AGUA;
 
     /* o ouvinte fica na câmera de verdade, também em terceira pessoa */
     posicaoDoOlho(&cx, &cy, &cz);
     if (camera.modo == TERCEIRA_PESSOA) {
-        float vy = (corpoJogador.y + ALTURA_OLHOS + dy * DISTANCIA_CAMERA) - cy;
-        float vx = corpoJogador.x - cx, vz = corpoJogador.z - cz;
+        float vy = (jogador.corpo.y + ALTURA_OLHOS + dy * DISTANCIA_CAMERA) - cy;
+        float vx = jogador.corpo.x - cx, vz = jogador.corpo.z - cz;
         float len = sqrtf(vx * vx + vy * vy + vz * vz);
         if (len > 0.0001f) { dx = vx / len; dy = vy / len; dz = vz / len; }
     }
     fonteDeAgua(cx, cy, cz, &ax, &ay, &az);
-    s11_update(entrada.dtDoQuadro, corpoJogador.x, corpoJogador.y, corpoJogador.z, cx, cy, cz, dx, dy, dz,
-               naAgua ? AGUA : tipo, corpoJogador.noChao,
+    s11_update(entrada.dtDoQuadro, jogador.corpo.x, jogador.corpo.y, jogador.corpo.z, cx, cy, cz, dx, dy, dz,
+               naAgua ? AGUA : tipo, jogador.corpo.noChao,
                1.0f - suave((sinf(ceu.anguloSol * PI / 180.0f) + .15f) / .35f), GRAVIDADE,
                10.5f, (float)alturaDoTerreno(10, 10) + 1.0f, 10.5f,
                ax, ay, az);

@@ -108,9 +108,9 @@ void direcaoDoOlhar(float *dx, float *dy, float *dz)
 
 void posicaoDoOlho(float *x, float *y, float *z)
 {
-    *x = corpoJogador.x;                      /* olhos do personagem */
-    *y = corpoJogador.y + ALTURA_OLHOS;
-    *z = corpoJogador.z;
+    *x = jogador.corpo.x;                      /* olhos do personagem */
+    *y = jogador.corpo.y + ALTURA_OLHOS;
+    *z = jogador.corpo.z;
 
     if (camera.modo == TERCEIRA_PESSOA) {
         float ry = camera.yaw * PI / 180.0f;
@@ -135,9 +135,9 @@ void posicaoDoOlho(float *x, float *y, float *z)
 void posicionaCamera(void)
 {
     float dx, dy, dz, olhoX, olhoY, olhoZ;
-    float cabecaX = corpoJogador.x;
-    float cabecaY = corpoJogador.y + ALTURA_OLHOS;
-    float cabecaZ = corpoJogador.z;
+    float cabecaX = jogador.corpo.x;
+    float cabecaY = jogador.corpo.y + ALTURA_OLHOS;
+    float cabecaZ = jogador.corpo.z;
 
     direcaoDoOlhar(&dx, &dy, &dz);
     posicaoDoOlho(&olhoX, &olhoY, &olhoZ);

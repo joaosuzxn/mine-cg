@@ -24,34 +24,30 @@
 const int tiposItens[NUM_ITENS] = {
     GRAMA, TERRA, PEDRA, TRONCO, FOLHA, AREIA, AGUA, NEVE, VIDRO
 };
-int itemSelecionado = 0;
-
-int  contagem[NUM_TIPOS];
 
 /* ------------------------------------------------------------------ */
 /* Posição do personagem                                              */
-/* corpoJogador.y é a altura dos PÉS; os olhos ficam ALTURA_OLHOS    */
+/* jogador.corpo.y é a altura dos PÉS; os olhos ficam ALTURA_OLHOS    */
 /* acima.                                                             */
 /* Só moveJogador() a altera, sempre depois de testar a colisão.      */
 /* ------------------------------------------------------------------ */
 
-/* começa perto da casinha de vidro; a altura vem do terreno gerado
-   (posicaoInicial, chamada em main) */
-Corpo corpoJogador = { INICIO_X, 0.0f, INICIO_Z, 0.0f,
-                       LARGURA_JOGADOR, ALTURA_JOGADOR, 0 };
-
 /* Física vertical (semana 9). A altura deixa de ser controlada por
-   teclas: corpoJogador.vy (blocos/s) muda com a gravidade e
-   corpoJogador.noChao diz se há um bloco sob os pés. Ambos são
+   teclas: jogador.corpo.vy (blocos/s) muda com a gravidade e
+   jogador.corpo.noChao diz se há um bloco sob os pés. Ambos são
    atualizados em moveJogador() e lidos em atualiza(). */
 
-/* Vida e dano (semana 9): a vida cheia e o tempo sem levar dano */
-int     vidaJogador = VIDA_JOGADOR;
-float   invulnerabilidade = 0.0f;
-
-/* animação de caminhada, atualizada em atualiza() e usada no desenho */
-float faseCaminhada = 0.0f;      /* radianos; avança com a distância andada */
-float amplitudeCaminhada = 0.0f; /* 0 parado, 1 andando; suaviza o balanço */
+/* Valores iniciais: começa perto da casinha de vidro; a altura vem do
+   terreno gerado (posicaoInicial, chamada em main). Vida cheia, sem
+   invulnerabilidade, primeiro espaço da barra, nada recolhido, parado. */
+Jogador jogador = {
+    .corpo = { INICIO_X, 0.0f, INICIO_Z, 0.0f, LARGURA_JOGADOR, ALTURA_JOGADOR, 0 },
+    .vida = VIDA_JOGADOR,
+    .invulnerabilidade = 0.0f,
+    .itemSelecionado = 0,
+    .faseCaminhada = 0.0f,
+    .amplitudeCaminhada = 0.0f
+};
 
 /* A caixa do personagem */
 int posicaoLivre(float x, float y, float z)
@@ -61,19 +57,19 @@ int posicaoLivre(float x, float y, float z)
 
 void moveJogador(float dx, float dy, float dz)
 {
-    int b = moveCorpo(&corpoJogador, dx, dy, dz);
+    int b = moveCorpo(&jogador.corpo, dx, dy, dz);
 
-    corpoJogador.noChao = (b & BLOQ_BAIXO) != 0;
+    jogador.corpo.noChao = (b & BLOQ_BAIXO) != 0;
     if (b & (BLOQ_BAIXO | BLOQ_CIMA))
-        corpoJogador.vy = 0.0f;                 /* pisou ou bateu a cabeça */
+        jogador.corpo.vy = 0.0f;                 /* pisou ou bateu a cabeça */
 }
 
 /* O personagem volta ao início com a vida cheia, e os inimigos somem */
 void reapareceJogador(void)
 {
     posicaoInicial();                       /* gera o início e põe no chão */
-    vidaJogador = VIDA_JOGADOR;
-    invulnerabilidade = 2.0f;
+    jogador.vida = VIDA_JOGADOR;
+    jogador.invulnerabilidade = 2.0f;
     inimigos.num = 0;
     ui.tituloSujo = 1;
 }
@@ -99,10 +95,10 @@ void desenhaJogador(void)
     float meiaCabeca = LADO_CABECA / 2.0f;
     float xPerna = LARGURA_PERNA / 2.0f;                /* centro de cada perna */
     float xBraco = (LARGURA_TRONCO + LARGURA_BRACO) / 2.0f;
-    float angulo = BALANCO_MAXIMO * amplitudeCaminhada * sinf(faseCaminhada);
+    float angulo = BALANCO_MAXIMO * jogador.amplitudeCaminhada * sinf(jogador.faseCaminhada);
 
     glPushMatrix();
-    glTranslatef(corpoJogador.x, corpoJogador.y, corpoJogador.z);         /* pés, centro da caixa */
+    glTranslatef(jogador.corpo.x, jogador.corpo.y, jogador.corpo.z);         /* pés, centro da caixa */
     glRotatef(-camera.yaw, 0.0f, 1.0f, 0.0f);                  /* frente do boneco = -z local */
 
     /* pernas (x negativo é a esquerda, x positivo a direita) */

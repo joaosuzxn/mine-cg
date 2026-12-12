@@ -385,14 +385,14 @@ static void desenhaBarraItens(void)
 
     for (i = 0; i < NUM_ITENS; i++) {
         float x = x0 + 12.0f + i * (lado + espaco);
-        glColor3f(i == itemSelecionado ? 1.0f : 0.35f,
-                  i == itemSelecionado ? 0.85f : 0.35f,
-                  i == itemSelecionado ? 0.20f : 0.35f);
+        glColor3f(i == jogador.itemSelecionado ? 1.0f : 0.35f,
+                  i == jogador.itemSelecionado ? 0.85f : 0.35f,
+                  i == jogador.itemSelecionado ? 0.20f : 0.35f);
         retangulo(x - 2.0f, y0 + 10.0f, x + lado + 2.0f, y0 + lado + 14.0f);
         desenhaIconeBloco3D(tiposItens[i], x, y0 + 12.0f, lado);
         glDisable(GL_TEXTURE_2D);
         { char quantidade[16];
-          sprintf(quantidade, "%d", contagem[tiposItens[i]]);
+          sprintf(quantidade, "%d", jogador.contagem[tiposItens[i]]);
           float textoX = x + lado - larguraTexto(FONTE, quantidade) - 3.0f;
           float textoY = y0 + 15.0f;
           /* sombra preta deslocada para destacar o numero */
@@ -410,7 +410,7 @@ static void desenhaBarraItens(void)
 /* desenho de 9 x 8 pixels, feito de quadradinhos (retangulo), com    */
 /* contorno, preenchimento e um brilho:                               */
 /*   K contorno   R vermelho   W brilho   . transparente              */
-/* A linha 0 é a de cima. Logo depois de um dano (invulnerabilidade), */
+/* A linha 0 é a de cima. Logo depois de um dano (jogador.invulnerabilidade), */
 /* o contorno pisca em branco.                                        */
 /* ------------------------------------------------------------------ */
 
@@ -457,14 +457,14 @@ static void desenhaCoracao(float x, float y, int cheio, int pisca)
 static void desenhaCoracoes(void)
 {
     float x0, y0, largura, altura;
-    int pisca = invulnerabilidade > 0.0f && (int)(invulnerabilidade * 8.0f) % 2 == 0;
+    int pisca = jogador.invulnerabilidade > 0.0f && (int)(jogador.invulnerabilidade * 8.0f) % 2 == 0;
     int i;
 
     limitesBarraItens(&x0, &y0, &largura, &altura);
     glDisable(GL_TEXTURE_2D);
 
     for (i = 0; i < VIDA_JOGADOR / 2; i++) {
-        int resto = vidaJogador - 2 * i;              /* vida que sobra para este */
+        int resto = jogador.vida - 2 * i;              /* vida que sobra para este */
         int cheio = resto >= 2 ? 2 : (resto == 1 ? 1 : 0);
         desenhaCoracao(x0 + 4.0f + i * 10.0f * PIXEL_CORACAO,
                        y0 + altura + 6.0f, cheio, pisca);
@@ -527,9 +527,9 @@ static void desenhaInformacoes(void)
        conversão mundo -> pedaço nas demonstrações */
     sprintf(texto, "FPS: %d   Vida: %d   %s   Posicao: (%.2f, %.2f, %.2f)"
                    "   Pedaco: (%d, %d)   Semente: %u",
-            ui.fpsExibido, vidaJogador, ehNoite() ? "Noite" : "Dia",
-            corpoJogador.x, corpoJogador.y, corpoJogador.z,
-            pedacoDe((int)floorf(corpoJogador.x)), pedacoDe((int)floorf(corpoJogador.z)),
+            ui.fpsExibido, jogador.vida, ehNoite() ? "Noite" : "Dia",
+            jogador.corpo.x, jogador.corpo.y, jogador.corpo.z,
+            pedacoDe((int)floorf(jogador.corpo.x)), pedacoDe((int)floorf(jogador.corpo.z)),
             mundo.semente);
     glDisable(GL_TEXTURE_2D);
     glColor3f(1.0f, 1.0f, 1.0f);
@@ -650,13 +650,13 @@ void atualizaTitulo(int fps)
 
     n = snprintf(titulo, sizeof titulo,
                  "Minecraft | %d FPS | Vida %d | Bloco: %s | %s | Itens:",
-                 fps, vidaJogador, nomeDoTipo(tiposItens[itemSelecionado]),
+                 fps, jogador.vida, nomeDoTipo(tiposItens[jogador.itemSelecionado]),
                  ehNoite() ? "noite" : "dia");
 
     for (tipo = 0; tipo < NUM_TIPOS; tipo++)
-        if (contagem[tipo] > 0 && n < (int)sizeof titulo - 24) {
+        if (jogador.contagem[tipo] > 0 && n < (int)sizeof titulo - 24) {
             n += snprintf(titulo + n, sizeof titulo - n, " %s %d",
-                          nomeDoTipo(tipo), contagem[tipo]);
+                          nomeDoTipo(tipo), jogador.contagem[tipo]);
             algum = 1;
         }
     if (!algum)

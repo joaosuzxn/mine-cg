@@ -62,14 +62,14 @@ void atualizaItens(float dt)
         if (b & (BLOQ_BAIXO | BLOQ_CIMA)) it->corpo.vy = 0.0f;
 
         /* distância entre o centro do item e o do personagem */
-        dx = it->corpo.x - corpoJogador.x;
-        dy = (it->corpo.y + LADO_ITEM / 2.0f) - (corpoJogador.y + ALTURA_JOGADOR / 2.0f);
-        dz = it->corpo.z - corpoJogador.z;
+        dx = it->corpo.x - jogador.corpo.x;
+        dy = (it->corpo.y + LADO_ITEM / 2.0f) - (jogador.corpo.y + ALTURA_JOGADOR / 2.0f);
+        dz = it->corpo.z - jogador.corpo.z;
 
         if (it->idade >= ATRASO_COLETA &&
             dx * dx + dy * dy + dz * dz < RAIO_COLETA * RAIO_COLETA) {
             s11_collect(it->corpo.x, it->corpo.y, it->corpo.z);
-            contagem[it->tipo]++;
+            jogador.contagem[it->tipo]++;
             ui.tituloSujo = 1;
             itens.lista[i] = itens.lista[--itens.num];   /* sai do vetor; não avança i */
         } else {
