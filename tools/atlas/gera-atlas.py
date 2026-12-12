@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+# Gera o atlas.ppm de 8 x 8 células (128 x 128 px) a partir do atlas original de 4 x 4
+# (tools/atlas/atlas-original-64.ppm): copia as 11 células antigas, sem alterar um pixel, para
+# a posição nova (linha i//8, coluna i%8) e desenha as seis células novas (11 a 16) em pixel art.
+# O resto fica preto. Determinístico: todo ruído usa random.Random com semente fixa.
+# Roda da raiz do projeto:  python3 tools/atlas/gera-atlas.py
+import random
+
+T = 16                 # lado da célula em pixels
+ANTIGO, NOVO = 4, 8    # células por lado
+MAGENTA = (255, 0, 255)
+
+def le_ppm(caminho):
+    d = open(caminho, 'rb').read().split(b'\n', 3)
+    l, a = map(int, d[1].split())
+    return l, a, d[3]
+
+def pega(img, lado, por_lado, i):
+    r, c = divmod(i, por_lado)
+    return [[tuple(img[((r*T+y)*lado + c*T+x)*3:][:3]) for x in range(T)] for y in range(T)]
+
+def lim(v): return max(0, min(255, int(v)))
+def tom(base, d): return tuple(lim(v + d) for v in base)
+
+def vazia(cor): return [[cor] * T for _ in range(T)]
+
+def diamante(pedra):
+    g = [l[:] for l in pedra]                       # fundo = célula da pedra
+    r = random.Random(11)
+    for _ in range(5):                              # 5 grupinhos de cristais
+        cx, cy = r.randrange(2, T-3), r.randrange(2, T-3)
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            if r.random() < 0.85:
+                g[cy+dy][cx+dx] = r.choice(((72, 214, 214), (92, 224, 228), (60, 190, 204)))
+        g[cy][cx] = (200, 255, 255)                 # brilho
+    return g
+
+def terracota():
+    r = random.Random(12)
+    return [[tom((158, 86, 58), r.randint(-7, 7)) for _ in range(T)] for _ in range(T)]
+
+def obsidiana():
+    r = random.Random(13)
+    g = [[tom((22, 12, 36), r.randint(-4, 6)) for _ in range(T)] for _ in range(T)]
+    for _ in range(7):                              # manchas e veios roxos mais claros
+        x, y = r.randrange(T), r.randrange(T)
+        for _ in range(r.randint(2, 4)):
+            g[y][x] = tom((70, 36, 110), r.randint(-10, 14))
+            x = (x + r.choice((-1, 0, 1))) % T
+            y = (y + r.choice((0, 1))) % T
+    return g
+
+def chapeu():
+    r = random.Random(14)
+    g = [[tom((176, 36, 32), r.randint(-8, 8)) for _ in range(T)] for _ in range(T)]
+    for x0, y0, t in ((2, 2, 3), (9, 1, 2), (12, 7, 3), (4, 8, 2), (8, 12, 3), (1, 13, 2)):
+        for y in range(y0, min(T, y0+t)):
+            for x in range(x0, min(T, x0+t)):
+                g[y][x] = (240, 232, 210) if (x + y) % 5 else (228, 214, 186)
+    return g
+
+def caule():
+    r = random.Random(15)
+    fibra = [r.randint(-18, -6) if r.random() < 0.4 else r.randint(-3, 3) for _ in range(T)]
+    return [[tom((222, 206, 168), fibra[x] + r.randint(-3, 3)) for x in range(T)] for y in range(T)]
+
+def cerca():
+    r = random.Random(16)
+    g = vazia(MAGENTA)
+    def tabua(x, y):
+        g[y][x] = tom((150, 116, 68), r.randint(-14, 12))   # madeira de tábua, mais clara que o tronco
+    for y in range(T):
+        for x in (0, 1, 14, 15): tabua(x, y)                # os dois postes
+    for y in (4, 5, 10, 11):
+        for x in range(2, 14): tabua(x, y)                  # duas travessas
+    return g
+
+def main():
+    l, a, orig = le_ppm('tools/atlas/atlas-original-64.ppm')
+    assert (l, a) == (64, 64)
+    L = NOVO * T
+    img = bytearray(L * L * 3)                              # tudo preto
+    def poe(i, cel):
+        r, c = divmod(i, NOVO)
+        for y in range(T):
+            for x in range(T):
+                o = ((r*T+y)*L + c*T+x)*3
+                img[o:o+3] = bytes(cel[y][x])
+    for i in range(11):
+        poe(i, pega(orig, 64, ANTIGO, i))
+    pedra = pega(orig, 64, ANTIGO, 3)
+    for i, cel in enumerate((diamante(pedra), terracota(), obsidiana(), chapeu(), caule(), cerca()), 11):
+        poe(i, cel)
+    with open('atlas.ppm', 'wb') as f:
+        f.write(b'P6\n%d %d\n255\n' % (L, L))
+        f.write(img)
+
+main()

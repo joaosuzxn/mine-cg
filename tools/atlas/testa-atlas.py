@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+# Confere o atlas.ppm gerado por gera-atlas.py. Roda da raiz: python3 tools/atlas/testa-atlas.py
+import subprocess, sys
+
+def le(caminho):
+    d = open(caminho, 'rb').read()
+    partes = d.split(b'\n', 3)
+    assert partes[0] == b'P6', 'nao e P6'
+    assert not partes[1].startswith(b'#'), 'comentario no cabecalho'
+    l, a = map(int, partes[1].split())
+    assert partes[2] == b'255', 'maximo diferente de 255'
+    return l, a, partes[3]
+
+def cel(img, lado, i, por_lado):
+    r, c = divmod(i, por_lado)
+    return [tuple(img[((r*16+y)*lado + c*16+x)*3:][:3]) for y in range(16) for x in range(16)]
+
+falhas = 0
+def ok(cond, msg):
+    global falhas
+    print(('ok    ' if cond else 'FALHA ') + msg)
+    if not cond: falhas += 1
+
+try:
+    l, a, img = le('atlas.ppm')
+except AssertionError as e:
+    print('FALHA cabecalho:', e); sys.exit(1)
+ok((l, a) == (128, 128) and len(img) == 128*128*3, 'atlas.ppm P6 128 x 128')
+if (l, a) != (128, 128): sys.exit(1)
+lo, ao, orig = le('tools/atlas/atlas-original-64.ppm')
+ok((lo, ao) == (64, 64), 'original 64 x 64')
+ok(all(cel(orig, 64, i, 4) == cel(img, 128, i, 8) for i in range(11)), 'celulas 0..10 identicas ao original')
+M = (255, 0, 255)
+c = cel(img, 128, 16, 8)
+mag = sum(p == M for p in c)
+ok(mag >= 0.4*256 and 256-mag >= 0.2*256, 'cerca: >=40%% magenta e >=20%% madeira (magenta=%d)' % mag)
+ok(all(c[y*16+x] != M for y in range(16) for x in (0, 15)), 'cerca: colunas 0 e 15 sem magenta')
+for i in range(11, 16):
+    c = cel(img, 128, i, 8)
+    ok(M not in c and len(set(c)) > 1, 'celula %d sem magenta e nao uniforme' % i)
+ok(all(p == (0, 0, 0) for i in range(17, 64) for p in cel(img, 128, i, 8)), 'celulas 17..63 pretas')
+antes = open('atlas.ppm', 'rb').read()
+subprocess.run([sys.executable, 'tools/atlas/gera-atlas.py'], check=True)
+ok(open('atlas.ppm', 'rb').read() == antes, 'gerar de novo da bytes identicos')
+sys.exit(1 if falhas else 0)

@@ -290,11 +290,11 @@
 /* Uma única imagem com a aparência de todas as faces, dividida em    */
 /* CELULAS_POR_LADO x CELULAS_POR_LADO células de mesmo tamanho. Cada */
 /* CEL_ é o índice de uma célula, contado da esquerda para a direita  */
-/* e de cima para baixo.                                              */
+/* e de cima para baixo. O atlas é gerado por tools/atlas/gera-atlas.py. */
 /* ------------------------------------------------------------------ */
 
 #define ARQUIVO_ATLAS    "atlas.ppm"
-#define CELULAS_POR_LADO 4      /* N: o atlas tem N x N células */
+#define CELULAS_POR_LADO 8      /* N: o atlas tem N x N células */
 #define TAMANHO_CELULA   16     /* pixels de lado de cada célula */
 
 #define CEL_GRAMA_TOPO  0
@@ -308,6 +308,12 @@
 #define CEL_AGUA        8
 #define CEL_AREIA       9
 #define CEL_NEVE        10
+#define CEL_DIAMANTE    11      /* pedra com cristais ciano */
+#define CEL_TERRACOTA   12
+#define CEL_OBSIDIANA   13
+#define CEL_CHAPEU      14      /* topo e lados do cogumelo: vermelho com pintas */
+#define CEL_CAULE       15
+#define CEL_CERCA       16      /* postes e travessas; o resto em magenta (vazado) */
 #define SEM_TEXTURA     (-1)    /* nuvem e personagem: cor sólida */
 /* As 6 faces de um bloco, uma por bit, para dizer quais desenhar:
    FACE_TOPO | FACE_BASE são só o topo e a base */
