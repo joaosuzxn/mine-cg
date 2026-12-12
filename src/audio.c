@@ -54,19 +54,26 @@ static void ma_sound_uninit(ma_sound *m) { (void)m; }
 /* ================================================================== */
 
 
-static ma_engine motorAudio;
-static ma_sound somFogo, somAgua, somDia, somNoite;
-static int audioOK = 0, loopsOK = 0;
-static float passoAntigoX = 0, passoAntigoZ = 0, passosAcumulados = 0;
-static int primeiroPasso = 1, estavaNaAgua = 0;
-static float acumuladorFogo = 0;
-static uint32_t audio_rng = 0x71A0D11u;     /* sorteio das variantes de som */
-static int ultimaVariante = -1;
+/* Todo o estado do áudio num lugar só. A struct fica aqui e não em audio.h
+   porque o tipo ma_engine vem da miniaudio (ou dos stubs de S11_SEM_AUDIO),
+   e nenhum outro módulo precisa enxergá-la. */
+typedef struct {
+    ma_engine motor;
+    ma_sound fogo, agua, dia, noite;
+    int ok, loopsOK;
+    float passoAntigoX, passoAntigoZ, passosAcumulados;
+    int primeiroPasso, estavaNaAgua;
+    float acumuladorFogo;
+    uint32_t rng;                           /* sorteio das variantes de som */
+    int ultimaVariante;
+} Audio;
+
+static Audio audio = { .primeiroPasso = 1, .rng = 0x71A0D11u, .ultimaVariante = -1 };
 
 static void tocar(const char *arq)
 {
-    if (audioOK) {
-        ma_result r = ma_engine_play_sound(&motorAudio, arq, NULL);
+    if (audio.ok) {
+        ma_result r = ma_engine_play_sound(&audio.motor, arq, NULL);
         if (r != MA_SUCCESS) fprintf(stderr, "[Semana11] WAV indisponivel: %s\n", arq);
     }
 }
@@ -78,10 +85,10 @@ static void tocarVar(const char *prefixo)
     char caminho[96];
     int v;
 
-    audio_rng = 1664525u * audio_rng + 1013904223u;
-    v = (int)((audio_rng >> 16) % 3u);
-    if (v == ultimaVariante) v = (v + 1) % 3;
-    ultimaVariante = v;
+    audio.rng = 1664525u * audio.rng + 1013904223u;
+    v = (int)((audio.rng >> 16) % 3u);
+    if (v == audio.ultimaVariante) v = (v + 1) % 3;
+    audio.ultimaVariante = v;
     if (v == 0) snprintf(caminho, sizeof caminho, "sons/%s.wav", prefixo);
     else        snprintf(caminho, sizeof caminho, "sons/%s_%d.wav", prefixo, v + 1);
     tocar(caminho);
@@ -116,18 +123,18 @@ static void tocarMaterial(const char *acao, int tipo)
 /* fora do jogo (menu, pausa, demonstração): silencia os sons contínuos */
 void s11_audio_pause(void)
 {
-    if (!audioOK) return;
-    if (loopsOK & 1) ma_sound_set_volume(&somFogo, 0);
-    if (loopsOK & 2) ma_sound_set_volume(&somAgua, 0);
-    if (loopsOK & 4) ma_sound_set_volume(&somDia, 0);
-    if (loopsOK & 8) ma_sound_set_volume(&somNoite, 0);
-    primeiroPasso = 1;
-    passosAcumulados = 0;
+    if (!audio.ok) return;
+    if (audio.loopsOK & 1) ma_sound_set_volume(&audio.fogo, 0);
+    if (audio.loopsOK & 2) ma_sound_set_volume(&audio.agua, 0);
+    if (audio.loopsOK & 4) ma_sound_set_volume(&audio.dia, 0);
+    if (audio.loopsOK & 8) ma_sound_set_volume(&audio.noite, 0);
+    audio.primeiroPasso = 1;
+    audio.passosAcumulados = 0;
 }
 
 static int iniciaLoop(ma_sound *som, const char *arq, int posicional)
 {
-    if (ma_sound_init_from_file(&motorAudio, arq, 0, NULL, NULL, som) != MA_SUCCESS) return 0;
+    if (ma_sound_init_from_file(&audio.motor, arq, 0, NULL, NULL, som) != MA_SUCCESS) return 0;
     ma_sound_set_looping(som, MA_TRUE);
     ma_sound_set_volume(som, 0.0f);
     ma_sound_set_spatialization_enabled(som, posicional ? MA_TRUE : MA_FALSE);
@@ -145,31 +152,31 @@ int s11_init(void)
 #ifdef S11_SEM_AUDIO
     fprintf(stderr, "[Semana11] Modo de teste SEM AUDIO: particulas visuais ativas.\n");
 #endif
-    particulas.rng = 0xA11CE11u; audio_rng = 0x71A0D11u; ultimaVariante = -1;
-    audioOK = 0; loopsOK = 0;
-    primeiroPasso = 1; passosAcumulados = 0; estavaNaAgua = 0; acumuladorFogo = 0;
+    particulas.rng = 0xA11CE11u; audio.rng = 0x71A0D11u; audio.ultimaVariante = -1;
+    audio.ok = 0; audio.loopsOK = 0;
+    audio.primeiroPasso = 1; audio.passosAcumulados = 0; audio.estavaNaAgua = 0; audio.acumuladorFogo = 0;
     memset(particulas.lista, 0, sizeof particulas.lista);
-    if (ma_engine_init(NULL, &motorAudio) != MA_SUCCESS) {
+    if (ma_engine_init(NULL, &audio.motor) != MA_SUCCESS) {
         fprintf(stderr, "[Semana11] Sem dispositivo de audio; particulas continuam ativas.\n");
         return 0;
     }
-    audioOK = 1;
-    if (iniciaLoop(&somFogo,  "sons/fogo.wav",  1)) loopsOK |= 1;
-    if (iniciaLoop(&somAgua,  "sons/agua.wav",  1)) loopsOK |= 2;
-    if (iniciaLoop(&somDia,   "sons/dia.wav",   0)) loopsOK |= 4;
-    if (iniciaLoop(&somNoite, "sons/noite.wav", 0)) loopsOK |= 8;
+    audio.ok = 1;
+    if (iniciaLoop(&audio.fogo,  "sons/fogo.wav",  1)) audio.loopsOK |= 1;
+    if (iniciaLoop(&audio.agua,  "sons/agua.wav",  1)) audio.loopsOK |= 2;
+    if (iniciaLoop(&audio.dia,   "sons/dia.wav",   0)) audio.loopsOK |= 4;
+    if (iniciaLoop(&audio.noite, "sons/noite.wav", 0)) audio.loopsOK |= 8;
     return 1;
 }
 
 void s11_shutdown(void)
 {
-    if (!audioOK) return;
-    if (loopsOK & 1) ma_sound_uninit(&somFogo);
-    if (loopsOK & 2) ma_sound_uninit(&somAgua);
-    if (loopsOK & 4) ma_sound_uninit(&somDia);
-    if (loopsOK & 8) ma_sound_uninit(&somNoite);
-    ma_engine_uninit(&motorAudio);
-    audioOK = 0; loopsOK = 0;
+    if (!audio.ok) return;
+    if (audio.loopsOK & 1) ma_sound_uninit(&audio.fogo);
+    if (audio.loopsOK & 2) ma_sound_uninit(&audio.agua);
+    if (audio.loopsOK & 4) ma_sound_uninit(&audio.dia);
+    if (audio.loopsOK & 8) ma_sound_uninit(&audio.noite);
+    ma_engine_uninit(&audio.motor);
+    audio.ok = 0; audio.loopsOK = 0;
 }
 
 void s11_break(int tipo, float x, float y, float z)
@@ -225,38 +232,38 @@ void s11_update(float dt, float x, float y, float z, float cx, float cy, float c
 
     if (dt < 0) dt = 0;
     if (dt > .1f) dt = .1f;
-    if (audioOK) {
-        ma_engine_listener_set_position(&motorAudio, 0, cx, cy, cz);
-        ma_engine_listener_set_direction(&motorAudio, 0, dx, dy, dz);
-        if (loopsOK & 1) { ma_sound_set_position(&somFogo, fx, fy, fz); ma_sound_set_volume(&somFogo, .40f); }
-        if (loopsOK & 2) {
+    if (audio.ok) {
+        ma_engine_listener_set_position(&audio.motor, 0, cx, cy, cz);
+        ma_engine_listener_set_direction(&audio.motor, 0, dx, dy, dz);
+        if (audio.loopsOK & 1) { ma_sound_set_position(&audio.fogo, fx, fy, fz); ma_sound_set_volume(&audio.fogo, .40f); }
+        if (audio.loopsOK & 2) {
             /* NAN quando não há água por perto (fonteDeAgua) */
             if (isfinite(ax) && isfinite(ay) && isfinite(az)) {
-                ma_sound_set_position(&somAgua, ax, ay, az); ma_sound_set_volume(&somAgua, .64f);
-            } else ma_sound_set_volume(&somAgua, 0.0f);
+                ma_sound_set_position(&audio.agua, ax, ay, az); ma_sound_set_volume(&audio.agua, .64f);
+            } else ma_sound_set_volume(&audio.agua, 0.0f);
         }
-        if (loopsOK & 4) ma_sound_set_volume(&somDia,   .20f * (1.0f - noiteMix));
-        if (loopsOK & 8) ma_sound_set_volume(&somNoite, .20f * noiteMix);
+        if (audio.loopsOK & 4) ma_sound_set_volume(&audio.dia,   .20f * (1.0f - noiteMix));
+        if (audio.loopsOK & 8) ma_sound_set_volume(&audio.noite, .20f * noiteMix);
     }
 
-    plano = sqrtf((x - passoAntigoX) * (x - passoAntigoX) + (z - passoAntigoZ) * (z - passoAntigoZ));
-    if (primeiroPasso) { plano = 0; primeiroPasso = 0; }
+    plano = sqrtf((x - audio.passoAntigoX) * (x - audio.passoAntigoX) + (z - audio.passoAntigoZ) * (z - audio.passoAntigoZ));
+    if (audio.primeiroPasso) { plano = 0; audio.primeiroPasso = 0; }
     if (noChao && blocoPes != VAZIO && plano > .002f && plano < 1.7f) {
-        passosAcumulados += plano;
-        while (passosAcumulados >= .8f) {
+        audio.passosAcumulados += plano;
+        while (audio.passosAcumulados >= .8f) {
             if (blocoPes == AGUA) tocarVar("respingo");
             else                  tocarMaterial("passo", blocoPes);
-            passosAcumulados -= .8f;
+            audio.passosAcumulados -= .8f;
         }
     }
-    if (!noChao) passosAcumulados = 0;
-    passoAntigoX = x; passoAntigoZ = z;
-    if (blocoPes == AGUA && !estavaNaAgua) { s11_splash(x, y + .08f, z); estavaNaAgua = 1; }
-    if (blocoPes != AGUA) estavaNaAgua = 0;
+    if (!noChao) audio.passosAcumulados = 0;
+    audio.passoAntigoX = x; audio.passoAntigoZ = z;
+    if (blocoPes == AGUA && !audio.estavaNaAgua) { s11_splash(x, y + .08f, z); audio.estavaNaAgua = 1; }
+    if (blocoPes != AGUA) audio.estavaNaAgua = 0;
 
-    acumuladorFogo += dt;
-    while (acumuladorFogo > .12f) {
-        acumuladorFogo -= .12f;
+    audio.acumuladorFogo += dt;
+    while (audio.acumuladorFogo > .12f) {
+        audio.acumuladorFogo -= .12f;
         emitir(S11_FUMACA, fx, fy + .45f, fz, 1, .44f, .45f, .47f);
         if (s11rand() > .48f) emitir(S11_FAISCA, fx, fy + .4f, fz, 1, 1.f, .57f, .12f);
     }
