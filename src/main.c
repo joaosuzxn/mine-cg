@@ -161,8 +161,8 @@ int main(int argc, char **argv)
     printf("OpenGL %s | %s\n", glGetString(GL_VERSION), glGetString(GL_RENDERER));
 
     carregaAtlas();                         /* lê o atlas e liga a textura */
-    texSol = carregaAstro("sol.ppm");
-    texLua = carregaAstro("lua.ppm");
+    ceu.texSol = carregaAstro("sol.ppm");
+    ceu.texLua = carregaAstro("lua.ppm");
     inicializaTexturas();                   /* texturas procedurais em memória */
     inicializaIluminacao();                 /* pipeline fixo do OpenGL 1.0 */
     inicializaShaders();                    /* água e fogo animados em GLSL */

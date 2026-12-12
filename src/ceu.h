@@ -7,11 +7,17 @@
 
 typedef struct { float r, g, b; } Cor;
 
-extern float brilhoDoCeu;           /* 0,25 noite a 1 dia; escurece a água */
-extern float anguloSol;             /* graus: 0 nasce, 90 meio-dia, 270 meia-noite */
-extern float duracaoCiclo;          /* segundos por volta; a tecla T alterna com 20 */
-extern Cor   corHorizonte, corZenite;   /* atualizadas a cada quadro */
-extern GLuint texSol, texLua;
+/* O estado do céu num lugar só: o relógio do dia, as cores que dele saem a cada
+   quadro e as texturas dos astros. */
+typedef struct {
+    float  anguloSol;       /* graus: 0 nasce, 90 meio-dia, 270 meia-noite */
+    float  duracaoCiclo;    /* segundos por volta; a tecla T alterna com 20 */
+    float  brilho;          /* 0,25 noite a 1 dia; escurece a água */
+    Cor    horizonte, zenite;   /* atualizadas a cada quadro */
+    GLuint texSol, texLua;
+} Ceu;
+
+extern Ceu ceu;
 
 GLuint carregaAstro(const char *nome);  /* lê o PPM do sol ou da lua (magenta = transparente) */
 void atualizaCeuELuz(void);         /* cores, luz e neblina do instante; depois do gluLookAt */

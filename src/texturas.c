@@ -336,7 +336,7 @@ void desenhaAgua(void)
     float tempo=glutGet(GLUT_ELAPSED_TIME)/1000.0f;
     if (!shadersDisponiveis || !programaAgua) return;
     glUseProgram(programaAgua); glUniform1f(tempoAguaLoc,tempo);
-    glUniform1f(luzAguaLoc,brilhoDoCeu);
+    glUniform1f(luzAguaLoc,ceu.brilho);
     glDisable(GL_LIGHTING); glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA); glDepthMask(GL_FALSE);
     /* só a superfície, em cada pedaço ativo (ver superficieAguaDoPedaco) */

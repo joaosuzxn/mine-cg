@@ -8,7 +8,7 @@
 /* ================================================================== */
 /* CÉU                                                                */
 /*                                                                    */
-/* O relógio do dia (anguloSol) e tudo o que ele comanda: as cores do */
+/* O relógio do dia (ceu.anguloSol) e tudo o que ele comanda: as cores do */
 /* céu, da neblina e da luz, o domo, o sol e a lua, e a pergunta "é   */
 /* noite?" que os inimigos fazem para saber quando surgir.            */
 /* ================================================================== */
@@ -36,12 +36,14 @@ Cor c = { a.r + (b.r - a.r) * t,
 
 #define INCLINACAO_SOL (25.0f * PI / 180.0f)    /* o caminho do sol é inclinado, para as faces +z e -z também receberem luz */
 
-float brilhoDoCeu = 1.0f;       /* 0,25 noite a 1 dia; escurece a água */
-float anguloSol = 60.0f;        /* graus: 0 nasce, 90 meio-dia, 180 se põe, 270 meia-noite */
-float duracaoCiclo = 180.0f;    /* segundos por volta; a tecla T alterna com 20 */
-
-Cor corHorizonte = { 0.53f, 0.81f, 0.92f };     /* a cada quadro, essas cores são atualizadas */
-Cor corZenite    = { 0.25f, 0.50f, 0.90f };
+Ceu ceu = {
+    .anguloSol    = 60.0f,                      /* graus: 0 nasce, 90 meio-dia, 180 se põe, 270 meia-noite */
+    .duracaoCiclo = 180.0f,                     /* segundos por volta; a tecla T alterna com 20 */
+    .brilho       = 1.0f,                       /* 0,25 noite a 1 dia; escurece a água */
+    .horizonte    = { 0.53f, 0.81f, 0.92f },    /* a cada quadro, essas cores são atualizadas */
+    .zenite       = { 0.25f, 0.50f, 0.90f },
+    .texSol = 0, .texLua = 0     /* carregadas em main */
+};
 
 static const Cor zenDia   = { 0.25f, 0.50f, 0.90f }, zenNoite = { 0.01f, 0.01f, 0.06f };
 static const Cor horDia   = { 0.53f, 0.81f, 0.92f }, horNoite = { 0.04f, 0.05f, 0.12f };
@@ -56,8 +58,6 @@ static const Cor ambDia   = { 0.35f, 0.35f, 0.40f }, ambNoite = { 0.07f, 0.07f, 
 /* o fundo da imagem. As texturas são enviadas para a GPU e utilizam   */
 /* filtragem NEAREST para preservar a aparência pixelada do jogo.     */
 /* ------------------------------------------------------------------ */
-
-GLuint texSol, texLua;
 
 GLuint carregaAstro(const char *nome)
 {
@@ -110,7 +110,7 @@ static void direcaoDoSol(float a, float *x, float *y, float *z)
 
 void atualizaCeuELuz(void)
 {
-    float a = anguloSol * PI / 180.0f;
+    float a = ceu.anguloSol * PI / 180.0f;
     float altura = sinf(a);                             /* +1 meio-dia, -1 meia-noite */
     float t = suave((altura + 0.15f) / 0.35f);          /* 0 noite, 1 dia */
     float forca = suave(fabsf(altura) / 0.25f);         /* a luz direta some perto do horizonte */
@@ -120,8 +120,8 @@ void atualizaCeuELuz(void)
 
     direcaoDoSol(a, &sx, &sy, &sz);
 
-    corZenite    = lerp(zenNoite, zenDia, t);
-    corHorizonte = lerp(horNoite, horDia, t);
+    ceu.zenite    = lerp(zenNoite, zenDia, t);
+    ceu.horizonte = lerp(horNoite, horDia, t);
     luz = lerp(luzNoite, luzDia, t);
     amb = lerp(ambNoite, ambDia, t);
 
@@ -129,7 +129,7 @@ void atualizaCeuELuz(void)
     pos[0] = sinal * sx; pos[1] = sinal * sy; pos[2] = sinal * sz; pos[3] = 0.0f;
     dif[0] = luz.r * forca; dif[1] = luz.g * forca; dif[2] = luz.b * forca; dif[3] = 1.0f;
     am4[0] = amb.r; am4[1] = amb.g; am4[2] = amb.b; am4[3] = 1.0f;
-    neb[0] = corHorizonte.r; neb[1] = corHorizonte.g; neb[2] = corHorizonte.b; neb[3] = 1.0f;
+    neb[0] = ceu.horizonte.r; neb[1] = ceu.horizonte.g; neb[2] = ceu.horizonte.b; neb[3] = 1.0f;
 
     if (modoLuzPontual) {                               /* tecla O: a lâmpada */
         defineLuzDoCenario();
@@ -143,7 +143,7 @@ void atualizaCeuELuz(void)
     if (modoComponentesLuz < 2) dif[0] = dif[1] = dif[2] = 0.0f;
     glLightfv(GL_LIGHT0, GL_DIFFUSE, dif);
     glLightfv(GL_LIGHT0, GL_SPECULAR, esp);
-    brilhoDoCeu = 0.25f + 0.75f * t;                    /* para o shader da água */
+    ceu.brilho = 0.25f + 0.75f * t;                    /* para o shader da água */
     glLightModelfv(GL_LIGHT_MODEL_AMBIENT, am4);
     glFogfv(GL_FOG_COLOR, neb);                         /* neblina = cor do horizonte */
     glClearColor(neb[0], neb[1], neb[2], 1.0f);
@@ -216,7 +216,7 @@ void desenhaDomo(void)
                 Cor c;
                 if (u < 0.0f) u = 0.0f;
                 u = powf(u, 0.6f);          /* faixa do horizonte mais larga */
-                c = lerp(corHorizonte, corZenite, u);
+                c = lerp(ceu.horizonte, ceu.zenite, u);
                 glColor3f(c.r, c.g, c.b);
                 glVertex3f(cosf(e[k]) * cosf(az),
                            sinf(e[k]),
@@ -232,18 +232,18 @@ void desenhaDomo(void)
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glColor3f(1.0f, 1.0f, 1.0f);
 
-    if (sinf(anguloSol * PI / 180.0f) > -0.2f) {        /* some abaixo do horizonte */
+    if (sinf(ceu.anguloSol * PI / 180.0f) > -0.2f) {        /* some abaixo do horizonte */
         glPushMatrix();
         glRotatef(25.0f, 1, 0, 0);                      /* a mesma inclinação da luz */
-        glRotatef(anguloSol, 0, 0, 1);                  /* o ângulo que gira a luz */
-        astro(texSol, 0.08f, 0.9f);
+        glRotatef(ceu.anguloSol, 0, 0, 1);                  /* o ângulo que gira a luz */
+        astro(ceu.texSol, 0.08f, 0.9f);
         glPopMatrix();
     }
-    if (sinf(anguloSol * PI / 180.0f) < 0.2f) {
+    if (sinf(ceu.anguloSol * PI / 180.0f) < 0.2f) {
         glPushMatrix();
         glRotatef(25.0f, 1, 0, 0);
-        glRotatef(anguloSol + 180.0f, 0, 0, 1);         /* lua: lado oposto ao sol */
-        astro(texLua, 0.06f, 0.9f);
+        glRotatef(ceu.anguloSol + 180.0f, 0, 0, 1);         /* lua: lado oposto ao sol */
+        astro(ceu.texLua, 0.06f, 0.9f);
         glPopMatrix();
     }
 
@@ -262,7 +262,7 @@ void desenhaDomo(void)
 /* ================================================================== */
 /* DIA E NOITE                                                        */
 /*                                                                    */
-/* O relógio é o ângulo do sol da semana 8 (anguloSol, atualizado em  */
+/* O relógio é o ângulo do sol da semana 8 (ceu.anguloSol, atualizado em */
 /* atualiza()). A altura do sol é sen(ângulo): positiva de dia,       */
 /* negativa à noite. Os inimigos usam isto para saber quando surgir.  */
 /* ================================================================== */
@@ -270,5 +270,5 @@ void desenhaDomo(void)
 
 int ehNoite(void)
 {
-    return sinf(anguloSol * PI / 180.0f) < -0.15f;
+    return sinf(ceu.anguloSol * PI / 180.0f) < -0.15f;
 }

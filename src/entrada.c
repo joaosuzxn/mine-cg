@@ -168,10 +168,10 @@ void teclado(unsigned char tecla, int x, int y)
         case '+': case '=': mudaZoom(+1); break;    /* '=' é o + sem Shift */
         case '-': case '_': mudaZoom(-1); break;
         case 't':                           /* ciclo de dia e noite rápido */
-            duracaoCiclo = (duracaoCiclo > 60.0f) ? 20.0f : 180.0f;
+            ceu.duracaoCiclo = (ceu.duracaoCiclo > 60.0f) ? 20.0f : 180.0f;
             break;
         case 'n':                           /* pula para a noite ou para o dia */
-            anguloSol = ehNoite() ? 18.0f : 216.0f;
+            ceu.anguloSol = ehNoite() ? 18.0f : 216.0f;
             break;
         case 'x':                           /* atlas / texturas procedurais */
             usaTexturasProcedurais = !usaTexturasProcedurais;
@@ -421,8 +421,8 @@ static void atualizaJogo(void)
 
     if (dt <= 0.0f) return;                 /* sem tempo, nada a simular */
     dtDoQuadro = dt;
-    anguloSol += (360.0f / duracaoCiclo) * dt;
-    if (anguloSol >= 360.0f) anguloSol -= 360.0f;
+    ceu.anguloSol += (360.0f / ceu.duracaoCiclo) * dt;
+    if (ceu.anguloSol >= 360.0f) ceu.anguloSol -= 360.0f;
 
     float passo = VELOCIDADE * dt;
     float giro  = VELOCIDADE_GIRO * dt;
@@ -523,7 +523,7 @@ void atualiza(void)
     fonteDeAgua(cx, cy, cz, &ax, &ay, &az);
     s11_update(dtDoQuadro, corpoJogador.x, corpoJogador.y, corpoJogador.z, cx, cy, cz, dx, dy, dz,
                naAgua ? AGUA : tipo, corpoJogador.noChao,
-               1.0f - suave((sinf(anguloSol * PI / 180.0f) + .15f) / .35f), GRAVIDADE,
+               1.0f - suave((sinf(ceu.anguloSol * PI / 180.0f) + .15f) / .35f), GRAVIDADE,
                10.5f, (float)alturaDoTerreno(10, 10) + 1.0f, 10.5f,
                ax, ay, az);
 }
