@@ -18,36 +18,13 @@
 #include "mira.h"
 #include "itens.h"
 #include "inimigos.h"
+#include "audio.h"
 
 /* ================================================================== */
 /* Declarações antecipadas                                            */
 /* Funções e variáveis usadas antes do ponto do arquivo em que        */
 /* são definidas. Servem também de índice do que cada parte faz.      */
 /* ================================================================== */
-
-/* Semana 11: áudio e partículas (ver ÁUDIO E PARTÍCULAS) */
-#define S11_CAPACIDADE 768          /* partículas vivas ao mesmo tempo */
-int  s11_init(void);
-void s11_shutdown(void);
-void s11_audio_pause(void);
-void s11_update(float dt, float x, float y, float z,
-                float cx, float cy, float cz,
-                float dx, float dy, float dz, int blocoPes,
-                int noChao, float noiteMix, float gravidade,
-                float fx, float fy, float fz,
-                float ax, float ay, float az);
-void s11_draw_opacas(void);
-int  s11_posicao_transparente(int i, float *x, float *y, float *z);
-void s11_draw_transparente(int i);
-void s11_break(int tipo, float x, float y, float z);
-void s11_place(int tipo, float x, float y, float z);
-void s11_jump(float x, float y, float z);
-void s11_collect(float x, float y, float z);
-void s11_hit(float x, float y, float z);
-void s11_dano_jogador(int fatal);
-void s11_splash(float x, float y, float z);
-void s11_land(float x, float y, float z, int blocoPes);
-
 
 /*
  * Teclado, mouse e roda, e a atualização do movimento a cada quadro.
