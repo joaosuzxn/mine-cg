@@ -19,6 +19,7 @@
 #include "itens.h"
 #include "inimigos.h"
 #include "audio.h"
+#include "entrada.h"
 
 /* ================================================================== */
 /* Declarações antecipadas                                            */
@@ -26,30 +27,10 @@
 /* são definidas. Servem também de índice do que cada parte faz.      */
 /* ================================================================== */
 
-/*
- * Teclado, mouse e roda, e a atualização do movimento a cada quadro.
- * As funções de callback são registradas na GLUT por main().
- */
-extern int ultimoTempo;             /* tempo da atualização anterior, em ms */
-
-/* teclado */
-void teclado(unsigned char tecla, int x, int y);
-void tecladoSolto(unsigned char tecla, int x, int y);
-void especial(int tecla, int x, int y);
-void especialSolto(int tecla, int x, int y);
-
-/* mouse */
-void movimentoMouse(int x, int y);
-void capturaCursor(void);
-void liberaCursor(void);
-void alternaCaptura(void);
-void cliqueMouse(int botao, int estado, int x, int y);
-void entradaJanela(int estado);
-void mudaZoom(int direcao);
-void rodaMouse(int roda, int direcao, int x, int y);
-
-/* atualização */
-void atualiza(void);
+/* Botões do menu, chamados pelo clique do mouse (provisório, até a interface sair) */
+int numeroBotoesTela(void);
+void acionaBotaoTela(int indice);
+int pontoNoBotao(int x, int y, int indice);
 
 /* Interface e estados do jogo. */
 typedef enum {
