@@ -11,6 +11,7 @@
 #include "mundo.h"
 #include "corpo.h"
 #include "jogador.h"
+#include "iluminacao.h"
 
 /* ================================================================== */
 /* Declarações antecipadas                                            */
@@ -46,19 +47,9 @@ void posicaoDoOlho(float *x, float *y, float *z);
 void superficieAguaDoPedaco(Pedaco *p);
 void gravaListas(Pedaco *p);
 
-/* Iluminação fixa (OpenGL 1.0) e demonstração isolada do Bloco 3. */
-void inicializaIluminacao(void);
-void atualizaComponentesLuz(void);
-void defineLuzDoCenario(void);
-void aplicaMaterial(int tipo);
-void desenhaDemonstracao(void);
-extern int modoDemonstracao, modoComponentesLuz, modoSombreamento;
-extern float anguloDemonstracao;
-
 /* Recursos acrescentados: shaders de agua/fogo (ver texturas.h). A água e o
    fogo dependem do brilho do céu e do desenho por pedaço, ainda no mine.c. */
 extern float brilhoDoCeu;
-extern int emissaoDemo;
 
 /* Semana 11: áudio e partículas (ver ÁUDIO E PARTÍCULAS) */
 #define S11_CAPACIDADE 768          /* partículas vivas ao mesmo tempo */
