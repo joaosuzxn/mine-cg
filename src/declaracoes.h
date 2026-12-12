@@ -13,6 +13,7 @@
 #include "jogador.h"
 #include "iluminacao.h"
 #include "camera.h"
+#include "ceu.h"
 
 /* ================================================================== */
 /* Declarações antecipadas                                            */
@@ -44,10 +45,6 @@ void desenhaTransparentes(void);    /* passada 3 (vidro e água) */
 /* desenho por pedaço (provisório: vai para render.h; texturas.c os chama) */
 void superficieAguaDoPedaco(Pedaco *p);
 void gravaListas(Pedaco *p);
-
-/* Recursos acrescentados: shaders de agua/fogo (ver texturas.h). A água e o
-   fogo dependem do brilho do céu e do desenho por pedaço, ainda no mine.c. */
-extern float brilhoDoCeu;
 
 /* Semana 11: áudio e partículas (ver ÁUDIO E PARTÍCULAS) */
 #define S11_CAPACIDADE 768          /* partículas vivas ao mesmo tempo */
@@ -148,12 +145,6 @@ void atualizaInimigo(Inimigo *e, float dt);
 void atualizaInimigos(float dt);
 void desenhaInimigo(const Inimigo *e);
 void atacaInimigo(int i);
-
-/*
- * Dia e noite: o relógio é o ângulo do sol (semana 8).
- */
-extern float anguloSol;             /* graus: 0 nasce, 90 meio-dia, 270 meia-noite */
-int  ehNoite(void);
 
 /*
  * Teclado, mouse e roda, e a atualização do movimento a cada quadro.
