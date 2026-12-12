@@ -75,7 +75,7 @@ void reapareceJogador(void)
     vidaJogador = VIDA_JOGADOR;
     invulnerabilidade = 2.0f;
     numInimigos = 0;
-    tituloSujo = 1;
+    ui.tituloSujo = 1;
 }
 
 /* ------------------------------------------------------------------ */

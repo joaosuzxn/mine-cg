@@ -19,23 +19,36 @@
 /* ================================================================== */
 
 
-EstadoJogo estadoJogo = ESTADO_MENU_PRINCIPAL;
-int botaoSelecionado = 0;
-int fpsExibido = 0;
+/* Estado da interface (declarado em interface.h). As três texturas do menu
+   começam zeradas e são preenchidas por carregaTexturasUI. */
+Interface ui = {
+    .estado = ESTADO_MENU_PRINCIPAL,
+    .botaoSelecionado = 0,
+    .fpsExibido = 0,
+    .tituloSujo = 1,        /* o primeiro quadro já refaz o título */
+};
+
+/* Lê os três elementos gráficos do menu (logo, subtítulo, versão) */
+void carregaTexturasUI(void)
+{
+    ui.logo = carregaUmaTexturaUI("assets/ui/ui_logo.ppm");
+    ui.subtitulo = carregaUmaTexturaUI("assets/ui/ui_subtitulo.ppm");
+    ui.versao = carregaUmaTexturaUI("assets/ui/ui_versao.ppm");
+}
 
 void abreMenu(void)
 {
-    if (estadoJogo == ESTADO_JOGANDO) {
-        estadoJogo = ESTADO_PAUSADO;
-        botaoSelecionado = 0;
+    if (ui.estado == ESTADO_JOGANDO) {
+        ui.estado = ESTADO_PAUSADO;
+        ui.botaoSelecionado = 0;
         liberaCursor();
     }
 }
 
 void fechaMenu(void)
 {
-    EstadoJogo estadoAnterior = estadoJogo;
-    estadoJogo = ESTADO_JOGANDO;
+    EstadoJogo estadoAnterior = ui.estado;
+    ui.estado = ESTADO_JOGANDO;
     capturaCursor();
 #if DEMO_UI_PAUSE_CLOCK
     /* O menu principal não deve gerar um arremesso ao iniciar. O defeito
@@ -50,8 +63,8 @@ void fechaMenu(void)
 
 void alternaMenu(void)
 {
-    if (estadoJogo == ESTADO_JOGANDO) abreMenu();
-    else if (estadoJogo == ESTADO_PAUSADO) fechaMenu();
+    if (ui.estado == ESTADO_JOGANDO) abreMenu();
+    else if (ui.estado == ESTADO_PAUSADO) fechaMenu();
 }
 
 /* ------------------------------------------------------------------ */
@@ -207,52 +220,52 @@ static float larguraLimitada(float larguraOriginal, float larguraMaxima,
 
 static void desenhaIdentidadeMenuPrincipal(void)
 {
-    float larguraLogo = larguraLimitada((float)texturaLogo.largura,
+    float larguraLogo = larguraLimitada((float)ui.logo.largura,
                                          760.0f, 40.0f);
-    float alturaLogo = larguraLogo * texturaLogo.altura / texturaLogo.largura;
+    float alturaLogo = larguraLogo * ui.logo.altura / ui.logo.largura;
     float xLogo = (janela.largura - larguraLogo) / 2.0f;
     float yLogo = janela.altura - 28.0f - alturaLogo;
 
-    float larguraSubtitulo = larguraLimitada((float)texturaSubtitulo.largura,
+    float larguraSubtitulo = larguraLimitada((float)ui.subtitulo.largura,
                                               380.0f, 40.0f);
-    float alturaSubtitulo = larguraSubtitulo * texturaSubtitulo.altura /
-                            texturaSubtitulo.largura;
+    float alturaSubtitulo = larguraSubtitulo * ui.subtitulo.altura /
+                            ui.subtitulo.largura;
     float xSubtitulo = (janela.largura - larguraSubtitulo) / 2.0f;
     float ySubtitulo = yLogo - alturaSubtitulo + 8.0f;
 
-    float larguraVersao = larguraLimitada((float)texturaVersao.largura,
+    float larguraVersao = larguraLimitada((float)ui.versao.largura,
                                            150.0f, 20.0f);
-    float alturaVersao = larguraVersao * texturaVersao.altura /
-                         texturaVersao.largura;
+    float alturaVersao = larguraVersao * ui.versao.altura /
+                         ui.versao.largura;
 
-    desenhaImagemUI(&texturaLogo, xLogo, yLogo, larguraLogo, alturaLogo);
-    desenhaImagemUI(&texturaSubtitulo, xSubtitulo, ySubtitulo,
+    desenhaImagemUI(&ui.logo, xLogo, yLogo, larguraLogo, alturaLogo);
+    desenhaImagemUI(&ui.subtitulo, xSubtitulo, ySubtitulo,
                     larguraSubtitulo, alturaSubtitulo);
-    desenhaImagemUI(&texturaVersao, 20.0f, 20.0f,
+    desenhaImagemUI(&ui.versao, 20.0f, 20.0f,
                     larguraVersao, alturaVersao);
 }
 
 int numeroBotoesTela(void)
 {
-    if (estadoJogo == ESTADO_MENU_PRINCIPAL) return 2;
-    if (estadoJogo == ESTADO_PAUSADO) return 3;
+    if (ui.estado == ESTADO_MENU_PRINCIPAL) return 2;
+    if (ui.estado == ESTADO_PAUSADO) return 3;
     return 0; /* instrucoes: retorno pelo teclado */
 }
 
 void acionaBotaoTela(int indice)
 {
-    if (estadoJogo == ESTADO_MENU_PRINCIPAL) {
+    if (ui.estado == ESTADO_MENU_PRINCIPAL) {
         if (indice == 0) fechaMenu();
         else exit(0);
-    } else if (estadoJogo == ESTADO_PAUSADO) {
+    } else if (ui.estado == ESTADO_PAUSADO) {
         if (indice == 0) fechaMenu();
         else if (indice == 1) {
-            estadoJogo = ESTADO_INSTRUCOES;
-            botaoSelecionado = 0;
+            ui.estado = ESTADO_INSTRUCOES;
+            ui.botaoSelecionado = 0;
         } else exit(0);
-    } else if (estadoJogo == ESTADO_INSTRUCOES) {
-        estadoJogo = ESTADO_PAUSADO;
-        botaoSelecionado = 0;
+    } else if (ui.estado == ESTADO_INSTRUCOES) {
+        ui.estado = ESTADO_PAUSADO;
+        ui.botaoSelecionado = 0;
     }
 }
 
@@ -292,9 +305,9 @@ static void desenhaBotao(int indice, const char *texto)
 
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glColor4f(indice == botaoSelecionado ? 0.10f : 0.06f,
-              indice == botaoSelecionado ? 0.65f : 0.18f,
-              indice == botaoSelecionado ? 0.95f : 0.25f, 0.95f);
+    glColor4f(indice == ui.botaoSelecionado ? 0.10f : 0.06f,
+              indice == ui.botaoSelecionado ? 0.65f : 0.18f,
+              indice == ui.botaoSelecionado ? 0.95f : 0.25f, 0.95f);
     retangulo(x0, y0, x1, y1);
     glDisable(GL_BLEND);
 
@@ -513,7 +526,7 @@ static void desenhaInformacoes(void)
        conversão mundo -> pedaço nas demonstrações */
     sprintf(texto, "FPS: %d   Vida: %d   %s   Posicao: (%.2f, %.2f, %.2f)"
                    "   Pedaco: (%d, %d)   Semente: %u",
-            fpsExibido, vidaJogador, ehNoite() ? "Noite" : "Dia",
+            ui.fpsExibido, vidaJogador, ehNoite() ? "Noite" : "Dia",
             corpoJogador.x, corpoJogador.y, corpoJogador.z,
             pedacoDe((int)floorf(corpoJogador.x)), pedacoDe((int)floorf(corpoJogador.z)),
             semente);
@@ -524,13 +537,13 @@ static void desenhaInformacoes(void)
 
 void movimentoInterface(int x, int y)
 {
-    if (estadoJogo == ESTADO_MENU_PRINCIPAL ||
-        estadoJogo == ESTADO_PAUSADO ||
-        estadoJogo == ESTADO_INSTRUCOES) {
+    if (ui.estado == ESTADO_MENU_PRINCIPAL ||
+        ui.estado == ESTADO_PAUSADO ||
+        ui.estado == ESTADO_INSTRUCOES) {
         int i;
         for (i = 0; i < numeroBotoesTela(); i++)
             if (pontoNoBotao(x, y, i)) {
-                botaoSelecionado = i;
+                ui.botaoSelecionado = i;
                 glutPostRedisplay();
                 return;
             }
@@ -539,7 +552,7 @@ void movimentoInterface(int x, int y)
 
 void desenhaInterface(void)
 {
-    if (estadoJogo == ESTADO_JOGANDO) {
+    if (ui.estado == ESTADO_JOGANDO) {
         desenhaMira();
         desenhaBarraItens();
         desenhaCoracoes();
@@ -550,24 +563,24 @@ void desenhaInterface(void)
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glColor4f(0.0f, 0.0f, 0.0f,
-              estadoJogo == ESTADO_MENU_PRINCIPAL ? 0.58f : 0.50f);
+              ui.estado == ESTADO_MENU_PRINCIPAL ? 0.58f : 0.50f);
     retangulo(0, 0, janela.largura, janela.altura);
     glDisable(GL_BLEND);
 
-    if (estadoJogo == ESTADO_INSTRUCOES) {
+    if (ui.estado == ESTADO_INSTRUCOES) {
         desenhaInstrucoes();
         return;
     }
 
-    if (estadoJogo == ESTADO_MENU_PRINCIPAL) {
+    if (ui.estado == ESTADO_MENU_PRINCIPAL) {
         desenhaIdentidadeMenuPrincipal();
     } else {
         glColor3f(1.0f, 0.86f, 0.30f);
         desenhaTextoCentralizado(FONTE_TITULO, janela.largura / 2.0f,
                                  janela.altura * 0.72f, "PAUSADO");
     }
-    desenhaBotao(0, estadoJogo == ESTADO_MENU_PRINCIPAL ? "JOGAR" : "CONTINUAR");
-    if (estadoJogo == ESTADO_MENU_PRINCIPAL) {
+    desenhaBotao(0, ui.estado == ESTADO_MENU_PRINCIPAL ? "JOGAR" : "CONTINUAR");
+    if (ui.estado == ESTADO_MENU_PRINCIPAL) {
         desenhaBotao(1, "SAIR");
     } else {
         desenhaBotao(1, "INSTRUÇÕES");
@@ -575,7 +588,7 @@ void desenhaInterface(void)
     }
 
     glColor3f(0.82f, 0.82f, 0.86f);
-    if (estadoJogo == ESTADO_PAUSADO)
+    if (ui.estado == ESTADO_PAUSADO)
         desenhaTextoCentralizado(FONTE, janela.largura / 2.0f,
                                  janela.altura * 0.035f,
                                  "ESC ou CONTINUAR volta ao jogo");
@@ -626,10 +639,8 @@ const char *nomeDoTipo(int tipo)
     }
 }
 
-int tituloSujo = 1;
-
 /* O título só é refeito a cada segundo (junto com o FPS) ou quando algo
-   que ele mostra muda (tituloSujo): ASCII puro, porque a janela do
+   que ele mostra muda (ui.tituloSujo): ASCII puro, porque a janela do
    sistema não usa a codificação do código-fonte */
 void atualizaTitulo(int fps)
 {

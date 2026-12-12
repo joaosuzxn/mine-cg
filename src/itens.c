@@ -70,7 +70,7 @@ void atualizaItens(float dt)
             dx * dx + dy * dy + dz * dz < RAIO_COLETA * RAIO_COLETA) {
             s11_collect(it->corpo.x, it->corpo.y, it->corpo.z);
             contagem[it->tipo]++;
-            tituloSujo = 1;
+            ui.tituloSujo = 1;
             itens[i] = itens[--numItens];   /* sai do vetor; não avança i */
         } else {
             i++;

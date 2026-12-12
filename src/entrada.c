@@ -91,35 +91,35 @@ void teclado(unsigned char tecla, int x, int y)
 
     teclas[tolower(tecla)] = 1;             /* estado: para as ações contínuas */
 
-    if (estadoJogo == ESTADO_MENU_PRINCIPAL) {
+    if (ui.estado == ESTADO_MENU_PRINCIPAL) {
         if (tecla == 27 || tolower(tecla) == 'q') exit(0);
         if (tecla == 9) {
-            botaoSelecionado = (botaoSelecionado + 1) % 2;
+            ui.botaoSelecionado = (ui.botaoSelecionado + 1) % 2;
         } else if (tecla == 13 || tecla == ' ') {
-            if (botaoSelecionado == 0) fechaMenu();
+            if (ui.botaoSelecionado == 0) fechaMenu();
             else exit(0);
         }
         glutPostRedisplay();
         return;
     }
 
-    if (estadoJogo == ESTADO_PAUSADO) {
+    if (ui.estado == ESTADO_PAUSADO) {
         if (tecla == 27) fechaMenu();
         else if (tolower(tecla) == 'q') exit(0);
-        else if (tecla == 9) botaoSelecionado = (botaoSelecionado + 1) % 3;
+        else if (tecla == 9) ui.botaoSelecionado = (ui.botaoSelecionado + 1) % 3;
         else if (tecla == 13 || tecla == ' ') {
-            if (botaoSelecionado == 0) fechaMenu();
-            else if (botaoSelecionado == 1) estadoJogo = ESTADO_INSTRUCOES;
+            if (ui.botaoSelecionado == 0) fechaMenu();
+            else if (ui.botaoSelecionado == 1) ui.estado = ESTADO_INSTRUCOES;
             else exit(0);
         }
         glutPostRedisplay();
         return;
     }
 
-    if (estadoJogo == ESTADO_INSTRUCOES) {
+    if (ui.estado == ESTADO_INSTRUCOES) {
         if (tecla == 27 || tecla == 13 || tecla == ' ') {
-            estadoJogo = ESTADO_PAUSADO;
-            botaoSelecionado = 0;
+            ui.estado = ESTADO_PAUSADO;
+            ui.botaoSelecionado = 0;
         } else if (tolower(tecla) == 'q') {
             exit(0);
         }
@@ -137,7 +137,7 @@ void teclado(unsigned char tecla, int x, int y)
                 break;
             }
             itemSelecionado = tecla - '1';  /* espaço da barra = bloco colocado */
-            tituloSujo = 1;
+            ui.tituloSujo = 1;
             break;
         case 9:   alternaCaptura(); break;  /* 9 é o código da tecla Tab */
         case 'p':
@@ -198,7 +198,7 @@ void especial(int tecla, int x, int y)
 
     if (tecla >= 0 && tecla < 256) especiais[tecla] = 1;
 
-    if (tecla == GLUT_KEY_F5 && estadoJogo == ESTADO_JOGANDO)
+    if (tecla == GLUT_KEY_F5 && ui.estado == ESTADO_JOGANDO)
         camera.modo = (camera.modo == PRIMEIRA_PESSOA) ? TERCEIRA_PESSOA
                                                      : PRIMEIRA_PESSOA;
 }
@@ -236,7 +236,7 @@ void movimentoMouse(int x, int y)
     int cx = janela.largura / 2, cy = janela.altura / 2;
     int dx = x - cx, dy = y - cy;
 
-    if (estadoJogo != ESTADO_JOGANDO) {
+    if (ui.estado != ESTADO_JOGANDO) {
         movimentoInterface(x, y);
         return;
     }
@@ -313,15 +313,15 @@ void cliqueMouse(int botao, int estado, int x, int y)
 {
     if (estado != GLUT_DOWN) return;
 
-    if (estadoJogo == ESTADO_MENU_PRINCIPAL ||
-        estadoJogo == ESTADO_PAUSADO ||
-        estadoJogo == ESTADO_INSTRUCOES) {
+    if (ui.estado == ESTADO_MENU_PRINCIPAL ||
+        ui.estado == ESTADO_PAUSADO ||
+        ui.estado == ESTADO_INSTRUCOES) {
         if (botao == GLUT_LEFT_BUTTON) {
             int i;
 
             for (i = 0; i < numeroBotoesTela(); i++) {
                 if (pontoNoBotao(x, y, i)) {
-                    botaoSelecionado = i;
+                    ui.botaoSelecionado = i;
                     acionaBotaoTela(i);
                     return;
                 }
@@ -364,7 +364,7 @@ void mudaZoom(int direcao)
 void rodaMouse(int roda, int direcao, int x, int y)
 {
     (void)roda; (void)x; (void)y;
-    if (estadoJogo == ESTADO_JOGANDO)
+    if (ui.estado == ESTADO_JOGANDO)
         itemSelecionado = (itemSelecionado + (direcao > 0 ? 1 : NUM_ITENS - 1)) % NUM_ITENS;
     glutPostRedisplay();
 }
@@ -391,7 +391,7 @@ static void atualizaJogo(void)
 #if DEMO_UI_PAUSE_CLOCK
     /* No modo didático, o relógio fica congelado enquanto o jogo está
        pausado. Ao retornar, dt inclui toda a duração da pausa. */
-    if (estadoJogo != ESTADO_JOGANDO) {
+    if (ui.estado != ESTADO_JOGANDO) {
         glutPostRedisplay();
         return;
     }
@@ -403,7 +403,7 @@ static void atualizaJogo(void)
     ultimoTempo = agora;
     if (dt > DT_MAXIMO) dt = DT_MAXIMO;
 
-    if (estadoJogo != ESTADO_JOGANDO) {
+    if (ui.estado != ESTADO_JOGANDO) {
         glutPostRedisplay();
         return;
     }
@@ -497,7 +497,7 @@ void atualiza(void)
 
     dtDoQuadro = 0.0f;
     atualizaJogo();
-    if (estadoJogo != ESTADO_JOGANDO || modoDemonstracao) {
+    if (ui.estado != ESTADO_JOGANDO || modoDemonstracao) {
         s11_audio_pause();
         return;
     }

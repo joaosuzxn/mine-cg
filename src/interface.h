@@ -1,10 +1,10 @@
 /* Interface 2D: estados do jogo (menus), botões, barra de itens, corações,
-   informações em tela, mira e título da janela. As três TexturaUI do menu
-   continuam em texturas.h até a interface virar uma struct (fase 3). */
+   informações em tela, mira e título da janela. */
 #ifndef INTERFACE_H
 #define INTERFACE_H
 
 #include "jogo.h"
+#include "texturas.h"
 
 typedef enum {
     ESTADO_MENU_PRINCIPAL,
@@ -13,11 +13,20 @@ typedef enum {
     ESTADO_INSTRUCOES
 } EstadoJogo;
 
-extern EstadoJogo estadoJogo;
-extern int botaoSelecionado;
-extern int fpsExibido;              /* FPS mostrado no texto da interface */
-extern int tituloSujo;              /* 1: refazer o título no próximo quadro */
+typedef struct {
+    EstadoJogo estado;
+    int botaoSelecionado;
+    int fpsExibido;                 /* FPS mostrado no texto da interface */
+    int tituloSujo;                 /* 1: refazer o título no próximo quadro */
+    TexturaUI logo, subtitulo, versao;      /* imagens do menu principal */
+    int inicioContagem;             /* início da contagem de FPS, em ms */
+    int quadros;                    /* quadros desenhados desde inicioContagem */
+    int fps;                        /* quadros no último segundo, para o título */
+} Interface;
 
+extern Interface ui;
+
+void carregaTexturasUI(void);       /* lê as imagens do menu para ui */
 void iniciaInterface(void);
 void terminaInterface(void);
 void abreMenu(void);

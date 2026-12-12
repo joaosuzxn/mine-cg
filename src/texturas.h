@@ -12,9 +12,6 @@ typedef struct {
 } TexturaUI;
 
 extern GLuint atlas;                /* objeto de textura do atlas */
-extern TexturaUI texturaLogo;
-extern TexturaUI texturaSubtitulo;
-extern TexturaUI texturaVersao;
 
 /* estado das texturas procedurais e dos shaders */
 extern GLuint texturasBlocos[18];
@@ -27,7 +24,6 @@ unsigned char *lerPPM(const char *nome, int *l, int *a);
 unsigned char *converteRGBA(const unsigned char *rgb, int l, int a);
 void carregaAtlas(void);
 TexturaUI carregaUmaTexturaUI(const char *nome);
-void carregaTexturasUI(void);
 
 /* texturas procedurais e shaders */
 int  texturaDoBloco(int tipo);

@@ -228,7 +228,7 @@ void atualizaInimigos(float dt)
             e->corpo.y < corpoJogador.y + ALTURA_JOGADOR && corpoJogador.y < e->corpo.y + ALTURA_INIMIGO) {
             vidaJogador -= DANO_CONTATO;
             invulnerabilidade = INVULNERAVEL_TEMPO;
-            tituloSujo = 1;
+            ui.tituloSujo = 1;
             s11_dano_jogador(vidaJogador <= 0); /* um som por dano efetivo */
             if (vidaJogador <= 0) {
                 reapareceJogador();

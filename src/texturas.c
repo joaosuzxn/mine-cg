@@ -99,10 +99,6 @@ unsigned char *converteRGBA(const unsigned char *rgb, int l, int a)
 
 GLuint atlas;
 
-TexturaUI texturaLogo;
-TexturaUI texturaSubtitulo;
-TexturaUI texturaVersao;
-
 void carregaAtlas(void)
 {
     int l, a;
@@ -179,13 +175,6 @@ TexturaUI carregaUmaTexturaUI(const char *nome)
     glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
     free(rgba);
     return resultado;
-}
-
-void carregaTexturasUI(void)
-{
-    texturaLogo = carregaUmaTexturaUI("assets/ui/ui_logo.ppm");
-    texturaSubtitulo = carregaUmaTexturaUI("assets/ui/ui_subtitulo.ppm");
-    texturaVersao = carregaUmaTexturaUI("assets/ui/ui_versao.ppm");
 }
 
 /* ================================================================== */

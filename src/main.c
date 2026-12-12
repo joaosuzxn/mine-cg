@@ -29,9 +29,8 @@
 /*   5. atualiza a contagem de FPS                                    */
 /* ------------------------------------------------------------------ */
 
-int inicioContagem = 0;   /* início da contagem de FPS (semana 1), em ms */
-int quadros = 0;          /* quadros desenhados desde inicioContagem */
-int fps = 0;              /* quadros no último segundo, para o título */
+/* A contagem de FPS (semana 1) vive em ui.inicioContagem (início, em ms),
+   ui.quadros (desenhados desde o início) e ui.fps (último segundo). */
 
 void desenha(void)
 {
@@ -90,18 +89,18 @@ void desenha(void)
     glutSwapBuffers();
 
     /* conta os quadros e, a cada 1000 ms, guarda o total para o título */
-    quadros++;
+    ui.quadros++;
     int agora = glutGet(GLUT_ELAPSED_TIME);
-    if (agora - inicioContagem >= 1000) {
-        fps = quadros;
-        fpsExibido = quadros;               /* para o texto da interface */
-        quadros = 0;
-        inicioContagem = agora;
-        tituloSujo = 1;
+    if (agora - ui.inicioContagem >= 1000) {
+        ui.fps = ui.quadros;
+        ui.fpsExibido = ui.quadros;               /* para o texto da interface */
+        ui.quadros = 0;
+        ui.inicioContagem = agora;
+        ui.tituloSujo = 1;
     }
-    if (tituloSujo) {
-        atualizaTitulo(fps);
-        tituloSujo = 0;
+    if (ui.tituloSujo) {
+        atualizaTitulo(ui.fps);
+        ui.tituloSujo = 0;
     }
 }
 
@@ -217,7 +216,7 @@ int main(int argc, char **argv)
     liberaCursor();                         /* menu inicial: cursor visivel */
 
     ultimoTempo = glutGet(GLUT_ELAPSED_TIME);
-    inicioContagem = ultimoTempo;
+    ui.inicioContagem = ultimoTempo;
 
     s11_init();                             /* áudio e partículas (semana 11) */
     atexit(s11_shutdown);                   /* fecha o áudio ao sair com Q */

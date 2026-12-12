@@ -255,7 +255,7 @@ void colocaBlocoMirado(void)
 
     if (CONSOME_ITENS) {
         contagem[tipo]--;
-        tituloSujo = 1;
+        ui.tituloSujo = 1;
     }
     atualizaMira();
 }
