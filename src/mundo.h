@@ -15,7 +15,23 @@ typedef struct {
     int sujo;                   /* superfície da água; sujo = regravar   */
 } Pedaco;
 
-extern Pedaco pedacos[MAX_PEDACOS]; /* a tabela dos pedaços ativos (ver MUNDO) */
+#define MAX_ALTERACOES 4096
+
+/* Uma alteração do jogador, guardada à parte e reaplicada em geraPedaco */
+typedef struct {
+    int x, y, z;                /* posição no mundo */
+    unsigned char tipo;         /* o que ficou ali (VAZIO se quebrou) */
+} Alteracao;
+
+typedef struct {
+    Pedaco pedacos[MAX_PEDACOS];            /* a tabela dos pedaços ativos (ver MUNDO) */
+    Pedaco *gerando;                        /* durante geraPedaco: onde gravar */
+    Alteracao alteracoes[MAX_ALTERACOES];   /* o que o jogador mudou */
+    int numAlteracoes;                      /* quantas estão em uso */
+    unsigned int semente;                   /* semente do mundo (lida de argv em main) */
+} Mundo;
+
+extern Mundo mundo;
 
 /* pedaços e acesso à matriz, sempre em coordenadas de MUNDO */
 int  pedacoDe(int c);               /* índice do pedaço da coluna c */

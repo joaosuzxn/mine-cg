@@ -323,12 +323,12 @@ void desenhaAgua(void)
     glDisable(GL_LIGHTING); glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA); glDepthMask(GL_FALSE);
     /* só a superfície, em cada pedaço ativo (ver superficieAguaDoPedaco) */
-    for(k=0;k<MAX_PEDACOS;k++) if(pedacos[k].ativo) {
+    for(k=0;k<MAX_PEDACOS;k++) if(mundo.pedacos[k].ativo) {
 #if USA_LISTAS
-        if(pedacos[k].sujo) gravaListas(&pedacos[k]);
-        glCallList(pedacos[k].listas + 2);
+        if(mundo.pedacos[k].sujo) gravaListas(&mundo.pedacos[k]);
+        glCallList(mundo.pedacos[k].listas + 2);
 #else
-        superficieAguaDoPedaco(&pedacos[k]);
+        superficieAguaDoPedaco(&mundo.pedacos[k]);
 #endif
     }
     glDepthMask(GL_TRUE); glDisable(GL_BLEND); glUseProgram(0); glEnable(GL_LIGHTING);

@@ -1,5 +1,6 @@
 #include "jogo.h"
 #include "geracao.h"
+#include "mundo.h"
 #include "bloco.h"
 #include "texturas.h"
 #include "jogador.h"
@@ -529,7 +530,7 @@ static void desenhaInformacoes(void)
             ui.fpsExibido, vidaJogador, ehNoite() ? "Noite" : "Dia",
             corpoJogador.x, corpoJogador.y, corpoJogador.z,
             pedacoDe((int)floorf(corpoJogador.x)), pedacoDe((int)floorf(corpoJogador.z)),
-            semente);
+            mundo.semente);
     glDisable(GL_TEXTURE_2D);
     glColor3f(1.0f, 1.0f, 1.0f);
     escreve(FONTE, 14.0f, janela.altura - 28.0f, texto);

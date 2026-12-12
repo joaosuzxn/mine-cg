@@ -38,8 +38,15 @@
 /* precisa ser guardado à parte: as alterações.                       */
 /* ================================================================== */
 
-Pedaco pedacos[MAX_PEDACOS];            /* a tabela dos pedaços ativos */
-static Pedaco *pedacoGerando = NULL;    /* durante geraPedaco: onde gravar */
+/* Tudo o que é estado do mundo mora numa instância só: a tabela dos
+   pedaços ativos, o pedaço em geração (onde colocaBloco grava durante
+   geraPedaco), a lista de alterações e a semente (sobrescrita por argv
+   em main). */
+Mundo mundo = {
+    .gerando = NULL,
+    .numAlteracoes = 0,
+    .semente = SEMENTE_PADRAO
+};
 
 /* ------------------------------------------------------------------ */
 /* Conversão mundo -> pedaço. O índice do pedaço é a divisão por 16   */
@@ -77,14 +84,14 @@ Pedaco *pedacoEm(int px, int pz)
     static int ultimo = 0;
     int i;
 
-    if (pedacos[ultimo].ativo &&
-        pedacos[ultimo].px == px && pedacos[ultimo].pz == pz)
-        return &pedacos[ultimo];
+    if (mundo.pedacos[ultimo].ativo &&
+        mundo.pedacos[ultimo].px == px && mundo.pedacos[ultimo].pz == pz)
+        return &mundo.pedacos[ultimo];
 
     for (i = 0; i < MAX_PEDACOS; i++)
-        if (pedacos[i].ativo && pedacos[i].px == px && pedacos[i].pz == pz) {
+        if (mundo.pedacos[i].ativo && mundo.pedacos[i].px == px && mundo.pedacos[i].pz == pz) {
             ultimo = i;
-            return &pedacos[i];
+            return &mundo.pedacos[i];
         }
     return NULL;
 }
@@ -113,8 +120,8 @@ void colocaBloco(int tipo, int x, int y, int z)
 
     if (y < 0 || y >= ALTURA_MUNDO) return;
 
-    if (pedacoGerando) {
-        p = pedacoGerando;
+    if (mundo.gerando) {
+        p = mundo.gerando;
         if (x <  p->px * LADO_PEDACO || x >= (p->px + 1) * LADO_PEDACO ||
             z <  p->pz * LADO_PEDACO || z >= (p->pz + 1) * LADO_PEDACO)
             return;                         /* fora do pedaço em geração */
@@ -220,37 +227,27 @@ void nuvemEm(int x, int z, int largura, int fundo)
 /* as diferenças gasta muito menos memória que guardar os pedaços.    */
 /* ------------------------------------------------------------------ */
 
-#define MAX_ALTERACOES 4096
-
-typedef struct {
-    int x, y, z;                /* posição no mundo */
-    unsigned char tipo;         /* o que ficou ali (VAZIO se quebrou) */
-} Alteracao;
-
-static Alteracao alteracoes[MAX_ALTERACOES];
-static int numAlteracoes = 0;
-
 /* Registra que (x, y, z) passou a ser tipo; se a posição já foi
    alterada antes, só troca o tipo */
 void registraAlteracao(int x, int y, int z, int tipo)
 {
     int i;
 
-    for (i = 0; i < numAlteracoes; i++)
-        if (alteracoes[i].x == x && alteracoes[i].y == y && alteracoes[i].z == z) {
-            alteracoes[i].tipo = (unsigned char)tipo;
+    for (i = 0; i < mundo.numAlteracoes; i++)
+        if (mundo.alteracoes[i].x == x && mundo.alteracoes[i].y == y && mundo.alteracoes[i].z == z) {
+            mundo.alteracoes[i].tipo = (unsigned char)tipo;
             return;
         }
 
-    if (numAlteracoes >= MAX_ALTERACOES) {
+    if (mundo.numAlteracoes >= MAX_ALTERACOES) {
         printf("Aviso: limite de alteracoes atingido; esta nao sera lembrada.\n");
         return;
     }
-    alteracoes[numAlteracoes].x = x;
-    alteracoes[numAlteracoes].y = y;
-    alteracoes[numAlteracoes].z = z;
-    alteracoes[numAlteracoes].tipo = (unsigned char)tipo;
-    numAlteracoes++;
+    mundo.alteracoes[mundo.numAlteracoes].x = x;
+    mundo.alteracoes[mundo.numAlteracoes].y = y;
+    mundo.alteracoes[mundo.numAlteracoes].z = z;
+    mundo.alteracoes[mundo.numAlteracoes].tipo = (unsigned char)tipo;
+    mundo.numAlteracoes++;
 }
 
 /* ------------------------------------------------------------------ */
@@ -357,7 +354,7 @@ void geraPedaco(Pedaco *p, int px, int pz)
                 p->blocos[lx][y][lz] = VAZIO;
     p->px = px;
     p->pz = pz;
-    pedacoGerando = p;
+    mundo.gerando = p;
 
     for (lx = 0; lx < LADO_PEDACO; lx++)                    /* 2 */
         for (lz = 0; lz < LADO_PEDACO; lz++)
@@ -375,11 +372,11 @@ void geraPedaco(Pedaco *p, int px, int pz)
 
     cenarioFixo();                                          /* 4 */
 
-    for (i = 0; i < numAlteracoes; i++)                     /* 5 */
-        colocaBloco(alteracoes[i].tipo,
-                    alteracoes[i].x, alteracoes[i].y, alteracoes[i].z);
+    for (i = 0; i < mundo.numAlteracoes; i++)                     /* 5 */
+        colocaBloco(mundo.alteracoes[i].tipo,
+                    mundo.alteracoes[i].x, mundo.alteracoes[i].y, mundo.alteracoes[i].z);
 
-    pedacoGerando = NULL;
+    mundo.gerando = NULL;
     p->ativo = 1;
     sujaPedacoEVizinhos(px, pz);    /* o novo e as bordas dos vizinhos */
 }
@@ -397,17 +394,17 @@ void atualizaPedacos(void)
     int i, px, pz;
 
     for (i = 0; i < MAX_PEDACOS; i++)           /* descarta */
-        if (pedacos[i].ativo &&
-            (abs(pedacos[i].px - jx) > RAIO_PEDACOS ||
-             abs(pedacos[i].pz - jz) > RAIO_PEDACOS))
-            pedacos[i].ativo = 0;
+        if (mundo.pedacos[i].ativo &&
+            (abs(mundo.pedacos[i].px - jx) > RAIO_PEDACOS ||
+             abs(mundo.pedacos[i].pz - jz) > RAIO_PEDACOS))
+            mundo.pedacos[i].ativo = 0;
 
     for (px = jx - RAIO_PEDACOS; px <= jx + RAIO_PEDACOS; px++)     /* gera */
         for (pz = jz - RAIO_PEDACOS; pz <= jz + RAIO_PEDACOS; pz++)
             if (!pedacoEm(px, pz))
                 for (i = 0; i < MAX_PEDACOS; i++)
-                    if (!pedacos[i].ativo) {
-                        geraPedaco(&pedacos[i], px, pz);
+                    if (!mundo.pedacos[i].ativo) {
+                        geraPedaco(&mundo.pedacos[i], px, pz);
                         break;
                     }
 }

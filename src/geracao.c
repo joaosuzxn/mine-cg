@@ -25,8 +25,6 @@
 /* das oitavas.                                                       */
 /* ================================================================== */
 
-unsigned int semente = SEMENTE_PADRAO;  /* lida de argv em main */
-
 /* ------------------------------------------------------------------ */
 /* Função de espalhamento: um número "com cara de aleatório" em       */
 /* [0, 1) para a coluna (x, z) e a semente.                           */
@@ -46,7 +44,7 @@ float espalha(int x, int z, unsigned int canal)
 {
     unsigned int h = (unsigned int)x * 374761393u
                    + (unsigned int)z * 668265263u
-                   + (semente + canal * 1013904223u) * 2246822519u;
+                   + (mundo.semente + canal * 1013904223u) * 2246822519u;
 
     h = (h ^ (h >> 13)) * 1274126177u;
     h ^= h >> 16;

@@ -320,15 +320,15 @@ void sujaPedacoEVizinhos(int px, int pz)
     int i;
 
     for (i = 0; i < MAX_PEDACOS; i++)
-        if (pedacos[i].ativo &&
-            abs(pedacos[i].px - px) + abs(pedacos[i].pz - pz) <= 1)
-            pedacos[i].sujo = 1;
+        if (mundo.pedacos[i].ativo &&
+            abs(mundo.pedacos[i].px - px) + abs(mundo.pedacos[i].pz - pz) <= 1)
+            mundo.pedacos[i].sujo = 1;
 }
 
 void sujaTodosOsPedacos(void)
 {
     int i;
-    for (i = 0; i < MAX_PEDACOS; i++) pedacos[i].sujo = 1;
+    for (i = 0; i < MAX_PEDACOS; i++) mundo.pedacos[i].sujo = 1;
 }
 
 /* desenha todos os blocos de uma passada, pedaço por pedaço */
@@ -337,7 +337,7 @@ static void desenhaPassada(int passada)
     int i;
 
     for (i = 0; i < MAX_PEDACOS; i++) {
-        Pedaco *p = &pedacos[i];
+        Pedaco *p = &mundo.pedacos[i];
 
         if (!p->ativo) continue;
 #if USA_LISTAS
@@ -383,7 +383,7 @@ int listaTransparentes(float olhoX, float olhoY, float olhoZ,
     int i, lx, y, lz, n = 0;
 
     for (i = 0; i < MAX_PEDACOS; i++) {
-        Pedaco *p = &pedacos[i];
+        Pedaco *p = &mundo.pedacos[i];
 
         if (!p->ativo) continue;
         for (lx = 0; lx < LADO_PEDACO; lx++)

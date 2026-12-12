@@ -3,8 +3,6 @@
 #ifndef GERACAO_H
 #define GERACAO_H
 
-extern unsigned int semente;        /* semente do mundo (lida de argv em main) */
-
 float espalha(int x, int z, unsigned int canal);
 float suave(float t);               /* 3t^2 - 2t^3; também usada pelo céu */
 float ruidoValor(float x, float z);

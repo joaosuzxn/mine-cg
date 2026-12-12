@@ -1,5 +1,6 @@
 #include "jogo.h"
 #include "geracao.h"
+#include "mundo.h"
 #include "texturas.h"
 #include "jogador.h"
 #include "iluminacao.h"
@@ -119,8 +120,8 @@ int main(int argc, char **argv)
 
     /* semana 12: a semente do mundo é o primeiro argumento. Mesma
        semente, mesmo mundo; outra semente, outro mundo. */
-    if (argc > 1) semente = (unsigned int)strtoul(argv[1], NULL, 10);
-    printf("Semente: %u\n", semente);
+    if (argc > 1) mundo.semente = (unsigned int)strtoul(argv[1], NULL, 10);
+    printf("Semente: %u\n", mundo.semente);
 
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
     glutInitWindowSize(janela.largura, janela.altura);
