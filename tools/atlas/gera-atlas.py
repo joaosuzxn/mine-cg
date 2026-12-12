@@ -27,8 +27,7 @@ def vazia(cor): return [[cor] * T for _ in range(T)]
 def diamante(pedra):
     g = [l[:] for l in pedra]                       # fundo = célula da pedra
     r = random.Random(11)
-    for _ in range(5):                              # 5 grupinhos de cristais
-        cx, cy = r.randrange(2, T-3), r.randrange(2, T-3)
+    for cx, cy in ((2, 2), (9, 3), (5, 7), (11, 10), (2, 11)):   # 5 grupinhos 2 x 2, sem sobreposição
         for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
             if r.random() < 0.85:
                 g[cy+dy][cx+dx] = r.choice(((72, 214, 214), (92, 224, 228), (60, 190, 204)))
