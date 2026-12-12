@@ -1,0 +1,147 @@
+#include "jogo.h"
+#include "render.h"
+#include "particulas.h"
+
+/* ================================================================== */
+/* PARTÍCULAS (semana 11)                                             */
+/*                                                                    */
+/* Fragmentos de bloco, fumaça e faíscas da fogueira, respingos na    */
+/* água e poeira ao aterrissar, num vetor fixo de S11_CAPACIDADE      */
+/* posições, desenhadas como billboards (a mesma geometria dos itens  */
+/* da semana 8, desenhaBillboard). Quem toca o som e pede as          */
+/* partículas é a fachada s11_* de audio.c.                           */
+/* ================================================================== */
+
+S11Particula particulas[S11_CAPACIDADE];
+uint32_t s11_rng = 0xA11CE11u;              /* sorteio das partículas */
+
+float s11rand(void)
+{
+    s11_rng ^= s11_rng << 13; s11_rng ^= s11_rng >> 17; s11_rng ^= s11_rng << 5;
+    return (float)(s11_rng & 0xFFFFFFu) / 16777216.0f;
+}
+static float s11entre(float a, float b) { return a + (b - a) * s11rand(); }
+
+static S11Particula *novaParticula(void)
+{
+    int i;
+    for (i = 0; i < S11_CAPACIDADE; i++)
+        if (!particulas[i].vivo) { particulas[i].vivo = 1; return &particulas[i]; }
+    return NULL;                            /* vetor cheio: a partícula se perde */
+}
+
+void emitir(int tipo, float x, float y, float z, int n, float r, float g, float b)
+{
+    int i;
+    for (i = 0; i < n; i++) {
+        S11Particula *q = novaParticula();
+        if (!q) break;
+        q->tipo = tipo;
+        q->x = x + s11entre(-0.24f, 0.24f); q->y = y + s11entre(-0.1f, 0.2f);
+        q->z = z + s11entre(-0.24f, 0.24f);
+        q->r = r; q->g = g; q->b = b; q->alpha = 1.0f;
+        q->total = q->vida = s11entre(.45f, 1.25f); q->tamanho = s11entre(.045f, .16f);
+        q->vx = s11entre(-1.5f, 1.5f); q->vy = s11entre(1.0f, 3.0f); q->vz = s11entre(-1.5f, 1.5f);
+        if (tipo == S11_FUMACA)   { q->total = q->vida = s11entre(1.3f, 2.8f); q->tamanho = s11entre(.15f, .28f);
+                                    q->vx *= .12f; q->vz *= .12f; q->vy = s11entre(.25f, .65f); q->alpha = .54f; }
+        if (tipo == S11_FAISCA)   { q->total = q->vida = s11entre(.2f, .62f); q->tamanho = .04f;
+                                    q->vx *= .28f; q->vz *= .28f; q->vy = s11entre(.9f, 2.0f); q->g = .88f; q->b = .04f; }
+        if (tipo == S11_RESPINGO) { q->total = q->vida = s11entre(.35f, .85f); q->tamanho = .045f;
+                                    q->vy = s11entre(1.7f, 3.5f); q->alpha = .8f; }
+        if (tipo == S11_POEIRA)   { q->total = q->vida = s11entre(.3f, .7f); q->tamanho = .075f;
+                                    q->vy = s11entre(.15f, .5f); q->alpha = .8f; q->vx *= .75f; q->vz *= .75f; }
+    }
+}
+
+/* cor dos fragmentos e da poeira de cada material */
+void corBloco(int t, float *r, float *g, float *b)
+{
+    switch (t) {
+        case GRAMA:  *r = .38f; *g = .68f; *b = .27f; break;
+        case PEDRA:  *r = .56f; *g = .57f; *b = .60f; break;
+        case TRONCO: *r = .53f; *g = .35f; *b = .21f; break;
+        case AREIA:  *r = .85f; *g = .75f; *b = .46f; break;
+        case FOLHA:  *r = .20f; *g = .53f; *b = .18f; break;
+        case NEVE:   *r = .88f; *g = .94f; *b = .98f; break;
+        case VIDRO:  *r = .62f; *g = .84f; *b = .91f; break;
+        default:     *r = .53f; *g = .37f; *b = .25f;  /* terra */
+    }
+}
+
+/* A física das partículas (gravidade nos fragmentos e respingos): roda a
+   cada atualização, logo depois de a fachada emitir a fumaça e as faíscas */
+void atualizaParticulas(float dt, float gravidade)
+{
+    int i;
+    for (i = 0; i < S11_CAPACIDADE; i++) if (particulas[i].vivo) {
+        S11Particula *q = &particulas[i];
+        float restante;
+
+        q->vida -= dt;
+        if (q->vida <= 0) { q->vivo = 0; continue; }
+        if (q->tipo == S11_FRAGMENTO || q->tipo == S11_RESPINGO) q->vy -= gravidade * dt;
+        if (q->tipo == S11_POEIRA) q->vy -= .9f * dt;
+        q->x += q->vx * dt; q->y += q->vy * dt; q->z += q->vz * dt;
+        if (q->tipo == S11_FUMACA) q->tamanho += .13f * dt;
+        restante = q->vida / q->total;
+        if (q->tipo == S11_FRAGMENTO)    q->alpha = 1.0f;
+        else if (q->tipo == S11_FUMACA)  q->alpha = .54f * restante;
+        else if (q->tipo == S11_FAISCA) { q->r = 1.f; q->g = .12f + .76f * restante; q->b = .04f; q->alpha = restante; }
+        else                              q->alpha = .8f * restante;
+    }
+}
+
+int s11_count(void)
+{
+    int i, n = 0;
+    for (i = 0; i < S11_CAPACIDADE; i++) n += particulas[i].vivo;
+    return n;
+}
+
+static void desenhaParticula(S11Particula *q)
+{
+    float c = q->tamanho;
+    glColor4f(q->r, q->g, q->b, q->alpha);
+    glPushMatrix();
+    glTranslatef(q->x, q->y, q->z);
+    desenhaBillboard(c, -c, c, 0, 0, 0, 0);
+    glPopMatrix();
+}
+
+/* Os fragmentos são opacos: desenhados antes dos semitransparentes,
+   escrevendo profundidade. As outras partículas entram na fila de
+   transparência da cena (desenhaTransparentes). */
+void s11_draw_opacas(void)
+{
+    int i;
+    glPushAttrib(GL_ENABLE_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_CURRENT_BIT | GL_TEXTURE_BIT);
+    glDisable(GL_LIGHTING); glDisable(GL_TEXTURE_2D); glDisable(GL_CULL_FACE);
+    glDisable(GL_ALPHA_TEST); glEnable(GL_DEPTH_TEST);
+    glDisable(GL_BLEND); glDepthMask(GL_TRUE);
+    for (i = 0; i < S11_CAPACIDADE; i++)
+        if (particulas[i].vivo && particulas[i].tipo == S11_FRAGMENTO)
+            desenhaParticula(&particulas[i]);
+    glPopAttrib();
+}
+
+/* posição de uma partícula semitransparente, para a fila; 0 se não é */
+int s11_posicao_transparente(int i, float *x, float *y, float *z)
+{
+    if (i < 0 || i >= S11_CAPACIDADE || !particulas[i].vivo ||
+        particulas[i].tipo == S11_FRAGMENTO) return 0;
+    *x = particulas[i].x; *y = particulas[i].y; *z = particulas[i].z;
+    return 1;
+}
+
+/* faíscas somam luz (mistura aditiva); fumaça, respingo e poeira misturam */
+void s11_draw_transparente(int i)
+{
+    float x, y, z;
+    if (!s11_posicao_transparente(i, &x, &y, &z)) return;
+    glPushAttrib(GL_ENABLE_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_CURRENT_BIT | GL_TEXTURE_BIT);
+    glDisable(GL_LIGHTING); glDisable(GL_TEXTURE_2D); glDisable(GL_CULL_FACE); glDisable(GL_ALPHA_TEST);
+    glEnable(GL_DEPTH_TEST); glEnable(GL_BLEND); glDepthMask(GL_FALSE);
+    glBlendFunc(GL_SRC_ALPHA, particulas[i].tipo == S11_FAISCA ? GL_ONE : GL_ONE_MINUS_SRC_ALPHA);
+    desenhaParticula(&particulas[i]);
+    glPopAttrib();
+}

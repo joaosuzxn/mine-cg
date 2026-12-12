@@ -10,6 +10,7 @@
 #include "itens.h"
 #include "inimigos.h"
 #include "audio.h"
+#include "particulas.h"
 #include "interface.h"
 #include "entrada.h"
 

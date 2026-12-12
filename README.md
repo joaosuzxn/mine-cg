@@ -28,7 +28,8 @@ Todo `.c` de `src/` começa incluindo `jogo.h`. Os arquivos estão na ordem em q
 | `mira.c` | Raio da mira por percurso em grade, contorno, quebrar e colocar blocos | 9 |
 | `itens.c` | Itens soltos que caem e são recolhidos | 9 |
 | `inimigos.c` | Zumbis: surgir, perseguir, dano e combate | 9 |
-| `audio.c` | Sons dos eventos, passos, sons contínuos posicionais e partículas | 11 |
+| `audio.c` | Sons dos eventos, passos e sons contínuos posicionais; a fachada `s11_*` | 11 |
+| `particulas.c` | Partículas: fragmentos, fumaça, faíscas, respingos e poeira, em vetor fixo | 11 |
 | `entrada.c` | Teclado, mouse, cursor e atualização de cada quadro | 1 a 5 |
 | `interface.c` | Estados do jogo, menus, botões, mira, barra de itens, corações, informações em tela | 10 |
 | `main.c` | Desenho do quadro, contagem de FPS e `main` | 1 a 4 |
@@ -56,7 +57,7 @@ Todo `.c` de `src/` começa incluindo `jogo.h`. Os arquivos estão na ordem em q
 | 8 | Dia e noite, domo celeste, sol e lua, neblina, billboards, plantas em planos cruzados | `ceu.c`: `atualizaCeuELuz`, `desenhaDomo`; `render.c`: `desenhaItem`, `desenhaPlanta` |
 | 9 | Seleção por percurso em grade, quebrar e colocar, itens que caem, gravidade e pulo, inimigos | `mira.c`: `percursoEmGrade`, `quebraBloco`, `colocaBlocoMirado`; `itens.c`: `atualizaItens`; `inimigos.c`: `atualizaInimigos` |
 | 10 | Interface 2D: menus como estados do jogo, botões com o mouse, mira, barra com miniaturas 3D, corações | `interface.c`: `iniciaInterface`, `desenhaInterface`, `desenhaBarraItens`, `desenhaCoracoes` |
-| 11 | Áudio digital (miniaudio): sons de eventos com três variantes, passos por material, sons posicionais com atenuação pela distância, ouvinte na câmera; partículas em vetor fixo, desenhadas como billboards, na mesma fila ordenada do vidro e da fogueira | `audio.c`: `s11_init`, `s11_update`, `tocarMaterial`, `emitir`; `entrada.c`: `fonteDeAgua`; `render.c`: `desenhaBillboard`, `desenhaTransparentes` |
+| 11 | Áudio digital (miniaudio): sons de eventos com três variantes, passos por material, sons posicionais com atenuação pela distância, ouvinte na câmera; partículas em vetor fixo, desenhadas como billboards, na mesma fila ordenada do vidro e da fogueira | `audio.c`: `s11_init`, `s11_update`, `tocarMaterial`; `particulas.c`: `emitir`, `atualizaParticulas`; `entrada.c`: `fonteDeAgua`; `render.c`: `desenhaBillboard`, `desenhaTransparentes` |
 | 12 | Geração procedural: semente, função de espalhamento no lugar do `rand`, ruído de valor com oitavas, mapa de altura, vegetação, pedaços de 16 × 16 colunas gerados e descartados, alterações do jogador guardadas à parte, display lists por pedaço | `geracao.c`: `espalha`, `ruidoValor`, `ruidoOitavas`, `alturaDoTerreno`; `mundo.c`: `geraPedaco`, `atualizaPedacos`, `registraAlteracao`; `render.c`: `gravaListas` |
 
 ## Dependências

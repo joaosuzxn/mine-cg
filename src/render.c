@@ -7,6 +7,7 @@
 #include "jogador.h"
 #include "camera.h"
 #include "audio.h"
+#include "particulas.h"
 
 /* ================================================================== */
 /* DESENHO DA CENA                                                    */
