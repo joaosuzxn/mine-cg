@@ -102,7 +102,7 @@ void raioDaMira(float *ox, float *oy, float *oz, float *dx, float *dy, float *dz
     direcaoDoOlhar(dx, dy, dz);
     *inicio = 0.0f;
 
-    if (modoCamera == TERCEIRA_PESSOA) {
+    if (camera.modo == TERCEIRA_PESSOA) {
         float alvoX = corpoJogador.x;
         float alvoY = corpoJogador.y + ALTURA_OLHOS + *dy * DISTANCIA_CAMERA;
         float alvoZ = corpoJogador.z;

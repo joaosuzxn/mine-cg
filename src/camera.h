@@ -3,12 +3,17 @@
 #ifndef CAMERA_H
 #define CAMERA_H
 
-extern float yaw, pitch;            /* orientação do olhar, em graus */
-extern int   modoCamera;            /* PRIMEIRA_PESSOA ou TERCEIRA_PESSOA */
+/* A câmera numa struct só: orientação do olhar e lente. */
+typedef struct {
+    float yaw, pitch;       /* orientação do olhar, em graus */
+    int   modo;             /* PRIMEIRA_PESSOA ou TERCEIRA_PESSOA */
+    int   ortografica;      /* 0 perspectiva, 1 ortográfica (tecla P) */
+    float campoDeVisao;     /* graus; alterado pela roda do mouse */
+} Camera;
+
+extern Camera camera;
 
 extern int   larguraJanela, alturaJanela;
-extern int   projecaoOrtogonal;     /* 0 perspectiva, 1 ortográfica */
-extern float campoDeVisao;          /* graus */
 
 void aplicaProjecao(void);
 void redimensiona(int largura, int altura);

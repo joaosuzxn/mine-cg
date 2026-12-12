@@ -19,9 +19,13 @@
 /* e o mouse os alteram; posicionaCamera() os usa a cada quadro.      */
 /* ------------------------------------------------------------------ */
 
-float yaw   = 0.0f;
-float pitch = 0.0f;
-int modoCamera = TERCEIRA_PESSOA;    /* começa vendo o personagem */
+Camera camera = {
+    .yaw = 0.0f,
+    .pitch = 0.0f,
+    .modo = TERCEIRA_PESSOA,        /* começa vendo o personagem */
+    .ortografica = 0,               /* 0 perspectiva, 1 ortográfica (tecla P) */
+    .campoDeVisao = 60.0f           /* graus; alterado pela roda do mouse */
+};
 
 /* ------------------------------------------------------------------ */
 /* Janela e projeção                                                  */
@@ -29,8 +33,6 @@ int modoCamera = TERCEIRA_PESSOA;    /* começa vendo o personagem */
 
 int larguraJanela = 1024;       /* atualizados em redimensiona() */
 int alturaJanela  = 768;
-int projecaoOrtogonal = 0;      /* 0 perspectiva, 1 ortográfica (tecla P) */
-float campoDeVisao = 60.0f;     /* graus; alterado pela roda do mouse */
 
 /* ------------------------------------------------------------------ */
 /* Projeção: monta a "lente" da câmera na matriz GL_PROJECTION.       */
@@ -49,10 +51,10 @@ void aplicaProjecao(void)
     glMatrixMode(GL_PROJECTION);            /* as próximas operações mexem na lente */
     glLoadIdentity();
 
-    if (projecaoOrtogonal)
+    if (camera.ortografica)
         glOrtho(-10.0 * aspecto, 10.0 * aspecto, -10.0, 10.0, 0.1, 200.0);
     else
-        gluPerspective(campoDeVisao, aspecto, 0.1, 200.0);
+        gluPerspective(camera.campoDeVisao, aspecto, 0.1, 200.0);
 
     glMatrixMode(GL_MODELVIEW);             /* volta para a matriz dos objetos */
 }
@@ -85,8 +87,8 @@ void redimensiona(int largura, int altura)
 
 void direcaoDoOlhar(float *dx, float *dy, float *dz)
 {
-    float ry = yaw   * PI / 180.0f;
-    float rp = pitch * PI / 180.0f;
+    float ry = camera.yaw   * PI / 180.0f;
+    float rp = camera.pitch * PI / 180.0f;
 
     *dx =  sinf(ry) * cosf(rp);
     *dy =  sinf(rp);
@@ -106,8 +108,8 @@ void posicaoDoOlho(float *x, float *y, float *z)
     *y = corpoJogador.y + ALTURA_OLHOS;
     *z = corpoJogador.z;
 
-    if (modoCamera == TERCEIRA_PESSOA) {
-        float ry = yaw * PI / 180.0f;
+    if (camera.modo == TERCEIRA_PESSOA) {
+        float ry = camera.yaw * PI / 180.0f;
         float frenteX = sinf(ry), frenteZ = -cosf(ry);  /* só o plano do chão */
 
         *x -= frenteX * DISTANCIA_CAMERA;               /* atrás */
@@ -136,7 +138,7 @@ void posicionaCamera(void)
     direcaoDoOlhar(&dx, &dy, &dz);
     posicaoDoOlho(&olhoX, &olhoY, &olhoZ);
 
-    if (modoCamera == PRIMEIRA_PESSOA) {
+    if (camera.modo == PRIMEIRA_PESSOA) {
         gluLookAt(olhoX, olhoY, olhoZ,
                   olhoX + dx, olhoY + dy, olhoZ + dz,
                   0.0, 1.0, 0.0);

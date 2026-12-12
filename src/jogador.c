@@ -103,7 +103,7 @@ void desenhaJogador(void)
 
     glPushMatrix();
     glTranslatef(corpoJogador.x, corpoJogador.y, corpoJogador.z);         /* pés, centro da caixa */
-    glRotatef(-yaw, 0.0f, 1.0f, 0.0f);                  /* frente do boneco = -z local */
+    glRotatef(-camera.yaw, 0.0f, 1.0f, 0.0f);                  /* frente do boneco = -z local */
 
     /* pernas (x negativo é a esquerda, x positivo a direita) */
     membro(-xPerna, quadril,  angulo, LARGURA_PERNA, CALCA, SAPATO, 0.1f);

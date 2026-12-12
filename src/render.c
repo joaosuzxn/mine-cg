@@ -47,7 +47,7 @@ void desenhaBillboard(float meiaLargura, float base, float topo,
                       int texturizado, float s0, float t0, float lado)
 {
     glPushMatrix();
-    glRotatef(-yaw, 0.0f, 1.0f, 0.0f);      /* acompanha a direção da câmera */
+    glRotatef(-camera.yaw, 0.0f, 1.0f, 0.0f);      /* acompanha a direção da câmera */
     glBegin(GL_QUADS);
     if (texturizado) glTexCoord2f(s0, t0 + lado);
     glVertex3f(-meiaLargura, base, 0.0f);

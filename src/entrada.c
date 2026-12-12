@@ -141,7 +141,7 @@ void teclado(unsigned char tecla, int x, int y)
             break;
         case 9:   alternaCaptura(); break;  /* 9 é o código da tecla Tab */
         case 'p':
-            projecaoOrtogonal = !projecaoOrtogonal;
+            camera.ortografica = !camera.ortografica;
             aplicaProjecao();
             break;
         case 'i':
@@ -162,7 +162,7 @@ void teclado(unsigned char tecla, int x, int y)
             glShadeModel(modoSombreamento);
             break;
         case 'v':
-            modoCamera = (modoCamera == PRIMEIRA_PESSOA) ? TERCEIRA_PESSOA
+            camera.modo = (camera.modo == PRIMEIRA_PESSOA) ? TERCEIRA_PESSOA
                                                          : PRIMEIRA_PESSOA;
             break;
         case '+': case '=': mudaZoom(+1); break;    /* '=' é o + sem Shift */
@@ -199,7 +199,7 @@ void especial(int tecla, int x, int y)
     if (tecla >= 0 && tecla < 256) especiais[tecla] = 1;
 
     if (tecla == GLUT_KEY_F5 && estadoJogo == ESTADO_JOGANDO)
-        modoCamera = (modoCamera == PRIMEIRA_PESSOA) ? TERCEIRA_PESSOA
+        camera.modo = (camera.modo == PRIMEIRA_PESSOA) ? TERCEIRA_PESSOA
                                                      : PRIMEIRA_PESSOA;
 }
 
@@ -265,11 +265,11 @@ void movimentoMouse(int x, int y)
 
     if (dx == 0 && dy == 0) return;         /* eco do glutWarpPointer */
 
-    yaw   += dx * SENSIBILIDADE;
-    pitch -= dy * SENSIBILIDADE;            /* y de tela cresce para baixo */
+    camera.yaw   += dx * SENSIBILIDADE;
+    camera.pitch -= dy * SENSIBILIDADE;            /* y de tela cresce para baixo */
 
-    if (pitch >  LIMITE_PITCH) pitch =  LIMITE_PITCH;
-    if (pitch < -LIMITE_PITCH) pitch = -LIMITE_PITCH;
+    if (camera.pitch >  LIMITE_PITCH) camera.pitch =  LIMITE_PITCH;
+    if (camera.pitch < -LIMITE_PITCH) camera.pitch = -LIMITE_PITCH;
 
 #ifndef __APPLE__
     glutWarpPointer(cx, cy);                /* devolve o cursor ao centro */
@@ -357,9 +357,9 @@ void entradaJanela(int estado)
 /* +1 aproxima, -1 afasta; usada pela roda e pelas teclas + e - */
 void mudaZoom(int direcao)
 {
-    campoDeVisao -= direcao * 5.0f;         /* fov menor = mais perto */
-    if (campoDeVisao < FOV_MIN) campoDeVisao = FOV_MIN;
-    if (campoDeVisao > FOV_MAX) campoDeVisao = FOV_MAX;
+    camera.campoDeVisao -= direcao * 5.0f;         /* fov menor = mais perto */
+    if (camera.campoDeVisao < FOV_MIN) camera.campoDeVisao = FOV_MIN;
+    if (camera.campoDeVisao > FOV_MAX) camera.campoDeVisao = FOV_MAX;
 
     aplicaProjecao();
 }
@@ -428,10 +428,10 @@ static void atualizaJogo(void)
     float giro  = VELOCIDADE_GIRO * dt;
     if (teclas['r']) passo *= FATOR_CORRIDA;    /* correr */
 
-    if (especiais[GLUT_KEY_LEFT])  yaw -= giro;
-    if (especiais[GLUT_KEY_RIGHT]) yaw += giro;
+    if (especiais[GLUT_KEY_LEFT])  camera.yaw -= giro;
+    if (especiais[GLUT_KEY_RIGHT]) camera.yaw += giro;
 
-    float rad = yaw * PI / 180.0f;
+    float rad = camera.yaw * PI / 180.0f;
     float frenteX  =  sinf(rad), frenteZ  = -cosf(rad);
     float direitaX =  cosf(rad), direitaZ =  sinf(rad);
 
@@ -514,7 +514,7 @@ void atualiza(void)
 
     /* o ouvinte fica na câmera de verdade, também em terceira pessoa */
     posicaoDoOlho(&cx, &cy, &cz);
-    if (modoCamera == TERCEIRA_PESSOA) {
+    if (camera.modo == TERCEIRA_PESSOA) {
         float vy = (corpoJogador.y + ALTURA_OLHOS + dy * DISTANCIA_CAMERA) - cy;
         float vx = corpoJogador.x - cx, vz = corpoJogador.z - cz;
         float len = sqrtf(vx * vx + vy * vy + vz * vz);

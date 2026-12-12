@@ -73,7 +73,7 @@ void desenha(void)
         desenhaItens();
         for (int i = 0; i < numInimigos; i++)
             desenhaInimigo(&inimigos[i]);
-        if (modoCamera == TERCEIRA_PESSOA)
+        if (camera.modo == TERCEIRA_PESSOA)
             desenhaJogador();
         s11_draw_opacas();                  /* fragmentos, antes da transparência */
         desenhaAgua();                      /* superfície da água (listas) */

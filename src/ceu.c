@@ -189,7 +189,7 @@ void desenhaDomo(void)
     float ox, oy, oz;
     int i, j, k;
 
-    if (projecaoOrtogonal) return;          /* o domo não faz sentido na ortográfica */
+    if (camera.ortografica) return;          /* o domo não faz sentido na ortográfica */
 
     posicaoDoOlho(&ox, &oy, &oz);
 
