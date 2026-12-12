@@ -6,6 +6,7 @@
 #define DECLARACOES_H
 
 #include "geracao.h"
+#include "bloco.h"
 #include "texturas.h"
 
 /* ================================================================== */
@@ -19,20 +20,10 @@
  * ocultas, a casinha de vidro e o desenho em três passadas. Tudo
  * definido na seção TEXTURAS E TRANSPARÊNCIA.
  */
-/* 2. célula do atlas de cada face */
-int  celulaDaFace(int tipo, int face);
-void coordenadasDaCelula(int celula, float *s0, float *t0, float *lado);
-
-/* 3. passada de cada tipo e faces que um vizinho esconde */
-int  passadaDoBloco(int tipo);
-int  blocoOpaco(int tipo);
-int  faceVisivel(int tipo, int vizinho);
-int  facesVisiveis(int x, int y, int z);    /* soma de bits FACE_ */
-
-/* 4. casinha de vidro */
+/* 1. casinha de vidro */
 void casinhaEm(int x, int z);
 
-/* 5. desenho da cena, em três passadas (ver desenhaOpacos) */
+/* 2. desenho da cena, em três passadas (ver desenhaOpacos) */
 typedef struct {
     int x, y, z;                    /* posição do bloco na matriz */
     float distancia;                /* ao olho, ao quadrado */
@@ -44,7 +35,7 @@ int  listaTransparentes(float olhoX, float olhoY, float olhoZ,
                         BlocoTransparente *lista);
 void desenhaTransparentes(void);    /* passada 3 (vidro e água) */
 
-/* 6. posição do olho da câmera */
+/* 3. posição do olho da câmera */
 void posicaoDoOlho(float *x, float *y, float *z);
 
 /*
@@ -75,11 +66,6 @@ extern Pedaco pedacos[MAX_PEDACOS]; /* a tabela dos pedaços ativos (ver MUNDO) 
 #define NUM_ITENS 9
 extern const int tiposItens[NUM_ITENS];
 extern int itemSelecionado;
-
-/* desenho de um bloco */
-void corDaFace(int tipo, float brilho, float tom);
-void desenhaBloco(int tipo, float tom, int faces);  /* cubo de lado 1 na origem */
-void blocoEm(int tipo, int x, int y, int z);
 
 /* Iluminação fixa (OpenGL 1.0) e demonstração isolada do Bloco 3. */
 void inicializaIluminacao(void);

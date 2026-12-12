@@ -1,0 +1,24 @@
+/* Bloco: aparência de cada tipo (célula do atlas, cor, passada), faces
+   visíveis e o desenho do cubo. */
+#ifndef BLOCO_H
+#define BLOCO_H
+
+/* célula do atlas de cada face e suas coordenadas (s, t) */
+int  celulaDaFace(int tipo, int face);
+void coordenadasDaCelula(int celula, float *s0, float *t0, float *lado);
+
+/* passada de cada tipo e faces que um vizinho esconde */
+int  passadaDoBloco(int tipo);
+int  blocoOpaco(int tipo);
+int  faceVisivel(int tipo, int vizinho);
+int  facesVisiveis(int x, int y, int z);    /* soma de bits FACE_ */
+
+/* desenho de um bloco */
+void corDaFace(int tipo, float brilho, float tom);
+void estadoDoBloco(int tipo);                       /* material e textura */
+void facesDoBloco(int tipo, float tom, int faces,
+                  float ox, float oy, float oz);    /* só vértices */
+void desenhaBloco(int tipo, float tom, int faces);  /* cubo de lado 1 na origem */
+void blocoEm(int tipo, int x, int y, int z);
+
+#endif /* BLOCO_H */
