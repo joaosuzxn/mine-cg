@@ -9,9 +9,20 @@
 #define BLOQ_BAIXO 4                /* desceu e achou chão */
 #define BLOQ_CIMA  8                /* subiu e bateu a cabeça */
 
+/* O que todo ser que se move tem em comum: onde estão os pés, a velocidade
+   vertical, o tamanho da caixa e se há chão embaixo. O personagem, os
+   itens soltos e os zumbis guardam um Corpo e usam moveCorpo. */
+typedef struct {
+    float x, y, z;      /* pés, centro da caixa em x e z */
+    float vy;           /* velocidade vertical, blocos/s */
+    float largura, altura;
+    int   noChao;       /* 1 se apoiado num bloco */
+} Corpo;
+
 int  blocoSolido(int x, int y, int z);
 int  caixaLivre(float x, float y, float z, float largura, float altura);
 int  moveCaixa(float *x, float *y, float *z, float largura, float altura,
                float dx, float dy, float dz);
+int  moveCorpo(Corpo *c, float dx, float dy, float dz); /* moveCaixa nos campos de c; devolve BLOQ_* */
 
 #endif /* CORPO_H */

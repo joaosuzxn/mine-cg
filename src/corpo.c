@@ -117,3 +117,10 @@ int moveCaixa(float *x, float *y, float *z, float largura, float altura,
                                 dx / pedacos, dy / pedacos, dz / pedacos);
     return bloqueios;
 }
+
+/* moveCaixa aplicada à caixa do corpo; quem chama decide o que fazer
+   com vy e noChao a partir dos bloqueios devolvidos */
+int moveCorpo(Corpo *c, float dx, float dy, float dz)
+{
+    return moveCaixa(&c->x, &c->y, &c->z, c->largura, c->altura, dx, dy, dz);
+}
