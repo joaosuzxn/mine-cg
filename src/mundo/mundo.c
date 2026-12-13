@@ -202,6 +202,45 @@ void arvoreEm(int x, int z)
 }
 
 /* ------------------------------------------------------------------ */
+/* Árvore de cogumelo: caule de 5 blocos e chapéu em guarda-chuva,    */
+/* plantada na coluna (x, z) do mundo. Vista de lado (C = chapéu,     */
+/* | = caule):                                                        */
+/*                                                                    */
+/*   chao+7           C C C           3 x 3                           */
+/*   chao+6        C C C C C C        5 x 5 sem os 4 cantos           */
+/*   chao+5        C   |||   C        caule e, nas bordas, chapéu     */
+/*   chao+1..+4        |||            (anel externo: 12 blocos que    */
+/*                                    fazem a borda descer um andar)  */
+/*                                                                    */
+/* O raio do chapéu é 2, igual ao da copa: cabe na MARGEM_COPA que o  */
+/* passo 3 de geraPedaco já olha além da borda do pedaço.             */
+/* ------------------------------------------------------------------ */
+
+void cogumeloEm(int x, int z)
+{
+    int chao = alturaDoTerreno(x, z);
+    int y, dx, dz;
+
+    for (y = chao + 1; y <= chao + 5; y++)
+        colocaBloco(CAULE_COGUMELO, x, y, z);
+
+    for (dx = -2; dx <= 2; dx++)
+        for (dz = -2; dz <= 2; dz++) {
+            int canto = abs(dx) == 2 && abs(dz) == 2;
+            int anel  = abs(dx) == 2 || abs(dz) == 2;
+
+            if (canto) continue;                            /* sem os cantos */
+            colocaBloco(CHAPEU_COGUMELO, x + dx, chao + 6, z + dz);
+            if (anel)                                       /* borda desce */
+                colocaBloco(CHAPEU_COGUMELO, x + dx, chao + 5, z + dz);
+        }
+
+    for (dx = -1; dx <= 1; dx++)
+        for (dz = -1; dz <= 1; dz++)
+            colocaBloco(CHAPEU_COGUMELO, x + dx, chao + 7, z + dz);
+}
+
+/* ------------------------------------------------------------------ */
 /* Nuvem: uma placa retangular de blocos brancos, sempre na altura    */
 /* y = ALTURA_NUVEM, como as nuvens achatadas do Minecraft.           */
 /*   (x, z)    canto da nuvem no mapa                                 */
@@ -334,9 +373,10 @@ static void cenarioFixo(void)
 /*   2. as 16 x 16 colunas do terreno, com coordenadas de MUNDO       */
 /*      (px * 16 + lx). Com as locais (lx, 0..15), todos os pedaços   */
 /*      sairiam iguais;                                               */
-/*   3. a vegetação, olhando também 2 colunas ALÉM da borda: a copa   */
-/*      tem raio 2, e uma árvore plantada no vizinho pode ter folhas  */
-/*      dentro deste pedaço. colocaBloco grava só o que cai dentro;   */
+/*   3. a vegetação (árvores, cogumelos, flores), olhando também 2   */
+/*      colunas ALÉM da borda: a copa e o chapéu têm raio 2, e uma    */
+/*      árvore plantada no vizinho pode ter folhas dentro deste       */
+/*      pedaço. colocaBloco grava só o que cai dentro;                */
 /*   4. o cenário fixo perto do início;                               */
 /*   5. as alterações do jogador que caem neste pedaço.               */
 /* ------------------------------------------------------------------ */
@@ -365,7 +405,8 @@ void geraPedaco(Pedaco *p, int px, int pz)
     for (x = x0 - MARGEM_COPA; x < x0 + LADO_PEDACO + MARGEM_COPA; x++)   /* 3 */
         for (z = z0 - MARGEM_COPA; z < z0 + LADO_PEDACO + MARGEM_COPA; z++) {
             int v = vegetacaoEm(x, z);
-            if (v == TRONCO)      arvoreEm(x, z);
+            if (v == TRONCO)              arvoreEm(x, z);
+            else if (v == CAULE_COGUMELO) cogumeloEm(x, z);
             else if (v == PLANTA) colocaBloco(PLANTA, x, alturaDoTerreno(x, z) + 1, z);
         }
 #endif
@@ -454,7 +495,8 @@ void posicaoInicial(void)
                 y = topoDaColuna(x, z);
                 if (y < 0) continue;
                 tipo = blocoNoMundo(x, y, z);
-                if (tipo == AGUA || tipo == FOLHA || tipo == TRONCO || tipo == VIDRO)
+                if (tipo == AGUA || tipo == FOLHA || tipo == TRONCO || tipo == VIDRO ||
+                    tipo == CHAPEU_COGUMELO || tipo == CAULE_COGUMELO || tipo == CERCA)
                     continue;
                 if (blocoSolido(x, y + 1, z) || blocoSolido(x, y + 2, z))
                     continue;

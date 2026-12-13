@@ -177,7 +177,10 @@ int alturaDoTerreno(int x, int z)
 /*   y == h e h >= NIVEL_NEVE         NEVE   picos                    */
 /*   y == h                           GRAMA  o topo das demais        */
 /*   y >= h - 3                       TERRA  algumas camadas          */
-/*   o resto, mais embaixo            PEDRA                           */
+/*   o resto, mais embaixo            PEDRA  e, nos andares 1 a       */
+/*                                           ALTURA_DIAMANTE, em      */
+/*                                           PROB_DIAMANTE das vezes, */
+/*                                           MINERIO_DIAMANTE         */
 /*                                                                    */
 /* A ordem dos if importa: o primeiro que for verdadeiro decide. Por  */
 /* isso a NEVE vem antes da GRAMA; se viesse depois, nunca seria      */
@@ -205,6 +208,9 @@ void colunaEm(int x, int z)
         else if (y == h && h >= NIVEL_NEVE)       colocaBloco(NEVE,  x, y, z);
         else if (y == h)                          colocaBloco(GRAMA, x, y, z);
         else if (y >= h - 3)                      colocaBloco(TERRA, x, y, z);
+        else if (y >= 1 && y <= ALTURA_DIAMANTE &&
+                 espalha(x, z, CANAL_DIAMANTE + y) < PROB_DIAMANTE)
+                                                  colocaBloco(MINERIO_DIAMANTE, x, y, z);
         else                                      colocaBloco(PEDRA, x, y, z);
     }
 }
@@ -217,6 +223,8 @@ void colunaEm(int x, int z)
 /*   r < PROB_ARVORE                  TRONCO  uma árvore (arvoreEm)   */
 /*   r < PROB_ARVORE + PROB_FLOR      PLANTA  uma flor, em planos     */
 /*                                            cruzados (semana 8)     */
+/*   r < ... + PROB_COGUMELO          CAULE_COGUMELO  uma árvore de   */
+/*                                            cogumelo (cogumeloEm)   */
 /*   o resto                          VAZIO   nada                    */
 /* ------------------------------------------------------------------ */
 
@@ -232,5 +240,6 @@ int vegetacaoEm(int x, int z)
     r = espalha(x, z, CANAL_VEGETACAO);
     if (r < PROB_ARVORE)             return TRONCO;
     if (r < PROB_ARVORE + PROB_FLOR) return PLANTA;
+    if (r < PROB_ARVORE + PROB_FLOR + PROB_COGUMELO) return CAULE_COGUMELO;
     return VAZIO;
 }

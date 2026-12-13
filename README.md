@@ -20,7 +20,7 @@ Todo `.c` de `src/` começa incluindo `jogo.h`. Cada módulo mora na pasta do se
 | `render/render.c` | `Render render`: atlas, texturas procedurais e shaders. Passadas de desenho, display lists por pedaço, fila ordenada de semitransparentes, billboards, plantas e itens como imagem | texturas, 8, 12 |
 | `render/iluminacao.c` | `Demonstracao demo`: estado da tecla I. Luz, materiais, sombreamento e a demonstração isolada (tecla I) | iluminação |
 | `mundo/geracao.c` | Função de espalhamento, ruído de valor com oitavas, altura do terreno, vegetação | 12 |
-| `mundo/mundo.c` | `Mundo mundo`: pedaços, alterações e semente. Pedaços gerados e descartados, `blocoNoMundo` / `colocaBloco`, alterações do jogador, casinha de vidro, árvores, nuvens | 12 |
+| `mundo/mundo.c` | `Mundo mundo`: pedaços, alterações e semente. Pedaços gerados e descartados, `blocoNoMundo` / `colocaBloco`, alterações do jogador, casinha de vidro, árvores, árvores de cogumelo, nuvens | 12 |
 | `mundo/corpo.c` | `Corpo`, o corpo comum de tudo que se move: colisão por caixa alinhada aos eixos e movimento com colisão (`moveCorpo`); a gravidade fica em quem chama | 5, 9 |
 | `entidades/jogador.c` | `Jogador jogador`: corpo, vida, barra de itens e caminhada. Posição e vida do personagem, `moveJogador`, reaparecer, personagem articulado | 5 |
 | `render/camera.c` | `Camera camera` e `Janela janela`. Projeção, olhar, primeira e terceira pessoa, janela | 1 a 5 |
@@ -43,7 +43,7 @@ Para acrescentar algo novo: um módulo novo é um `.c` e um `.h` na pasta do seu
 
 ## O que tem no jogo
 
-- Um mundo sem borda, gerado a partir de uma semente: colinas, picos nevados, lagos, praias, árvores e flores.
+- Um mundo sem borda, gerado a partir de uma semente: colinas, picos nevados, lagos, praias, árvores, árvores de cogumelo, flores e, nas camadas mais fundas, minério de diamante.
 - Perto do início, uma casinha de vidro, uma fogueira animada, duas nuvens e itens soltos para recolher.
 - Um personagem no estilo do Minecraft, com gravidade e pulo, que quebra e coloca blocos.
 - Ciclo de dia e noite com céu em domo, sol, lua, neblina e iluminação com materiais.
@@ -64,7 +64,7 @@ Para acrescentar algo novo: um módulo novo é um `.c` e um `.h` na pasta do seu
 | 9 | Seleção por percurso em grade, quebrar e colocar, itens que caem, gravidade e pulo, inimigos | `mundo/mira.c`: `percursoEmGrade`, `quebraBloco`, `colocaBlocoMirado`; `entidades/itens.c`: `atualizaItens`; `entidades/inimigos.c`: `atualizaInimigos` |
 | 10 | Interface 2D: menus como estados do jogo, botões com o mouse, mira, barra com miniaturas 3D, corações | `interface/interface.c`: `iniciaInterface`, `desenhaInterface`, `desenhaBarraItens`, `desenhaCoracoes` |
 | 11 | Áudio digital (miniaudio): sons de eventos com três variantes, passos por material, sons posicionais com atenuação pela distância, ouvinte na câmera; partículas em vetor fixo, desenhadas como billboards, na mesma fila ordenada do vidro e da fogueira | `sistemas/audio.c`: `s11_init`, `s11_update`, `tocarMaterial`; `sistemas/particulas.c`: `emitir`, `atualizaParticulas`; `sistemas/entrada.c`: `fonteDeAgua`; `render/render.c`: `desenhaBillboard`, `desenhaTransparentes` |
-| 12 | Geração procedural: semente, função de espalhamento no lugar do `rand`, ruído de valor com oitavas, mapa de altura, vegetação, pedaços de 16 × 16 colunas gerados e descartados, alterações do jogador guardadas à parte, display lists por pedaço | `mundo/geracao.c`: `espalha`, `ruidoValor`, `ruidoOitavas`, `alturaDoTerreno`; `mundo/mundo.c`: `geraPedaco`, `atualizaPedacos`, `registraAlteracao`; `render/render.c`: `gravaListas` |
+| 12 | Geração procedural: semente, função de espalhamento no lugar do `rand`, ruído de valor com oitavas, mapa de altura, vegetação, pedaços de 16 × 16 colunas gerados e descartados, alterações do jogador guardadas à parte, display lists por pedaço | `mundo/geracao.c`: `espalha`, `ruidoValor`, `ruidoOitavas`, `alturaDoTerreno`; `mundo/mundo.c`: `geraPedaco`, `atualizaPedacos`, `registraAlteracao`, `cogumeloEm`; `render/render.c`: `gravaListas` |
 
 ## Dependências
 
@@ -151,7 +151,7 @@ Rode o jogo **de dentro da pasta do projeto**: ele lê da pasta atual o `atlas.p
 
 O mundo é dividido em **pedaços** de 16 × 16 colunas e 32 blocos de altura. Só os pedaços em volta do personagem existem na memória: ao andar, os que saem do raio são descartados e os que entram são gerados.
 
-A altura de cada coluna vem de uma função determinística da posição e da semente: um **ruído de valor** com várias oitavas, que dá colinas e vales suaves. Abaixo do nível do mar entra água, e nas margens, areia; nos picos, neve. Árvores e flores são sorteadas pela mesma função de espalhamento, por isso um pedaço descartado volta idêntico. O que o jogador quebra ou coloca fica guardado à parte e é reaplicado quando o pedaço é gerado de novo.
+A altura de cada coluna vem de uma função determinística da posição e da semente: um **ruído de valor** com várias oitavas, que dá colinas e vales suaves. Abaixo do nível do mar entra água, e nas margens, areia; nos picos, neve. Árvores, árvores de cogumelo e flores são sorteadas pela mesma função de espalhamento (o cogumelo tem caule de 5 blocos e chapéu em guarda-chuva), e o minério de diamante nasce no lugar da pedra, em blocos isolados nos andares 1 a 4, também pelo espalhamento, por isso um pedaço descartado volta idêntico. O que o jogador quebra ou coloca fica guardado à parte e é reaplicado quando o pedaço é gerado de novo.
 
 Todo acesso ao mundo passa por `blocoNoMundo` e `colocaBloco`, que convertem a posição para o pedaço certo. Cada pedaço é desenhado por display lists, regravadas só quando ele muda.
 

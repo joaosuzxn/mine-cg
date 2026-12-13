@@ -285,11 +285,17 @@
 #define ALTURA_NUVEM    28    /* altura (y) das nuvens, acima da neve */
 #define PROB_ARVORE     0.015f
 #define PROB_FLOR       0.04f
+#define PROB_COGUMELO  0.004f  /* árvore de cogumelo: mais rara que a árvore */
 #define RAIO_CLAREIRA   7     /* sem árvores nem flores perto do início */
 
 /* canais do espalhamento: usos independentes do mesmo hash */
 #define CANAL_TERRENO   0u
 #define CANAL_VEGETACAO 1u
+#define CANAL_DIAMANTE  16u   /* + y: cada andar sorteia sozinho; longe dos canais 0 e 1 */
+
+/* minério de diamante: blocos isolados no lugar da pedra, só nos andares de baixo */
+#define ALTURA_DIAMANTE 4     /* y de 1 até aqui */
+#define PROB_DIAMANTE   0.03f /* chance por bloco de pedra */
 
 /* ------------------------------------------------------------------ */
 /* Atlas de texturas                                                  */

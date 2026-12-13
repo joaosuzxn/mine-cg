@@ -157,7 +157,8 @@ static int chaoParaSurgir(int x, int z)
         int tipo = blocoNoMundo(x, y, z);
 
         if (tipo == VAZIO || tipo == NUVEM) continue;
-        if (tipo == AGUA || tipo == FOLHA || tipo == TRONCO || tipo == VIDRO)
+        if (tipo == AGUA || tipo == FOLHA || tipo == TRONCO || tipo == VIDRO ||
+            tipo == CHAPEU_COGUMELO || tipo == CAULE_COGUMELO || tipo == CERCA)
             return -1;
         return caixaLivre(x + 0.5f, (float)(y + 1), z + 0.5f,
                           LARGURA_INIMIGO, ALTURA_INIMIGO) ? y + 1 : -1;
