@@ -15,13 +15,14 @@ Todo `.c` de `src/` começa incluindo `jogo.h`. Cada módulo mora na pasta do se
 | Arquivo | Conteúdo | Aula |
 |---|---|---|
 | `jogo.h` | Constantes, tipos de bloco, tamanho do mundo e dos pedaços, parâmetros do terreno, medidas do personagem, macros `DEMO_*`, includes de cada plataforma | todas |
-| `render/bloco.c` | Cor e célula do atlas de cada face, faces ocultas, desenho do cubo | 1 a 4, texturas |
+| `render/bloco.c` | Cor e célula do atlas de cada face, faces ocultas, desenho do cubo e da cerca | 1 a 4, texturas |
 | `render/texturas.c` | Leitor de PPM, atlas, texturas da interface, texturas procedurais (tecla X), shaders da água e do fogo | texturas, shaders |
 | `render/render.c` | `Render render`: atlas, texturas procedurais e shaders. Passadas de desenho, display lists por pedaço, fila ordenada de semitransparentes, billboards, plantas e itens como imagem | texturas, 8, 12 |
 | `render/iluminacao.c` | `Demonstracao demo`: estado da tecla I. Luz, materiais, sombreamento e a demonstração isolada (tecla I) | iluminação |
 | `mundo/geracao.c` | Função de espalhamento, ruído de valor com oitavas, altura do terreno, vegetação | 12 |
 | `mundo/mundo.c` | `Mundo mundo`: pedaços, alterações e semente. Pedaços gerados e descartados, `blocoNoMundo` / `colocaBloco`, alterações do jogador, casinha de vidro, árvores, árvores de cogumelo, nuvens | 12 |
 | `mundo/corpo.c` | `Corpo`, o corpo comum de tudo que se move: colisão por caixa alinhada aos eixos e movimento com colisão (`moveCorpo`); a gravidade fica em quem chama | 5, 9 |
+| `mundo/cerca.c` | Formato da cerca: com quem ela se liga e as caixas de desenho, colisão e mira | 5, 9 |
 | `entidades/jogador.c` | `Jogador jogador`: corpo, vida, barra de itens e caminhada. Posição e vida do personagem, `moveJogador`, reaparecer, personagem articulado | 5 |
 | `render/camera.c` | `Camera camera` e `Janela janela`. Projeção, olhar, primeira e terceira pessoa, janela | 1 a 5 |
 | `render/ceu.c` | `Ceu ceu`: relógio do dia, cores e texturas dos astros. Ciclo de dia e noite, domo celeste, sol, lua, neblina, luz do dia, `ehNoite` | 8 |
@@ -62,7 +63,7 @@ Para acrescentar algo novo: um módulo novo é um `.c` e um `.h` na pasta do seu
 | Texturas e transparência | Atlas em PPM, `GL_NEAREST`, alfa por cor-chave, recorte nas folhas, cerca desenhada como poste e travessas ligados aos vizinhos, mistura no vidro e na água com os semitransparentes ordenados, faces ocultas | `render/texturas.c`: `carregaAtlas`; `render/bloco.c`: `celulaDaFace`, `facesVisiveis`, `facesDaCerca`; `render/render.c`: `desenhaOpacos`, `desenhaTransparentes` |
 | Iluminação e shaders | Ambiente, difusa e especular; materiais; Gouraud e plano; luz pontual e direcional; água e fogo em GLSL | `render/iluminacao.c`: `inicializaIluminacao`, `aplicaMaterial`, `desenhaDemonstracao`; `render/texturas.c`: `inicializaShaders`, `desenhaAgua`, `desenhaFogo` |
 | 8 | Dia e noite, domo celeste, sol e lua, neblina, billboards, plantas em planos cruzados | `render/ceu.c`: `atualizaCeuELuz`, `desenhaDomo`; `render/render.c`: `desenhaItem`, `desenhaPlanta` |
-| 9 | Seleção por percurso em grade, quebrar e colocar, itens que caem, gravidade e pulo, inimigos | `mundo/mira.c`: `percursoEmGrade`, `quebraBloco`, `colocaBlocoMirado`; `entidades/itens.c`: `atualizaItens`; `entidades/inimigos.c`: `atualizaInimigos` |
+| 9 | Seleção por percurso em grade (com o raio contra as caixas da cerca), colisão da cerca no formato, quebrar e colocar, itens que caem, gravidade e pulo, inimigos | `mundo/mira.c`: `percursoEmGrade`, `raioAcertaCerca` (raio contra as caixas da cerca), `quebraBloco`, `colocaBlocoMirado`; `entidades/itens.c`: `atualizaItens`; `entidades/inimigos.c`: `atualizaInimigos` |
 | 10 | Interface 2D: menus como estados do jogo, botões com o mouse, mira, barra com miniaturas 3D (montada pelo catálogo da tecla C), corações | `interface/interface.c`: `iniciaInterface`, `desenhaInterface`, `desenhaBarraItens`, `desenhaCatalogo`, `desenhaCoracoes` |
 | 11 | Áudio digital (miniaudio): sons de eventos com três variantes, passos por material, sons posicionais com atenuação pela distância, ouvinte na câmera; partículas em vetor fixo, desenhadas como billboards, na mesma fila ordenada do vidro e da fogueira | `sistemas/audio.c`: `s11_init`, `s11_update`, `tocarMaterial`; `sistemas/particulas.c`: `emitir`, `atualizaParticulas`; `sistemas/entrada.c`: `fonteDeAgua`; `render/render.c`: `desenhaBillboard`, `desenhaTransparentes` |
 | 12 | Geração procedural: semente, função de espalhamento no lugar do `rand`, ruído de valor com oitavas, mapa de altura, vegetação, pedaços de 16 × 16 colunas gerados e descartados, alterações do jogador guardadas à parte, display lists por pedaço | `mundo/geracao.c`: `espalha`, `ruidoValor`, `ruidoOitavas`, `alturaDoTerreno`; `mundo/mundo.c`: `geraPedaco`, `atualizaPedacos`, `registraAlteracao`, `cogumeloEm`; `render/render.c`: `gravaListas` |

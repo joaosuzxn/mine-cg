@@ -58,7 +58,8 @@ static int materialDeApoio(void)
             t = blocoNoMundo(a, y, b);
             if (t != VAZIO && t != AGUA && t != PLANTA) return t;
         }
-    /* a cerca tem 1,5 de altura: os pés podem estar sobre ela, meia célula acima do topo da célula de baixo */
+    /* a cerca tem 1,5 de altura: os pés podem estar sobre ela, meia célula
+       acima do topo da célula de baixo */
     if (y > 0 && blocoNoMundo(x, y - 1, z) == CERCA) return CERCA;
     return VAZIO;
 }

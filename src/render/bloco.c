@@ -301,18 +301,20 @@ void facesDaCerca(int ligacoes, float ox, float oy, float oz)
     CaixaCerca caixas[MAX_CAIXAS_CERCA];
     int n = caixasDeDesenhoDaCerca(ligacoes, caixas);
     int tipoProcedural = render.usaTexturasProcedurais ? texturaDoBloco(CERCA) : -1;
-    float s0 = 0.0f, t0 = 0.0f, lado = 1.0f;
+    float s0 = 0.0f, t0 = 0.0f, lado = 1.0f;   /* 0, 0, 1: modo procedural, a textura toda */
     int i, f, v;
 
     if (tipoProcedural < 0)
-        coordenadasDaCelula(CEL_CERCA, &s0, &t0, &lado);   /* procedural: célula = textura toda */
+        coordenadasDaCelula(CEL_CERCA, &s0, &t0, &lado);   /* atlas: só a célula da cerca */
 
     glColor3f(1.0f, 1.0f, 1.0f);
     for (i = 0; i < n; i++) {
         const CaixaCerca *c = &caixas[i];
 
         for (f = 0; f < 6; f++) {
-            /* a face da travessa encostada no poste fica dentro dele */
+            /* a face da travessa encostada no poste fica dentro dele. O poste é
+               sempre a caixa 0 de caixasDeDesenhoDaCerca, e o == é exato: a caixa
+               guarda as mesmas constantes CERCA_POSTE_*, sem conta no meio */
             if (i > 0) {
                 if (f == 3 && c->min[0] == CERCA_POSTE_MAX) continue;   /* esquerda */
                 if (f == 2 && c->max[0] == CERCA_POSTE_MIN) continue;   /* direita */

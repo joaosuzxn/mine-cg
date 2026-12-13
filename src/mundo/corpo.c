@@ -50,7 +50,7 @@ int blocoSolido(int x, int y, int z)
 /* ------------------------------------------------------------------ */
 
 #define FOLGA 0.001f    /* encostar não é sobrepor */
-#define SEM_TOQUE -1.0e9f   /* "nenhuma caixa da cerca foi tocada" */
+#define SEM_TOQUE (-1.0e9f)   /* "nenhuma caixa da cerca foi tocada" */
 
 /* A célula guarda mesmo uma cerca? Fora do mundo e em pedaço não gerado, não */
 static int ehCerca(int cx, int cy, int cz)
@@ -142,9 +142,9 @@ static float topoDeApoio(float x, float ny, float z, float largura, float altura
 /*                                                                    */
 /* No eixo vertical (semana 9) o teste é o mesmo, mas a resposta diz  */
 /* mais: descendo e bloqueado, há chão sob os pés, e a caixa é        */
-/* apoiada no topo do bloco (ou da cerca, que tem 1,5 de altura); subindo e bloqueado, a cabeça bateu no   */
-/* teto. moveCaixa devolve os eixos bloqueados (BLOQ_), e quem chama  */
-/* zera a velocidade vertical.                                        */
+/* apoiada no topo do bloco (ou da cerca, que tem 1,5 de altura);     */
+/* subindo e bloqueado, a cabeça bateu no teto. moveCaixa devolve os  */
+/* eixos bloqueados (BLOQ_), e quem chama zera a velocidade vertical. */
 /* ------------------------------------------------------------------ */
 
 /* Aplica um pedaço do deslocamento, já pequeno o bastante para não

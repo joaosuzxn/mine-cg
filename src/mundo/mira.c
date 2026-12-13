@@ -79,6 +79,8 @@ static int raioAcertaCerca(int x, int y, int z, float ox, float oy, float oz,
     return achou;
 }
 
+/* A célula de onde o raio parte nunca é testada (como já era para os cubos):
+   uma cerca na própria célula do olho não é selecionável. */
 int percursoEmGrade(float ox, float oy, float oz, float dx, float dy, float dz,
                     float inicio, float fim, Alvo *resultado)
 {

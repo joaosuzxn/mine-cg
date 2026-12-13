@@ -21,7 +21,9 @@
 #include "mundo/mundo.h"
 
 /* Lista de exclusão explícita (não depende de blocoOpaco, que é do render):
-   a cerca se liga a tudo que é sólido e a outras cercas. */
+   a cerca se liga a tudo que é sólido e a outras cercas.
+   Os tipos 10 a 16 e 19 a 23 (cores do personagem e do zumbi, maçã) nunca
+   existem no mundo (ver jogo.h), por isso não estão na lista de exclusão. */
 int cercaLigaCom(int tipo)
 {
     if (tipo == CERCA) return 1;
@@ -50,7 +52,8 @@ static void poeCaixa(CaixaCerca *c, float x0, float y0, float z0,
 }
 
 /* Faixa do braço de um lado, da face do poste até a borda do bloco, na
-   horizontal: devolve x0, z0, x1, z1 com a espessura [e0, e1] */
+   horizontal: preenche f = {x0, z0, x1, z1}. [e0, e1] é a espessura, no
+   eixo perpendicular ao braço (x para norte e sul, z para leste e oeste) */
 static void braco(int lado, float e0, float e1, float f[4])
 {
     switch (lado) {
@@ -61,7 +64,7 @@ static void braco(int lado, float e0, float e1, float f[4])
     }
 }
 
-static const int LADOS[4] = { LIGA_NORTE, LIGA_SUL, LIGA_LESTE, LIGA_OESTE };
+static const int ladosDaCerca[4] = { LIGA_NORTE, LIGA_SUL, LIGA_LESTE, LIGA_OESTE };
 
 /* Poste mais, para cada ligação, a travessa de baixo e a de cima (1 + 2 por ligação) */
 int caixasDeDesenhoDaCerca(int ligacoes, CaixaCerca caixas[MAX_CAIXAS_CERCA])
@@ -71,8 +74,8 @@ int caixasDeDesenhoDaCerca(int ligacoes, CaixaCerca caixas[MAX_CAIXAS_CERCA])
              CERCA_POSTE_MAX, 1.0f, CERCA_POSTE_MAX);
     for (i = 0; i < 4; i++) {
         float f[4];
-        if (!(ligacoes & LADOS[i])) continue;
-        braco(LADOS[i], CERCA_TRAVESSA_MIN, CERCA_TRAVESSA_MAX, f);
+        if (!(ligacoes & ladosDaCerca[i])) continue;
+        braco(ladosDaCerca[i], CERCA_TRAVESSA_MIN, CERCA_TRAVESSA_MAX, f);
         poeCaixa(&caixas[n++], f[0], CERCA_BAIXA_Y_MIN, f[1], f[2], CERCA_BAIXA_Y_MAX, f[3]);
         poeCaixa(&caixas[n++], f[0], CERCA_ALTA_Y_MIN,  f[1], f[2], CERCA_ALTA_Y_MAX,  f[3]);
     }
@@ -87,8 +90,8 @@ int caixasDeColisaoDaCerca(int ligacoes, float altura, CaixaCerca caixas[MAX_CAI
              CERCA_POSTE_MAX, altura, CERCA_POSTE_MAX);
     for (i = 0; i < 4; i++) {
         float f[4];
-        if (!(ligacoes & LADOS[i])) continue;
-        braco(LADOS[i], CERCA_POSTE_MIN, CERCA_POSTE_MAX, f);
+        if (!(ligacoes & ladosDaCerca[i])) continue;
+        braco(ladosDaCerca[i], CERCA_POSTE_MIN, CERCA_POSTE_MAX, f);
         poeCaixa(&caixas[n++], f[0], 0.0f, f[1], f[2], altura, f[3]);
     }
     return n;
