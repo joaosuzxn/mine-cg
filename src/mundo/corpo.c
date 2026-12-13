@@ -1,6 +1,7 @@
 #include "jogo.h"
 #include "mundo/mundo.h"
 #include "mundo/corpo.h"
+#include "mundo/cerca.h"
 
 /* ================================================================== */
 /* COLISÃO                                                            */
@@ -34,7 +35,14 @@ int blocoSolido(int x, int y, int z)
 /* Detecção de colisão: a caixa do personagem (AABB, alinhada aos     */
 /* eixos, sem girar) com os pés em (x, y, z) toca algum bloco sólido? */
 /* Em cada eixo a caixa cobre as células de floor(min) a floor(max),  */
-/* e basta consultar essas células na matriz (no máximo 12).          */
+/* e basta consultar essas células na matriz.                         */
+/*                                                                    */
+/* A cerca é a exceção: ela não enche a célula. Sua colisão é o poste */
+/* mais os braços (mundo/cerca), com ALTURA_COLISAO_CERCA, 1,5 bloco, */
+/* então a caixa do personagem é comparada com as caixas dela, e não  */
+/* com a célula inteira. Como a cerca passa do topo da própria        */
+/* célula, a varredura começa uma camada abaixo dos pés (y0 - 1),     */
+/* onde só uma cerca de verdade conta.                                */
 /*                                                                    */
 /* floorf, e não (int), porque o cast erra para coordenadas           */
 /* negativas. FOLGA para que encostar numa face não conte como        */
@@ -42,6 +50,36 @@ int blocoSolido(int x, int y, int z)
 /* ------------------------------------------------------------------ */
 
 #define FOLGA 0.001f    /* encostar não é sobrepor */
+#define SEM_TOQUE -1.0e9f   /* "nenhuma caixa da cerca foi tocada" */
+
+/* A célula guarda mesmo uma cerca? Fora do mundo e em pedaço não gerado, não */
+static int ehCerca(int cx, int cy, int cz)
+{
+    if (cy < 0 || cy >= ALTURA_MUNDO) return 0;
+    if (!pedacoEm(pedacoDe(cx), pedacoDe(cz))) return 0;
+    return blocoNoMundo(cx, cy, cz) == CERCA;
+}
+
+/* A caixa (pés em x, y, z) encosta nas caixas da cerca da célula (cx, cy, cz)?
+   Devolve o topo, em coordenada do mundo, da mais alta que ela sobrepõe, ou
+   SEM_TOQUE. O topo serve a quem desce e precisa saber onde apoiar os pés. */
+static float topoDaCercaTocada(int cx, int cy, int cz,
+                               float x, float y, float z, float largura, float altura)
+{
+    CaixaCerca caixas[MAX_CAIXAS_CERCA];
+    float meia = largura / 2.0f, topo = SEM_TOQUE;
+    int n = caixasDeColisaoDaCerca(ligacoesDaCerca(cx, cy, cz), ALTURA_COLISAO_CERCA, caixas);
+    int i;
+
+    for (i = 0; i < n; i++) {
+        if (x - meia + FOLGA < cx + caixas[i].max[0] && x + meia - FOLGA > cx + caixas[i].min[0] &&
+            y         + FOLGA < cy + caixas[i].max[1] && y + altura - FOLGA > cy + caixas[i].min[1] &&
+            z - meia + FOLGA < cz + caixas[i].max[2] && z + meia - FOLGA > cz + caixas[i].min[2]) {
+            if (cy + caixas[i].max[1] > topo) topo = cy + caixas[i].max[1];
+        }
+    }
+    return topo;
+}
 
 /* Caixa qualquer, de largura x altura x largura, com os pés em
    (x, y, z). Serve ao personagem, aos inimigos e aos itens. */
@@ -54,11 +92,43 @@ int caixaLivre(float x, float y, float z, float largura, float altura)
     int cx, cy, cz;
 
     for (cx = x0; cx <= x1; cx++)
-        for (cy = y0; cy <= y1; cy++)
-            for (cz = z0; cz <= z1; cz++)
-                if (blocoSolido(cx, cy, cz))
+        for (cy = y0 - 1; cy <= y1; cy++)
+            for (cz = z0; cz <= z1; cz++) {
+                if (ehCerca(cx, cy, cz)) {
+                    if (topoDaCercaTocada(cx, cy, cz, x, y, z, largura, altura) != SEM_TOQUE)
+                        return 0;           /* a caixa toca o poste ou um braço */
+                } else if (cy >= y0 && blocoSolido(cx, cy, cz)) {
                     return 0;               /* a caixa toca um bloco sólido */
+                }
+            }
     return 1;
+}
+
+/* Onde apoiar os pés de uma caixa que desceu até a altura ny e ficou presa:
+   o maior topo entre o que ela toca. Bloco comum: topo da célula (célula + 1);
+   cerca: topo da colisão dela (célula + 1,5). Sem cerca por perto o resultado
+   é o mesmo floorf(ny) + 1 de antes. */
+static float topoDeApoio(float x, float ny, float z, float largura, float altura)
+{
+    float meia = largura / 2.0f, melhor = SEM_TOQUE, t;
+    int fy = (int)floorf(ny);
+    int x0 = (int)floorf(x - meia), x1 = (int)floorf(x + meia - FOLGA);
+    int z0 = (int)floorf(z - meia), z1 = (int)floorf(z + meia - FOLGA);
+    int cx, cy, cz;
+
+    for (cx = x0; cx <= x1; cx++)
+        for (cz = z0; cz <= z1; cz++)
+            for (cy = fy - 1; cy <= fy; cy++) {
+                if (ehCerca(cx, cy, cz)) {
+                    t = topoDaCercaTocada(cx, cy, cz, x, ny, z, largura, altura);
+                } else if (cy == fy && blocoSolido(cx, cy, cz)) {
+                    t = fy + 1.0f;
+                } else {
+                    continue;
+                }
+                if (t > melhor) melhor = t;
+            }
+    return melhor == SEM_TOQUE ? fy + 1.0f : melhor;
 }
 
 /* ------------------------------------------------------------------ */
@@ -72,7 +142,7 @@ int caixaLivre(float x, float y, float z, float largura, float altura)
 /*                                                                    */
 /* No eixo vertical (semana 9) o teste é o mesmo, mas a resposta diz  */
 /* mais: descendo e bloqueado, há chão sob os pés, e a caixa é        */
-/* apoiada no topo do bloco; subindo e bloqueado, a cabeça bateu no   */
+/* apoiada no topo do bloco (ou da cerca, que tem 1,5 de altura); subindo e bloqueado, a cabeça bateu no   */
 /* teto. moveCaixa devolve os eixos bloqueados (BLOQ_), e quem chama  */
 /* zera a velocidade vertical.                                        */
 /* ------------------------------------------------------------------ */
@@ -94,8 +164,9 @@ static int movePedaco(float *x, float *y, float *z, float largura, float altura,
         *y += dy;
     } else if (dy < 0.0f) {
         /* o passo é menor que 1 bloco, então os pés entraram só na célula
-           de y = floor(y + dy): o topo dela é o novo chão */
-        *y = floorf(*y + dy) + 1.0f;
+           de y = floor(y + dy) (ou na cerca logo abaixo, que passa do topo
+           da célula): o mais alto que a caixa tocaria é o novo chão */
+        *y = topoDeApoio(*x, *y + dy, *z, largura, altura);
         bloqueios |= BLOQ_BAIXO;
     } else if (dy > 0.0f) {
         bloqueios |= BLOQ_CIMA;
