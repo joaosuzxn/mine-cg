@@ -232,8 +232,21 @@
 #define OBSIDIANA        26
 #define CHAPEU_COGUMELO  27
 #define CAULE_COGUMELO   28
-#define CERCA            29 /* recorte, como a folha: os vãos são vazados */
+#define CERCA            29 /* recorte, como a folha; formato em mundo/cerca (poste + travessas) */
 #define NUM_TIPOS    30 /* tamanho dos vetores indexados pelo tipo */
+
+/* Formato da cerca (ver mundo/cerca.c), em fração do bloco: o poste
+   ocupa o miolo, as travessas são mais finas e saem dele até a borda. */
+#define CERCA_POSTE_MIN     0.375f
+#define CERCA_POSTE_MAX     0.625f
+#define CERCA_TRAVESSA_MIN  0.4375f   /* espessura da travessa, na horizontal */
+#define CERCA_TRAVESSA_MAX  0.5625f
+#define CERCA_BAIXA_Y_MIN   0.375f    /* travessa de baixo */
+#define CERCA_BAIXA_Y_MAX   0.5625f
+#define CERCA_ALTA_Y_MIN    0.75f     /* travessa de cima */
+#define CERCA_ALTA_Y_MAX    0.9375f
+#define ALTURA_COLISAO_CERCA 1.5f     /* a cerca barra como um bloco e meio */
+#define MAX_CAIXAS_CERCA    9         /* poste + 2 travessas em cada um dos 4 lados */
 
 /* Em que passada de desenho cada tipo entra (ver desenhaOpacos):
    opacos primeiro, depois o recorte (folhas, com vazados) e por último
