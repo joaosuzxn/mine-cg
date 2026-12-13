@@ -142,8 +142,8 @@ void teclado(unsigned char tecla, int x, int y)
     }
 
     switch (tolower(tecla)) {               /* evento: para as ações discretas */
-        case 27:  abreMenu(); break;
-        case 'c': abreCatalogo(); break;    /* semana 10: catálogo de blocos */        /* ESC: menu de pausa */
+        case 27:  abreMenu(); break;        /* ESC: menu de pausa */
+        case 'c': abreCatalogo(); break;    /* semana 10: catálogo de blocos */
         case '1': case '2': case '3': case '4': case '5':
         case '6': case '7': case '8': case '9':
             if (demo.ativa && tecla <= '3') {  /* na demonstração: luz */
@@ -385,7 +385,7 @@ void mudaZoom(int direcao)
 void rodaMouse(int roda, int direcao, int x, int y)
 {
     (void)roda; (void)x; (void)y;
-    if (ui.estado == ESTADO_JOGANDO)
+    if (ui.estado == ESTADO_JOGANDO || ui.estado == ESTADO_CATALOGO)
         jogador.itemSelecionado = (jogador.itemSelecionado + (direcao > 0 ? 1 : NUM_ITENS - 1)) % NUM_ITENS;
     glutPostRedisplay();
 }

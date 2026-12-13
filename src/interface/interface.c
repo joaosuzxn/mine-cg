@@ -6,6 +6,7 @@
 #include "entidades/jogador.h"
 #include "render/camera.h"
 #include "render/ceu.h"
+#include "render/iluminacao.h"
 #include "render/render.h"
 #include "interface/interface.h"
 #include "sistemas/entrada.h"
@@ -480,6 +481,7 @@ static int espacoDaBarraEm(int x, int y)
 
 void abreCatalogo(void)
 {
+    if (demo.ativa) return;     /* a demonstração de iluminação (tecla I) usa a tela */
     if (ui.estado == ESTADO_JOGANDO) {
         ui.estado = ESTADO_CATALOGO;
         liberaCursor();
@@ -507,11 +509,15 @@ void cliqueCatalogo(int x, int y)
 static void desenhaCatalogo(void)
 {
     int sobre = blocoDoCatalogoEm(mouseX, alturaDaTela(mouseY));
+    float xPrimeira, yPrimeira;
     int i;
 
+    /* o título fica acima da primeira linha da grade, qualquer que seja
+       o número de linhas */
+    limitesCelula(0, &xPrimeira, &yPrimeira);
     glColor3f(1.0f, 0.86f, 0.30f);
     desenhaTextoCentralizado(FONTE_TITULO, janela.largura / 2.0f,
-                             janela.altura * 0.5f + 1.5f * LADO_CELULA + 2.0f * ESPACO_CELULA + 60.0f,
+                             yPrimeira + LADO_CELULA + ESPACO_CELULA + 30.0f,
                              "Catalogo");
 
     glDisable(GL_TEXTURE_2D);
@@ -534,11 +540,13 @@ static void desenhaCatalogo(void)
     }
 
     if (sobre >= 0) {
-        float y0, x0;
-        limitesCelula(NUM_CATALOGO - 1, &x0, &y0);
+        float xUltima, yUltima;
+        /* a última célula está na última linha: só o y dela interessa,
+           para pôr o nome logo abaixo da grade */
+        limitesCelula(NUM_CATALOGO - 1, &xUltima, &yUltima);
         glDisable(GL_TEXTURE_2D);
         glColor3f(1.0f, 1.0f, 1.0f);
-        desenhaTextoCentralizado(FONTE, janela.largura / 2.0f, y0 - 28.0f,
+        desenhaTextoCentralizado(FONTE, janela.largura / 2.0f, yUltima - 28.0f,
                                  nomeDoTipo(tiposCatalogo[sobre]));
     }
 

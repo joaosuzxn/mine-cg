@@ -107,7 +107,7 @@ int blocoOpaco(int tipo)
 /*   face de...     encostada em...          desenhar?                */
 /*   qualquer       bloco opaco              não, continua oculta     */
 /*   qualquer       vazio, vidro, água,      sim                      */
-/*                  folha                                             */
+/*                  folha, cerca                                      */
 /*   água           água                     não (exceção)            */
 /*   vidro          vidro                    não (exceção)            */
 /*                                                                    */

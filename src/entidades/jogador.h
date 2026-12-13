@@ -7,8 +7,9 @@
 #include "mundo/corpo.h"
 
 /* Barra de itens da Semana 10. jogador.barra[] guarda os nove tipos, os
-   blocos que o botão direito coloca (o catálogo troca cada espaço); o número de cada espaço é quantos itens daquele tipo
-   foram recolhidos (jogador.contagem[], da semana 9). */
+   blocos que o botão direito coloca (o catálogo troca cada espaço); o
+   número de cada espaço é quantos itens daquele tipo foram recolhidos
+   (jogador.contagem[], da semana 9). */
 #define NUM_ITENS 9
 
 /* Tudo o que é do personagem numa instância só, jogador. */
