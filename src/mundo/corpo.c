@@ -73,7 +73,7 @@ static float topoDaCercaTocada(int cx, int cy, int cz,
 
     for (i = 0; i < n; i++) {
         if (x - meia + FOLGA < cx + caixas[i].max[0] && x + meia - FOLGA > cx + caixas[i].min[0] &&
-            y         + FOLGA < cy + caixas[i].max[1] && y + altura - FOLGA > cy + caixas[i].min[1] &&
+            y                 < cy + caixas[i].max[1] && y + altura - FOLGA > cy + caixas[i].min[1] &&
             z - meia + FOLGA < cz + caixas[i].max[2] && z + meia - FOLGA > cz + caixas[i].min[2]) {
             if (cy + caixas[i].max[1] > topo) topo = cy + caixas[i].max[1];
         }
