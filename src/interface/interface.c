@@ -389,10 +389,10 @@ static void desenhaBarraItens(void)
                   i == jogador.itemSelecionado ? 0.85f : 0.35f,
                   i == jogador.itemSelecionado ? 0.20f : 0.35f);
         retangulo(x - 2.0f, y0 + 10.0f, x + lado + 2.0f, y0 + lado + 14.0f);
-        desenhaIconeBloco3D(tiposItens[i], x, y0 + 12.0f, lado);
+        desenhaIconeBloco3D(jogador.barra[i], x, y0 + 12.0f, lado);
         glDisable(GL_TEXTURE_2D);
         { char quantidade[16];
-          sprintf(quantidade, "%d", jogador.contagem[tiposItens[i]]);
+          sprintf(quantidade, "%d", jogador.contagem[jogador.barra[i]]);
           float textoX = x + lado - larguraTexto(FONTE, quantidade) - 3.0f;
           float textoY = y0 + 15.0f;
           /* sombra preta deslocada para destacar o numero */
@@ -656,7 +656,7 @@ void atualizaTitulo(int fps)
 
     n = snprintf(titulo, sizeof titulo,
                  "Minecraft | %d FPS | Vida %d | Bloco: %s | %s | Itens:",
-                 fps, jogador.vida, nomeDoTipo(tiposItens[jogador.itemSelecionado]),
+                 fps, jogador.vida, nomeDoTipo(jogador.barra[jogador.itemSelecionado]),
                  ehNoite() ? "noite" : "dia");
 
     for (tipo = 0; tipo < NUM_TIPOS; tipo++)

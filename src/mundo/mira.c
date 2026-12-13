@@ -209,7 +209,7 @@ void desenhaContorno(void)
 
 
 /* O tipo colocado é o do espaço escolhido na barra de itens da
-   semana 10 (teclas 1 a 9 ou roda do mouse): tiposItens[jogador.itemSelecionado]. */
+   semana 10 (teclas 1 a 9 ou roda do mouse): jogador.barra[jogador.itemSelecionado]. */
 
 /* Botão esquerdo: a célula atingida vira ar e um item do mesmo tipo
    aparece no meio dela. Cai se não houver apoio embaixo. */
@@ -231,7 +231,7 @@ void quebraBloco(void)
    (e as dos inimigos) ainda cabe, e desfaz se não couber. */
 void colocaBlocoMirado(void)
 {
-    int tipo = tiposItens[jogador.itemSelecionado];
+    int tipo = jogador.barra[jogador.itemSelecionado];
     int anterior, ok, i;
 
     if (!dentroDoMundo(mira.alvo.ax, mira.alvo.ay, mira.alvo.az)) return;

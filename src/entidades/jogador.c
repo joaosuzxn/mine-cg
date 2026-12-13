@@ -17,15 +17,6 @@
 
 
 /* ------------------------------------------------------------------ */
-/* Barra de itens: os nove tipos que o botão direito coloca, o espaço */
-/* escolhido e quantos itens de cada tipo foram recolhidos.           */
-/* ------------------------------------------------------------------ */
-
-const int tiposItens[NUM_ITENS] = {
-    GRAMA, TERRA, PEDRA, TRONCO, FOLHA, AREIA, AGUA, NEVE, VIDRO
-};
-
-/* ------------------------------------------------------------------ */
 /* Posição do personagem                                              */
 /* jogador.corpo.y é a altura dos PÉS; os olhos ficam ALTURA_OLHOS    */
 /* acima.                                                             */
@@ -45,6 +36,7 @@ Jogador jogador = {
     .vida = VIDA_JOGADOR,
     .invulnerabilidade = 0.0f,
     .itemSelecionado = 0,
+    .barra = { GRAMA, TERRA, PEDRA, TRONCO, FOLHA, AREIA, AGUA, NEVE, VIDRO },
     .faseCaminhada = 0.0f,
     .amplitudeCaminhada = 0.0f
 };

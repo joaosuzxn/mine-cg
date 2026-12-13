@@ -6,11 +6,10 @@
 #include "jogo.h"
 #include "mundo/corpo.h"
 
-/* Barra de itens da Semana 10. Os nove tipos são os blocos que o botão
-   direito coloca; o número de cada espaço é quantos itens daquele tipo
+/* Barra de itens da Semana 10. jogador.barra[] guarda os nove tipos, os
+   blocos que o botão direito coloca (o catálogo troca cada espaço); o número de cada espaço é quantos itens daquele tipo
    foram recolhidos (jogador.contagem[], da semana 9). */
 #define NUM_ITENS 9
-extern const int tiposItens[NUM_ITENS];
 
 /* Tudo o que é do personagem numa instância só, jogador. */
 typedef struct {
@@ -20,6 +19,7 @@ typedef struct {
     int   vida;
     float invulnerabilidade;        /* s restantes sem levar dano */
     int   itemSelecionado;          /* espaço escolhido na barra */
+    int   barra[NUM_ITENS];         /* o tipo de bloco de cada espaço */
     int   contagem[NUM_TIPOS];      /* itens recolhidos, por tipo */
     /* animação de caminhada, atualizada em atualiza() e usada pelo desenho
        do personagem */
