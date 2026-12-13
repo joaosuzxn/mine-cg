@@ -75,8 +75,8 @@ void coordenadasDaCelula(int celula, float *s0, float *t0, float *lado)
 
 /* ------------------------------------------------------------------ */
 /* Transparência: dois casos distintos                                */
-/*   recorte            folhas e cerca: cada texel é totalmente opaco ou      */
-/*                      totalmente transparente (os vazados)          */
+/*   recorte            folhas e cerca: cada texel é totalmente       */
+/*                      opaco ou totalmente transparente (vazados)    */
 /*   semitransparência  vidro e água: a cor do bloco é misturada à    */
 /*                      cor do que está atrás, na proporção do alfa   */
 /* O resto é opaco. Cada caso é desenhado numa passada própria.       */
