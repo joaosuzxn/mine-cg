@@ -18,6 +18,7 @@ void corDaFace(int tipo, float brilho, float tom);
 void estadoDoBloco(int tipo);                       /* material e textura */
 void facesDoBloco(int tipo, float tom, int faces,
                   float ox, float oy, float oz);    /* só vértices */
+void facesDaCerca(int ligacoes, float ox, float oy, float oz);  /* poste + travessas, só vértices */
 void desenhaBloco(int tipo, float tom, int faces);  /* cubo de lado 1 na origem */
 void blocoEm(int tipo, int x, int y, int z);
 

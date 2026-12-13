@@ -64,14 +64,14 @@ def caule():
     return [[tom((222, 206, 168), fibra[x] + r.randint(-3, 3)) for x in range(T)] for y in range(T)]
 
 def cerca():
+    # Madeira cheia (sem magenta): o formato da cerca vem da geometria, não da
+    # textura. Tábuas horizontais de 4 px, com a emenda mais escura.
     r = random.Random(16)
-    g = vazia(MAGENTA)
-    def tabua(x, y):
-        g[y][x] = tom((150, 116, 68), r.randint(-14, 12))   # madeira de tábua, mais clara que o tronco
+    g = vazia((150, 116, 68))
     for y in range(T):
-        for x in (0, 1, 14, 15): tabua(x, y)                # os dois postes
-    for y in (4, 5, 10, 11):
-        for x in range(2, 14): tabua(x, y)                  # duas travessas
+        for x in range(T):
+            d = -34 if y % 4 == 3 else r.randint(-14, 12)   # emenda entre tábuas
+            g[y][x] = tom((150, 116, 68), d)                # mais clara que o tronco
     return g
 
 def main():

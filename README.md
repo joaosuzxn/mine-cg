@@ -46,7 +46,7 @@ Para acrescentar algo novo: um módulo novo é um `.c` e um `.h` na pasta do seu
 - Um mundo sem borda, gerado a partir de uma semente: colinas, picos nevados, lagos, praias, árvores, árvores de cogumelo, flores e, nas camadas mais fundas, minério de diamante.
 - Perto do início, uma casinha de vidro, uma fogueira animada, duas nuvens e itens soltos para recolher.
 - Um personagem no estilo do Minecraft, com gravidade e pulo, que quebra e coloca blocos.
-- Um catálogo de 15 blocos (tecla C) para montar a barra de itens, com os seis blocos novos: minério de diamante, terracota, obsidiana, chapéu e caule de cogumelo e cerca.
+- Um catálogo de 15 blocos (tecla C) para montar a barra de itens, com os seis blocos novos: minério de diamante, terracota, obsidiana, chapéu e caule de cogumelo e cerca (poste e travessas que se ligam aos blocos vizinhos; barra como um bloco e meio e não se pula).
 - Ciclo de dia e noite com céu em domo, sol, lua, neblina e iluminação com materiais.
 - Zumbis que surgem à noite, perseguem e causam dano.
 - Sons de quebrar, colocar, pular, recolher, atacar e levar dano; passos conforme o material; fogo e água que soam da posição deles; ambiente de dia e de noite.
@@ -59,7 +59,7 @@ Para acrescentar algo novo: um módulo novo é um `.c` e um `.h` na pasta do seu
 |---|---|---|
 | 1 a 4 | Janela, laço principal, tempo de quadro; primitivas e cor por face; cubo 3D, profundidade, descarte de faces, instâncias; perspectiva e câmera com `gluLookAt` | `main.c`: `main`, `desenha`; `render/bloco.c`: `desenhaBloco`, `blocoEm`; `render/camera.c`: `aplicaProjecao`, `posicionaCamera` |
 | 5 | Teclado por estado, mouse com yaw e pitch, colisão por caixa alinhada aos eixos, primeira e terceira pessoa | `sistemas/entrada.c`: `teclado`, `atualiza`, `movimentoMouse`; `entidades/jogador.c`: `posicaoLivre`, `moveJogador`, `desenhaJogador` |
-| Texturas e transparência | Atlas em PPM, `GL_NEAREST`, alfa por cor-chave, recorte nas folhas e na cerca, mistura no vidro e na água com os semitransparentes ordenados, faces ocultas | `render/texturas.c`: `carregaAtlas`; `render/bloco.c`: `celulaDaFace`, `facesVisiveis`; `render/render.c`: `desenhaOpacos`, `desenhaTransparentes` |
+| Texturas e transparência | Atlas em PPM, `GL_NEAREST`, alfa por cor-chave, recorte nas folhas, cerca desenhada como poste e travessas ligados aos vizinhos, mistura no vidro e na água com os semitransparentes ordenados, faces ocultas | `render/texturas.c`: `carregaAtlas`; `render/bloco.c`: `celulaDaFace`, `facesVisiveis`, `facesDaCerca`; `render/render.c`: `desenhaOpacos`, `desenhaTransparentes` |
 | Iluminação e shaders | Ambiente, difusa e especular; materiais; Gouraud e plano; luz pontual e direcional; água e fogo em GLSL | `render/iluminacao.c`: `inicializaIluminacao`, `aplicaMaterial`, `desenhaDemonstracao`; `render/texturas.c`: `inicializaShaders`, `desenhaAgua`, `desenhaFogo` |
 | 8 | Dia e noite, domo celeste, sol e lua, neblina, billboards, plantas em planos cruzados | `render/ceu.c`: `atualizaCeuELuz`, `desenhaDomo`; `render/render.c`: `desenhaItem`, `desenhaPlanta` |
 | 9 | Seleção por percurso em grade, quebrar e colocar, itens que caem, gravidade e pulo, inimigos | `mundo/mira.c`: `percursoEmGrade`, `quebraBloco`, `colocaBlocoMirado`; `entidades/itens.c`: `atualizaItens`; `entidades/inimigos.c`: `atualizaInimigos` |
@@ -157,7 +157,7 @@ A altura de cada coluna vem de uma função determinística da posição e da se
 
 Todo acesso ao mundo passa por `blocoNoMundo` e `colocaBloco`, que convertem a posição para o pedaço certo. Cada pedaço é desenhado por display lists, regravadas só quando ele muda.
 
-Os blocos usam o atlas `atlas.ppm`: 128 × 128 pixels (8 × 8 células de 16 × 16). As células 0 a 10 vêm de `tools/atlas/atlas-original-64.ppm`; as novas são desenhadas por `tools/atlas/gera-atlas.py`. Para regerar o atlas, rode `python3 tools/atlas/gera-atlas.py` e confira com `python3 tools/atlas/testa-atlas.py` (da raiz). Editar uma textura antiga é editar o `atlas-original-64.ppm` e regerar: editar o `atlas.ppm` à mão se perde na próxima geração. O magenta vira transparente (folhas e cerca), e o vidro e a água ficam semitransparentes. O leitor de PPM não aceita comentários no cabeçalho.
+Os blocos usam o atlas `atlas.ppm`: 128 × 128 pixels (8 × 8 células de 16 × 16). As células 0 a 10 vêm de `tools/atlas/atlas-original-64.ppm`; as novas são desenhadas por `tools/atlas/gera-atlas.py`. Para regerar o atlas, rode `python3 tools/atlas/gera-atlas.py` e confira com `python3 tools/atlas/testa-atlas.py` (da raiz). Editar uma textura antiga é editar o `atlas-original-64.ppm` e regerar: editar o `atlas.ppm` à mão se perde na próxima geração. O magenta vira transparente (folhas), e o vidro e a água ficam semitransparentes. O leitor de PPM não aceita comentários no cabeçalho.
 
 ## Demonstrações de erros (semanas 10 e 12)
 

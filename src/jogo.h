@@ -232,7 +232,7 @@
 #define OBSIDIANA        26
 #define CHAPEU_COGUMELO  27
 #define CAULE_COGUMELO   28
-#define CERCA            29 /* recorte, como a folha; formato em mundo/cerca (poste + travessas) */
+#define CERCA            29 /* opaca, madeira cheia; formato em mundo/cerca (poste + travessas) */
 #define NUM_TIPOS    30 /* tamanho dos vetores indexados pelo tipo */
 
 /* Formato da cerca (ver mundo/cerca.c), em fração do bloco: o poste
@@ -339,7 +339,7 @@
 #define CEL_OBSIDIANA   13
 #define CEL_CHAPEU      14      /* topo e lados do cogumelo: vermelho com pintas */
 #define CEL_CAULE       15
-#define CEL_CERCA       16      /* postes e travessas; o resto em magenta (vazado) */
+#define CEL_CERCA       16      /* tábuas de madeira cheia (sem magenta); o formato vem da geometria */
 #define SEM_TEXTURA     (-1)    /* nuvem e personagem: cor sólida */
 /* As 6 faces de um bloco, uma por bit, para dizer quais desenhar:
    FACE_TOPO | FACE_BASE são só o topo e a base */

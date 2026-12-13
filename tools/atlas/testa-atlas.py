@@ -31,11 +31,7 @@ lo, ao, orig = le('tools/atlas/atlas-original-64.ppm')
 ok((lo, ao) == (64, 64), 'original 64 x 64')
 ok(all(cel(orig, 64, i, 4) == cel(img, 128, i, 8) for i in range(11)), 'celulas 0..10 identicas ao original')
 M = (255, 0, 255)
-c = cel(img, 128, 16, 8)
-mag = sum(p == M for p in c)
-ok(mag >= 0.4*256 and 256-mag >= 0.2*256, 'cerca: >=40%% magenta e >=20%% madeira (magenta=%d)' % mag)
-ok(all(c[y*16+x] != M for y in range(16) for x in (0, 15)), 'cerca: colunas 0 e 15 sem magenta')
-for i in range(11, 16):
+for i in range(11, 17):
     c = cel(img, 128, i, 8)
     ok(M not in c and len(set(c)) > 1, 'celula %d sem magenta e nao uniforme' % i)
 ok(all(p == (0, 0, 0) for i in range(17, 64) for p in cel(img, 128, i, 8)), 'celulas 17..63 pretas')

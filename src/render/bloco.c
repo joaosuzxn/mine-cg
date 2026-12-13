@@ -2,6 +2,7 @@
 #include "render/bloco.h"
 #include "render/texturas.h"
 #include "mundo/mundo.h"
+#include "mundo/cerca.h"
 #include "render/render.h"
 #include "render/iluminacao.h"
 
@@ -75,8 +76,8 @@ void coordenadasDaCelula(int celula, float *s0, float *t0, float *lado)
 
 /* ------------------------------------------------------------------ */
 /* Transparência: dois casos distintos                                */
-/*   recorte            folhas e cerca: cada texel é totalmente       */
-/*                      opaco ou totalmente transparente (vazados)    */
+/*   recorte            só as folhas (e a planta): cada texel é       */
+/*                      totalmente opaco ou totalmente transparente   */
 /*   semitransparência  vidro e água: a cor do bloco é misturada à    */
 /*                      cor do que está atrás, na proporção do alfa   */
 /* O resto é opaco. Cada caso é desenhado numa passada própria.       */
@@ -84,7 +85,7 @@ void coordenadasDaCelula(int celula, float *s0, float *t0, float *lado)
 
 int passadaDoBloco(int tipo)
 {
-    if (tipo == FOLHA || tipo == PLANTA || tipo == CERCA)
+    if (tipo == FOLHA || tipo == PLANTA)
         return PASSADA_RECORTE;
 
     if (tipo == VIDRO || tipo == AGUA)
@@ -93,9 +94,12 @@ int passadaDoBloco(int tipo)
     return PASSADA_OPACA;
 }
 
-/* 1 se o bloco esconde por completo o que está atrás dele */
+/* 1 se o bloco esconde por completo o que está atrás dele. A cerca é
+   desenhada na passada opaca (madeira cheia), mas é a exceção: poste e
+   travessas deixam vãos, então ela não esconde a face do vizinho. */
 int blocoOpaco(int tipo)
 {
+    if (tipo == CERCA) return 0;
     return tipo != VAZIO && passadaDoBloco(tipo) == PASSADA_OPACA;
 }
 
@@ -107,7 +111,7 @@ int blocoOpaco(int tipo)
 /*   face de...     encostada em...          desenhar?                */
 /*   qualquer       bloco opaco              não, continua oculta     */
 /*   qualquer       vazio, vidro, água,      sim                      */
-/*                  folha, cerca                                      */
+/*                  folha, cerca (a cerca deixa vãos)                 */
 /*   água           água                     não (exceção)            */
 /*   vidro          vidro                    não (exceção)            */
 /*                                                                    */
@@ -281,11 +285,66 @@ void facesDoBloco(int tipo, float tom, int faces,
     }
 }
 
+/* ------------------------------------------------------------------ */
+/* A cerca: não é um cubo, é um poste e, para cada vizinho ligado, duas */
+/* travessas (as caixas de caixasDeDesenhoDaCerca). Cada caixa tem as   */
+/* 6 faces do cubo, ajustadas ao tamanho dela, com os mesmos vértices   */
+/* em sentido anti-horário. A textura vem da POSIÇÃO no bloco: o par    */
+/* (u, v) de cada vértice, de 0 a 1 no plano da face, escolhe o ponto   */
+/* da célula. Assim o poste e as travessas mostram o pedaço certo da    */
+/* tábua em vez de uma célula esticada em cada caixa.                   */
+/* Só vértices, como facesDoBloco: entre glBegin(GL_QUADS) e glEnd.     */
+/* ------------------------------------------------------------------ */
+
+void facesDaCerca(int ligacoes, float ox, float oy, float oz)
+{
+    CaixaCerca caixas[MAX_CAIXAS_CERCA];
+    int n = caixasDeDesenhoDaCerca(ligacoes, caixas);
+    int tipoProcedural = render.usaTexturasProcedurais ? texturaDoBloco(CERCA) : -1;
+    float s0 = 0.0f, t0 = 0.0f, lado = 1.0f;
+    int i, f, v;
+
+    if (tipoProcedural < 0)
+        coordenadasDaCelula(CEL_CERCA, &s0, &t0, &lado);   /* procedural: célula = textura toda */
+
+    glColor3f(1.0f, 1.0f, 1.0f);
+    for (i = 0; i < n; i++) {
+        const CaixaCerca *c = &caixas[i];
+
+        for (f = 0; f < 6; f++) {
+            /* a face da travessa encostada no poste fica dentro dele */
+            if (i > 0) {
+                if (f == 3 && c->min[0] == CERCA_POSTE_MAX) continue;   /* esquerda */
+                if (f == 2 && c->max[0] == CERCA_POSTE_MIN) continue;   /* direita */
+                if (f == 1 && c->min[2] == CERCA_POSTE_MAX) continue;   /* trás */
+                if (f == 0 && c->max[2] == CERCA_POSTE_MIN) continue;   /* frente */
+            }
+            glNormal3f(normaisDaFace[f][0], normaisDaFace[f][1], normaisDaFace[f][2]);
+            for (v = 0; v < 4; v++) {
+                float p[3], u, w;
+                int e;
+                for (e = 0; e < 3; e++)             /* canto 0 ou 1 -> min ou max */
+                    p[e] = verticesDaFace[f][v][e] ? c->max[e] : c->min[e];
+                if (f < 2)       { u = p[0]; w = p[1]; }    /* frente e trás: x e y */
+                else if (f < 4)  { u = p[2]; w = p[1]; }    /* laterais: z e y */
+                else             { u = p[0]; w = p[2]; }    /* topo e base: x e z */
+                glTexCoord2f(s0 + u * lado, t0 + (1.0f - w) * lado);
+                glVertex3f(ox + p[0], oy + p[1], oz + p[2]);
+            }
+        }
+    }
+}
+
 void desenhaBloco(int tipo, float tom, int faces)
 {
     estadoDoBloco(tipo);
 
     glBegin(GL_QUADS);
+    if (tipo == CERCA) {                    /* fora do mundo: sem vizinhos,   */
+        facesDaCerca(LIGA_LESTE | LIGA_OESTE, 0.0f, 0.0f, 0.0f);   /* um trecho reto */
+        glEnd();
+        return;
+    }
     facesDoBloco(tipo, tom, faces, 0.0f, 0.0f, 0.0f);   /* a normal é estado
                                                            corrente: vale para
                                                            os 4 vértices */
@@ -315,8 +374,17 @@ void blocoEm(int tipo, int x, int y, int z)
        bloco termina */
     float tom = (((x + y + z) & 1) == 0) ? 1.0f : 0.92f;   /* & 1: vale também
                                                               para negativos */
-    int faces = facesVisiveis(x, y, z);     /* sem as que um vizinho esconde */
+    int faces;
 
+    if (tipo == CERCA) {                    /* a cerca tem formato próprio e é */
+        estadoDoBloco(tipo);                /* sempre desenhada, sem faces     */
+        glBegin(GL_QUADS);                  /* escondidas por vizinho          */
+        facesDaCerca(ligacoesDaCerca(x, y, z), (float)x, (float)y, (float)z);
+        glEnd();
+        return;
+    }
+
+    faces = facesVisiveis(x, y, z);         /* sem as que um vizinho esconde */
     if (faces == 0) return;                 /* bloco enterrado: nada a desenhar */
 
     glPushMatrix();

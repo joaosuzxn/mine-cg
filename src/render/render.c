@@ -4,6 +4,7 @@
 #include "render/bloco.h"
 #include "render/texturas.h"
 #include "mundo/mundo.h"
+#include "mundo/cerca.h"
 #include "entidades/jogador.h"
 #include "render/camera.h"
 #include "sistemas/audio.h"
@@ -277,12 +278,17 @@ static void desenhaAgrupadoDoPedaco(Pedaco *p, int passada)
                         desenhaPlanta(x, y, z);
                         continue;
                     }
-                    faces = facesVisiveis(x, y, z);
-                    if (faces == 0) continue;   /* enterrado */
+                    /* a cerca tem formato próprio: sempre desenhada, sem faces */
+                    faces = (tipo == CERCA) ? 0 : facesVisiveis(x, y, z);
+                    if (tipo != CERCA && faces == 0) continue;   /* enterrado */
                     if (!aberto) {
                         estadoDoBloco(tipo);
                         glBegin(GL_QUADS);
                         aberto = 1;
+                    }
+                    if (tipo == CERCA) {
+                        facesDaCerca(ligacoesDaCerca(x, y, z), (float)x, (float)y, (float)z);
+                        continue;
                     }
                     facesDoBloco(tipo, (((x + y + z) & 1) == 0) ? 1.0f : 0.92f,
                                  faces, (float)x, (float)y, (float)z);
