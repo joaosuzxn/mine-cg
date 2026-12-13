@@ -10,7 +10,8 @@ typedef enum {
     ESTADO_MENU_PRINCIPAL,
     ESTADO_JOGANDO,
     ESTADO_PAUSADO,
-    ESTADO_INSTRUCOES
+    ESTADO_INSTRUCOES,
+    ESTADO_CATALOGO                 /* semana 10: escolhe o bloco de cada espaço */
 } EstadoJogo;
 
 typedef struct {
@@ -32,6 +33,8 @@ void terminaInterface(void);
 void abreMenu(void);
 void fechaMenu(void);
 void alternaMenu(void);
+void abreCatalogo(void);            /* tecla C: só age jogando; fechar = fechaMenu() */
+void cliqueCatalogo(int x, int y);  /* clique esquerdo; (x, y) como o GLUT dá */
 void desenhaInterface(void);
 void movimentoInterface(int x, int y);
 

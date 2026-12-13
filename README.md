@@ -46,6 +46,7 @@ Para acrescentar algo novo: um módulo novo é um `.c` e um `.h` na pasta do seu
 - Um mundo sem borda, gerado a partir de uma semente: colinas, picos nevados, lagos, praias, árvores, árvores de cogumelo, flores e, nas camadas mais fundas, minério de diamante.
 - Perto do início, uma casinha de vidro, uma fogueira animada, duas nuvens e itens soltos para recolher.
 - Um personagem no estilo do Minecraft, com gravidade e pulo, que quebra e coloca blocos.
+- Um catálogo de 15 blocos (tecla C) para montar a barra de itens, com os seis blocos novos: minério de diamante, terracota, obsidiana, chapéu e caule de cogumelo e cerca.
 - Ciclo de dia e noite com céu em domo, sol, lua, neblina e iluminação com materiais.
 - Zumbis que surgem à noite, perseguem e causam dano.
 - Sons de quebrar, colocar, pular, recolher, atacar e levar dano; passos conforme o material; fogo e água que soam da posição deles; ambiente de dia e de noite.
@@ -62,7 +63,7 @@ Para acrescentar algo novo: um módulo novo é um `.c` e um `.h` na pasta do seu
 | Iluminação e shaders | Ambiente, difusa e especular; materiais; Gouraud e plano; luz pontual e direcional; água e fogo em GLSL | `render/iluminacao.c`: `inicializaIluminacao`, `aplicaMaterial`, `desenhaDemonstracao`; `render/texturas.c`: `inicializaShaders`, `desenhaAgua`, `desenhaFogo` |
 | 8 | Dia e noite, domo celeste, sol e lua, neblina, billboards, plantas em planos cruzados | `render/ceu.c`: `atualizaCeuELuz`, `desenhaDomo`; `render/render.c`: `desenhaItem`, `desenhaPlanta` |
 | 9 | Seleção por percurso em grade, quebrar e colocar, itens que caem, gravidade e pulo, inimigos | `mundo/mira.c`: `percursoEmGrade`, `quebraBloco`, `colocaBlocoMirado`; `entidades/itens.c`: `atualizaItens`; `entidades/inimigos.c`: `atualizaInimigos` |
-| 10 | Interface 2D: menus como estados do jogo, botões com o mouse, mira, barra com miniaturas 3D, corações | `interface/interface.c`: `iniciaInterface`, `desenhaInterface`, `desenhaBarraItens`, `desenhaCoracoes` |
+| 10 | Interface 2D: menus como estados do jogo, botões com o mouse, mira, barra com miniaturas 3D (montada pelo catálogo da tecla C), corações | `interface/interface.c`: `iniciaInterface`, `desenhaInterface`, `desenhaBarraItens`, `desenhaCatalogo`, `desenhaCoracoes` |
 | 11 | Áudio digital (miniaudio): sons de eventos com três variantes, passos por material, sons posicionais com atenuação pela distância, ouvinte na câmera; partículas em vetor fixo, desenhadas como billboards, na mesma fila ordenada do vidro e da fogueira | `sistemas/audio.c`: `s11_init`, `s11_update`, `tocarMaterial`; `sistemas/particulas.c`: `emitir`, `atualizaParticulas`; `sistemas/entrada.c`: `fonteDeAgua`; `render/render.c`: `desenhaBillboard`, `desenhaTransparentes` |
 | 12 | Geração procedural: semente, função de espalhamento no lugar do `rand`, ruído de valor com oitavas, mapa de altura, vegetação, pedaços de 16 × 16 colunas gerados e descartados, alterações do jogador guardadas à parte, display lists por pedaço | `mundo/geracao.c`: `espalha`, `ruidoValor`, `ruidoOitavas`, `alturaDoTerreno`; `mundo/mundo.c`: `geraPedaco`, `atualizaPedacos`, `registraAlteracao`, `cogumeloEm`; `render/render.c`: `gravaListas` |
 
@@ -135,6 +136,7 @@ Rode o jogo **de dentro da pasta do projeto**: ele lê da pasta atual o `atlas.p
 | Botão esquerdo | Quebrar o bloco sob a mira, ou atacar um zumbi |
 | Botão direito | Colocar o bloco escolhido na barra |
 | 1 a 9 ou roda | Escolher o espaço da barra |
+| C | Abrir / fechar o catálogo de blocos (clique num bloco para pô-lo no espaço escolhido; ESC também fecha) |
 | + / - | Aproximar / afastar |
 | Tab | Liberar / capturar o cursor |
 | F5 ou V | Primeira / terceira pessoa |

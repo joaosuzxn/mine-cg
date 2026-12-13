@@ -289,13 +289,23 @@ static void limitesBotao(int indice, float *x0, float *y0,
     *y1 = centroY + 36.0f;
 }
 
+/* O GLUT conta o y do mouse a partir do topo e a interface desenha a
+   partir de baixo: a conversão fica aqui para os botões e o catálogo
+   usarem a mesma (com DEMO_UI_RAW_MOUSE_Y, o y fica como veio). */
+static int alturaDaTela(int y)
+{
+#if DEMO_UI_RAW_MOUSE_Y
+    return y;
+#else
+    return janela.altura - y;
+#endif
+}
+
 int pontoNoBotao(int x, int y, int indice)
 {
     float x0, y0, x1, y1;
     limitesBotao(indice, &x0, &y0, &x1, &y1);
-#if !DEMO_UI_RAW_MOUSE_Y
-    y = janela.altura - y;
-#endif
+    y = alturaDaTela(y);
     return x >= x0 && x <= x1 && y >= y0 && y <= y1;
 }
 
@@ -404,6 +414,142 @@ static void desenhaBarraItens(void)
 }
 
 /* ------------------------------------------------------------------ */
+/* Catálogo de blocos (tecla C): o mundo congela ao fundo, escurecido  */
+/* como na pausa, e uma grade mostra os 15 blocos colocáveis. Clicar   */
+/* num bloco o põe no espaço escolhido da barra; clicar num espaço da  */
+/* barra escolhe aquele espaço. Tudo é recalculado da janela a cada    */
+/* quadro, então centraliza sozinho ao redimensionar.                  */
+/* ------------------------------------------------------------------ */
+
+#define NUM_CATALOGO      15
+#define COLUNAS_CATALOGO  5
+#define LADO_CELULA       74.0f
+#define ESPACO_CELULA     10.0f
+
+static const int tiposCatalogo[NUM_CATALOGO] = {
+    GRAMA, TERRA, PEDRA, TRONCO, FOLHA,
+    AREIA, AGUA, NEVE, VIDRO, MINERIO_DIAMANTE,
+    TERRACOTA, OBSIDIANA, CHAPEU_COGUMELO, CAULE_COGUMELO, CERCA
+};
+
+/* última posição do mouse, como o GLUT deu (y do topo); -1: ainda não veio */
+static int mouseX = -1, mouseY = -1;
+
+/* canto inferior esquerdo da célula i (em pixels, y de baixo) */
+static void limitesCelula(int i, float *x0, float *y0)
+{
+    int linhas = (NUM_CATALOGO + COLUNAS_CATALOGO - 1) / COLUNAS_CATALOGO;
+    float larguraGrade = COLUNAS_CATALOGO * LADO_CELULA + (COLUNAS_CATALOGO - 1) * ESPACO_CELULA;
+    float alturaGrade = linhas * LADO_CELULA + (linhas - 1) * ESPACO_CELULA;
+    float topo = janela.altura * 0.5f + alturaGrade / 2.0f + 30.0f;
+    int linha = i / COLUNAS_CATALOGO, coluna = i % COLUNAS_CATALOGO;
+
+    *x0 = (janela.largura - larguraGrade) / 2.0f + coluna * (LADO_CELULA + ESPACO_CELULA);
+    *y0 = topo - LADO_CELULA - linha * (LADO_CELULA + ESPACO_CELULA);
+}
+
+/* índice na lista do catálogo da célula sob o ponto, ou -1; o y já vem
+   com a altura invertida (de baixo para cima) */
+static int blocoDoCatalogoEm(int x, int y)
+{
+    int i;
+    for (i = 0; i < NUM_CATALOGO; i++) {
+        float x0, y0;
+        limitesCelula(i, &x0, &y0);
+        if (x >= x0 && x <= x0 + LADO_CELULA && y >= y0 && y <= y0 + LADO_CELULA)
+            return i;
+    }
+    return -1;
+}
+
+/* espaço da barra sob o ponto (y de baixo), ou -1 */
+static int espacoDaBarraEm(int x, int y)
+{
+    float x0, y0, largura, altura;
+    int i;
+
+    limitesBarraItens(&x0, &y0, &largura, &altura);
+    for (i = 0; i < NUM_ITENS; i++) {
+        float xi = x0 + 12.0f + i * (LADO_ESPACO_BARRA + 6.0f);
+        if (x >= xi - 2.0f && x <= xi + LADO_ESPACO_BARRA + 2.0f &&
+            y >= y0 + 10.0f && y <= y0 + LADO_ESPACO_BARRA + 14.0f)
+            return i;
+    }
+    return -1;
+}
+
+void abreCatalogo(void)
+{
+    if (ui.estado == ESTADO_JOGANDO) {
+        ui.estado = ESTADO_CATALOGO;
+        liberaCursor();
+    }
+}
+
+void cliqueCatalogo(int x, int y)
+{
+    int bloco, espaco;
+
+    y = alturaDaTela(y);
+    bloco = blocoDoCatalogoEm(x, y);
+    if (bloco >= 0) {
+        jogador.barra[jogador.itemSelecionado] = tiposCatalogo[bloco];
+        ui.tituloSujo = 1;
+        return;
+    }
+    espaco = espacoDaBarraEm(x, y);
+    if (espaco >= 0) {
+        jogador.itemSelecionado = espaco;
+        ui.tituloSujo = 1;
+    }
+}
+
+static void desenhaCatalogo(void)
+{
+    int sobre = blocoDoCatalogoEm(mouseX, alturaDaTela(mouseY));
+    int i;
+
+    glColor3f(1.0f, 0.86f, 0.30f);
+    desenhaTextoCentralizado(FONTE_TITULO, janela.largura / 2.0f,
+                             janela.altura * 0.5f + 1.5f * LADO_CELULA + 2.0f * ESPACO_CELULA + 60.0f,
+                             "Catalogo");
+
+    glDisable(GL_TEXTURE_2D);
+    for (i = 0; i < NUM_CATALOGO; i++) {
+        float x0, y0;
+        limitesCelula(i, &x0, &y0);
+        if (i == sobre) glColor3f(1.0f, 0.85f, 0.20f);
+        else            glColor3f(0.35f, 0.35f, 0.35f);
+        retangulo(x0 - 2.0f, y0 - 2.0f, x0 + LADO_CELULA + 2.0f, y0 + LADO_CELULA + 2.0f);
+        glColor3f(0.08f, 0.08f, 0.10f);
+        retangulo(x0, y0, x0 + LADO_CELULA, y0 + LADO_CELULA);
+    }
+
+    /* limpa só a profundidade: os cubinhos não podem ser escondidos pela cena */
+    glClear(GL_DEPTH_BUFFER_BIT);
+    for (i = 0; i < NUM_CATALOGO; i++) {
+        float x0, y0;
+        limitesCelula(i, &x0, &y0);
+        desenhaIconeBloco3D(tiposCatalogo[i], x0, y0, LADO_CELULA);
+    }
+
+    if (sobre >= 0) {
+        float y0, x0;
+        limitesCelula(NUM_CATALOGO - 1, &x0, &y0);
+        glDisable(GL_TEXTURE_2D);
+        glColor3f(1.0f, 1.0f, 1.0f);
+        desenhaTextoCentralizado(FONTE, janela.largura / 2.0f, y0 - 28.0f,
+                                 nomeDoTipo(tiposCatalogo[sobre]));
+    }
+
+    desenhaBarraItens();
+    glDisable(GL_TEXTURE_2D);
+    glColor3f(0.82f, 0.82f, 0.86f);
+    desenhaTextoCentralizado(FONTE, janela.largura / 2.0f, janela.altura * 0.035f + 100.0f,
+                             "Clique num bloco para colocar no espaco escolhido. C ou ESC fecha");
+}
+
+/* ------------------------------------------------------------------ */
 /* Corações da vida, como no Minecraft: dez corações logo acima da    */
 /* barra, à esquerda, cada um valendo 2 pontos de VIDA_JOGADOR (20).  */
 /* Com vida ímpar, o último aparece pela metade. Cada coração é um    */
@@ -491,6 +637,7 @@ static void desenhaInstrucoes(void)
         { "I",                      "demonstracao de iluminacao" },
         { "  1 2 3 / F G / E",      "  luz / sombreamento / emissao" },
         { "K / H",                  "4 pedacos a frente / voltar ao inicio" },
+        { "C",                      "catalogo de blocos (monta a barra)" },
         { "ESC",                    "abrir pausa ou voltar" },
         { "Q (menu)",               "sair do jogo" }
     };
@@ -538,6 +685,9 @@ static void desenhaInformacoes(void)
 
 void movimentoInterface(int x, int y)
 {
+    mouseX = x;                             /* o destaque do catálogo lê daqui */
+    mouseY = y;
+    if (ui.estado == ESTADO_CATALOGO) glutPostRedisplay();
     if (ui.estado == ESTADO_MENU_PRINCIPAL ||
         ui.estado == ESTADO_PAUSADO ||
         ui.estado == ESTADO_INSTRUCOES) {
@@ -570,6 +720,11 @@ void desenhaInterface(void)
 
     if (ui.estado == ESTADO_INSTRUCOES) {
         desenhaInstrucoes();
+        return;
+    }
+
+    if (ui.estado == ESTADO_CATALOGO) {
+        desenhaCatalogo();
         return;
     }
 

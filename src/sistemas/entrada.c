@@ -128,8 +128,22 @@ void teclado(unsigned char tecla, int x, int y)
         return;
     }
 
+    if (ui.estado == ESTADO_CATALOGO) {
+        /* o catálogo congela o mundo como a pausa: atualiza() não simula
+           fora de ESTADO_JOGANDO, e as teclas soltas continuam sendo
+           lidas por tecladoSolto, então nada fica "preso" ao fechar */
+        if (tecla == 27 || tolower(tecla) == 'c') fechaMenu();
+        else if (tecla >= '1' && tecla <= '9') {
+            jogador.itemSelecionado = tecla - '1';
+            ui.tituloSujo = 1;
+        }
+        glutPostRedisplay();
+        return;
+    }
+
     switch (tolower(tecla)) {               /* evento: para as ações discretas */
-        case 27:  abreMenu(); break;        /* ESC: menu de pausa */
+        case 27:  abreMenu(); break;
+        case 'c': abreCatalogo(); break;    /* semana 10: catálogo de blocos */        /* ESC: menu de pausa */
         case '1': case '2': case '3': case '4': case '5':
         case '6': case '7': case '8': case '9':
             if (demo.ativa && tecla <= '3') {  /* na demonstração: luz */
@@ -328,6 +342,12 @@ void cliqueMouse(int botao, int estado, int x, int y)
                 }
             }
         }
+        return;
+    }
+
+    if (ui.estado == ESTADO_CATALOGO) {
+        if (botao == GLUT_LEFT_BUTTON) cliqueCatalogo(x, y);
+        glutPostRedisplay();
         return;
     }
 
