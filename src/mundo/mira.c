@@ -2,6 +2,7 @@
 #include "mundo/mira.h"
 #include "mundo/mundo.h"
 #include "mundo/corpo.h"
+#include "mundo/cerca.h"
 #include "entidades/jogador.h"
 #include "render/camera.h"
 #include "entidades/itens.h"
@@ -38,12 +39,44 @@ Mira mira = { {0, 0, 0, 0, 0, 0, 0, 0.0f}, -1 };
 /* atingida (a que se quebra) e a célula visitada logo antes dela, vazia */
 /* e encostada na face atingida (onde se coloca): sem calcular qual   */
 /* face foi atingida. Células fora da matriz são só atravessadas.     */
+/*                                                                    */
+/* A cerca é a exceção: a célula dela não é um cubo cheio. Ao entrar  */
+/* numa célula de cerca, o raio é testado contra as caixas do formato */
+/* (poste e travessas, com 1 bloco de altura, mesmo que a colisão     */
+/* barre em 1,5). Se passa pelo vão, a célula é só atravessada e o    */
+/* laço segue; "a célula visitada antes" continua sendo a da cerca.   */
 /* ------------------------------------------------------------------ */
 
 /* A água não é alvo: o raio passa por ela, como no Minecraft */
 int blocoSelecionavel(int tipo)
 {
     return tipo != VAZIO && tipo != AGUA;
+}
+
+/* Testa o raio contra as caixas da cerca da célula (x, y, z). Devolve 1
+   e o menor t de entrada, dentro de [inicio, fim], se alguma for atingida.
+   Sem alocação: no máximo MAX_CAIXAS_CERCA caixas, em vetor fixo. */
+static int raioAcertaCerca(int x, int y, int z, float ox, float oy, float oz,
+                           float dx, float dy, float dz, float inicio, float fim,
+                           float *entrada)
+{
+    CaixaCerca caixas[MAX_CAIXAS_CERCA];
+    int n = caixasDeColisaoDaCerca(ligacoesDaCerca(x, y, z), 1.0f, caixas);
+    int i, achou = 0;
+
+    for (i = 0; i < n; i++) {
+        float minimo[3], maximo[3], t;
+
+        minimo[0] = x + caixas[i].min[0];  maximo[0] = x + caixas[i].max[0];
+        minimo[1] = y + caixas[i].min[1];  maximo[1] = y + caixas[i].max[1];
+        minimo[2] = z + caixas[i].min[2];  maximo[2] = z + caixas[i].max[2];
+        if (raioContraCaixa(ox, oy, oz, dx, dy, dz, minimo, maximo, &t) &&
+            t >= inicio && t <= fim && (!achou || t < *entrada)) {
+            *entrada = t;
+            achou = 1;
+        }
+    }
+    return achou;
 }
 
 int percursoEmGrade(float ox, float oy, float oz, float dx, float dy, float dz,
@@ -74,12 +107,19 @@ int percursoEmGrade(float ox, float oy, float oz, float dx, float dy, float dz,
 
         if (t > fim) return 0;              /* passou do alcance */
 
-        if (t >= inicio && dentroDoMundo(x, y, z) &&
-            blocoSelecionavel(blocoNoMundo(x, y, z))) {
+        if (dentroDoMundo(x, y, z) && blocoSelecionavel(blocoNoMundo(x, y, z))) {
+            float entrada = t;              /* cubo cheio: entra na fronteira */
+
+            if (blocoNoMundo(x, y, z) == CERCA) {
+                if (!raioAcertaCerca(x, y, z, ox, oy, oz, dx, dy, dz, inicio, fim, &entrada))
+                    continue;               /* passou pelo vão */
+            } else if (t < inicio) {
+                continue;
+            }
             resultado->acertou = 1;
             resultado->x = x;  resultado->y = y;  resultado->z = z;
             resultado->ax = ax; resultado->ay = ay; resultado->az = az;
-            resultado->distancia = t;
+            resultado->distancia = entrada;
             return 1;
         }
     }
@@ -158,6 +198,8 @@ void atualizaMira(void)
 /* FOLGA_CONTORNO maior que o bloco em todos os lados: linhas         */
 /* exatamente sobre as faces empatariam com elas no buffer de         */
 /* profundidade e piscariam. Desenhado depois de toda a cena.         */
+/* Na cerca o contorno acompanha o formato: as 12 arestas de cada     */
+/* caixa de mira (as mesmas da seleção), com a mesma folga.           */
 /* ------------------------------------------------------------------ */
 
 static const int arestasDoCubo[12][2][3] = {
@@ -166,10 +208,23 @@ static const int arestasDoCubo[12][2][3] = {
     { {0,0,0}, {0,0,1} }, { {1,0,0}, {1,0,1} }, { {0,1,0}, {0,1,1} }, { {1,1,0}, {1,1,1} },
 };
 
+/* Arestas de uma caixa de (minimo) a (maximo), em coordenadas do mundo,
+   já engordada pela folga. Chamada dentro de glBegin(GL_LINES). */
+static void arestasDaCaixa(const float minimo[3], const float maximo[3])
+{
+    int i, k;
+
+    for (i = 0; i < 12; i++)
+        for (k = 0; k < 2; k++) {
+            const int *c = arestasDoCubo[i][k];
+            glVertex3f(c[0] ? maximo[0] + FOLGA_CONTORNO : minimo[0] - FOLGA_CONTORNO,
+                       c[1] ? maximo[1] + FOLGA_CONTORNO : minimo[1] - FOLGA_CONTORNO,
+                       c[2] ? maximo[2] + FOLGA_CONTORNO : minimo[2] - FOLGA_CONTORNO);
+        }
+}
+
 void desenhaContorno(void)
 {
-    int i;
-
     if (!mira.alvo.acertou || mira.inimigoMirado >= 0) return;    /* nada a destacar */
 
     glDisable(GL_TEXTURE_2D);
@@ -178,20 +233,28 @@ void desenhaContorno(void)
     glLineWidth(2.0f);
     glColor3f(0.0f, 0.0f, 0.0f);
 
-    glPushMatrix();
-    glTranslatef(mira.alvo.x - FOLGA_CONTORNO, mira.alvo.y - FOLGA_CONTORNO,
-                 mira.alvo.z - FOLGA_CONTORNO);
-    glScalef(1.0f + 2.0f * FOLGA_CONTORNO, 1.0f + 2.0f * FOLGA_CONTORNO,
-             1.0f + 2.0f * FOLGA_CONTORNO);
     glBegin(GL_LINES);
-    for (i = 0; i < 12; i++) {
-        glVertex3f((float)arestasDoCubo[i][0][0], (float)arestasDoCubo[i][0][1],
-                   (float)arestasDoCubo[i][0][2]);
-        glVertex3f((float)arestasDoCubo[i][1][0], (float)arestasDoCubo[i][1][1],
-                   (float)arestasDoCubo[i][1][2]);
+    if (blocoNoMundo(mira.alvo.x, mira.alvo.y, mira.alvo.z) == CERCA) {
+        CaixaCerca caixas[MAX_CAIXAS_CERCA];
+        int n = caixasDeColisaoDaCerca(ligacoesDaCerca(mira.alvo.x, mira.alvo.y, mira.alvo.z),
+                                       1.0f, caixas);
+        int i;
+
+        for (i = 0; i < n; i++) {
+            float minimo[3] = { mira.alvo.x + caixas[i].min[0], mira.alvo.y + caixas[i].min[1],
+                                mira.alvo.z + caixas[i].min[2] };
+            float maximo[3] = { mira.alvo.x + caixas[i].max[0], mira.alvo.y + caixas[i].max[1],
+                                mira.alvo.z + caixas[i].max[2] };
+
+            arestasDaCaixa(minimo, maximo);
+        }
+    } else {
+        float minimo[3] = { (float)mira.alvo.x, (float)mira.alvo.y, (float)mira.alvo.z };
+        float maximo[3] = { mira.alvo.x + 1.0f, mira.alvo.y + 1.0f, mira.alvo.z + 1.0f };
+
+        arestasDaCaixa(minimo, maximo);
     }
     glEnd();
-    glPopMatrix();
 
     glEnable(GL_TEXTURE_2D);
 }
