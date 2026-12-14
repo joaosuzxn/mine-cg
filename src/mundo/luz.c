@@ -69,9 +69,6 @@ void corDaLuz(float nivel, float rgb[3])
     rgb[2] = k * COR_TOCHA_B;
 }
 
-/* A grade e as sementes ficam estáticas: 3 x 3 pedaços podem ter até 64 tochas cada */
-static int sementes[9 * MAX_TOCHAS_PEDACO][3];
-
 void calculaLuzDoPedaco(Pedaco *p)
 {
     Pedaco *viz[3][3];
@@ -94,16 +91,20 @@ void calculaLuzDoPedaco(Pedaco *p)
     luz.grade.x0 = x0;
     luz.grade.z0 = z0;
     for (gx = 0; gx < LADO_GRADE; gx++) {
-        int wx = x0 + gx;
+        /* pedaço e coluna local saem da posição na grade, sem pedacoDe: a grade
+           começa LUZ_TOCHA blocos antes do pedaço, então é só comparar com as bordas */
+        int ix = gx < LUZ_TOCHA ? 0 : (gx < LUZ_TOCHA + LADO_PEDACO ? 1 : 2);
+        int lx = gx - LUZ_TOCHA - (ix - 1) * LADO_PEDACO;
         for (gz = 0; gz < LADO_GRADE; gz++) {
-            int wz = z0 + gz;
-            Pedaco *q = viz[pedacoDe(wx) - p->px + 1][pedacoDe(wz) - p->pz + 1];
+            int iz = gz < LUZ_TOCHA ? 0 : (gz < LUZ_TOCHA + LADO_PEDACO ? 1 : 2);
+            int lz = gz - LUZ_TOCHA - (iz - 1) * LADO_PEDACO;
+            Pedaco *q = viz[ix][iz];
             if (!q) {                   /* fora do mundo gerado conta como opaco */
                 for (y = 0; y < ALTURA_MUNDO; y++) luz.grade.nivel[gx][y][gz] = LUZ_OPACO;
             } else {
                 for (y = 0; y < ALTURA_MUNDO; y++)
                     luz.grade.nivel[gx][y][gz] =
-                        blocoOpaco(q->blocos[localDe(wx)][y][localDe(wz)]) ? LUZ_OPACO : 0;
+                        blocoOpaco(q->blocos[lx][y][lz]) ? LUZ_OPACO : 0;
             }
         }
     }
@@ -117,11 +118,11 @@ void calculaLuzDoPedaco(Pedaco *p)
                 int sx = q->px * LADO_PEDACO + q->tochas[i][0] - x0;
                 int sz = q->pz * LADO_PEDACO + q->tochas[i][2] - z0;
                 if (sx < 0 || sx >= LADO_GRADE || sz < 0 || sz >= LADO_GRADE) continue;
-                sementes[n][0] = sx; sementes[n][1] = q->tochas[i][1]; sementes[n][2] = sz;
+                luz.sementes[n][0] = sx; luz.sementes[n][1] = q->tochas[i][1]; luz.sementes[n][2] = sz;
                 n++;
             }
         }
-    inundaGrade(&luz.grade, (const int (*)[3])sementes, n, luz.fila);
+    inundaGrade(&luz.grade, (const int (*)[3])luz.sementes, n, luz.fila);
 
     for (gx = 0; gx < LADO_PEDACO; gx++)
         for (y = 0; y < ALTURA_MUNDO; y++)

@@ -17,6 +17,7 @@ typedef struct {
 typedef struct {
     GradeLuz grade;
     int fila[LADO_GRADE * ALTURA_MUNDO * LADO_GRADE];   /* cobre a grade inteira */
+    int sementes[9 * MAX_TOCHAS_PEDACO][3];             /* 3 x 3 pedaços, até MAX_TOCHAS_PEDACO tochas cada */
     int ativa;          /* 1 só enquanto se grava (ou desenha) um pedaço com temLuz */
     int origem[3];      /* célula do mundo de um vértice = origem + floorf(posição passada) */
 } Luz;
