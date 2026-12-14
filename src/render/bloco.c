@@ -96,10 +96,11 @@ int passadaDoBloco(int tipo)
 
 /* 1 se o bloco esconde por completo o que está atrás dele. A cerca é
    desenhada na passada opaca (madeira cheia), mas é a exceção: poste e
-   travessas deixam vãos, então ela não esconde a face do vizinho. */
+   travessas deixam vãos, então ela não esconde a face do vizinho.
+   A tocha é um palito: também não esconde nada e deixa a luz passar. */
 int blocoOpaco(int tipo)
 {
-    if (tipo == CERCA) return 0;
+    if (tipo == CERCA || (tipo >= TOCHA && tipo <= TOCHA_OESTE)) return 0;
     return tipo != VAZIO && passadaDoBloco(tipo) == PASSADA_OPACA;
 }
 

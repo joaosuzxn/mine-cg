@@ -233,7 +233,21 @@
 #define CHAPEU_COGUMELO  27
 #define CAULE_COGUMELO   28
 #define CERCA            29 /* opaca, madeira cheia; formato em mundo/cerca (poste + travessas) */
-#define NUM_TIPOS    30 /* tamanho dos vetores indexados pelo tipo */
+/* Tocha (mundo/tocha): TOCHA está no chão; as quatro de parede apontam
+   para o lado oposto ao bloco que as segura (NORTE aponta para z - 1). */
+#define TOCHA        30 /* em pé, sobre o bloco de baixo */
+#define TOCHA_NORTE  31 /* aponta para z - 1, presa ao bloco de z + 1 */
+#define TOCHA_SUL    32 /* aponta para z + 1 */
+#define TOCHA_LESTE  33 /* aponta para x + 1 */
+#define TOCHA_OESTE  34 /* aponta para x - 1 */
+#define NUM_TIPOS    35 /* tamanho dos vetores indexados pelo tipo */
+
+/* Luz: nível 0 a 15 por célula; a tocha emite LUZ_TOCHA. Abaixo de
+   LUZ_SEM_ZUMBI não nasce zumbi; LUZ_OPACO marca o bloco que barra a luz. */
+#define LUZ_TOCHA         14
+#define LUZ_SEM_ZUMBI     8
+#define LUZ_OPACO         255
+#define MAX_TOCHAS_PEDACO 64
 
 /* Formato da cerca (ver mundo/cerca.c), em fração do bloco: o poste
    ocupa o miolo, as travessas são mais finas e saem dele até a borda. */
@@ -340,6 +354,7 @@
 #define CEL_CHAPEU      14      /* topo e lados do cogumelo: vermelho com pintas */
 #define CEL_CAULE       15
 #define CEL_CERCA       16      /* tábuas de madeira cheia (sem magenta); o formato vem da geometria */
+#define CEL_TOCHA       17      /* palito de madeira com a ponta acesa */
 #define SEM_TEXTURA     (-1)    /* nuvem e personagem: cor sólida */
 /* As 6 faces de um bloco, uma por bit, para dizer quais desenhar:
    FACE_TOPO | FACE_BASE são só o topo e a base */

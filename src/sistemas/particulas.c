@@ -69,6 +69,8 @@ void corBloco(int t, float *r, float *g, float *b)
         case CHAPEU_COGUMELO: *r = .69f; *g = .12f; *b = .12f; break;
         case CAULE_COGUMELO:  *r = .84f; *g = .80f; *b = .71f; break;
         case CERCA:           *r = .59f; *g = .43f; *b = .24f; break;
+        case TOCHA: case TOCHA_NORTE: case TOCHA_SUL: case TOCHA_LESTE: case TOCHA_OESTE:
+                              *r = .53f; *g = .35f; *b = .21f; break;  /* madeira */
         default:     *r = .53f; *g = .37f; *b = .25f;  /* terra */
     }
 }

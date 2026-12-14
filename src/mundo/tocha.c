@@ -1,0 +1,76 @@
+/* tocha.c — regras da tocha: que tipo colocar em cada face, qual célula a
+   segura, o que pode segurá-la e a caixa usada pela mira e pelo contorno.
+   Só lógica pura: não lê o mundo (quem chama passa os tipos). */
+#include "jogo.h"
+#include "mundo/tocha.h"
+#include "render/bloco.h"
+
+/* 1 para a tocha de chão e para as quatro de parede */
+int ehTocha(int tipo)
+{
+    return tipo >= TOCHA && tipo <= TOCHA_OESTE;
+}
+
+/* (dx, dy, dz) = célula anterior do raio − célula atingida, ou seja, a
+   direção da face clicada. Em cima: tocha em pé. Nos lados: tocha de
+   parede apontando para fora. Embaixo não cabe tocha: devolve VAZIO. */
+int tochaDaFace(int dx, int dy, int dz)
+{
+    if (dy > 0) return TOCHA;
+    if (dy < 0) return VAZIO;
+    if (dx > 0) return TOCHA_LESTE;
+    if (dx < 0) return TOCHA_OESTE;
+    if (dz > 0) return TOCHA_SUL;
+    if (dz < 0) return TOCHA_NORTE;
+    return VAZIO;
+}
+
+/* A célula que segura a tocha em (x, y, z): a de baixo, ou a do lado
+   oposto ao que a tocha aponta */
+void apoioDaTocha(int tipo, int x, int y, int z, int *ax, int *ay, int *az)
+{
+    *ax = x; *ay = y; *az = z;
+    switch (tipo) {
+        case TOCHA_NORTE: *az = z + 1; break;
+        case TOCHA_SUL:   *az = z - 1; break;
+        case TOCHA_LESTE: *ax = x - 1; break;
+        case TOCHA_OESTE: *ax = x + 1; break;
+        default:          *ay = y - 1; break;
+    }
+}
+
+/* No chão, vale bloco opaco ou a cerca (o poste a segura); na parede,
+   só bloco opaco */
+int apoioAceitaTocha(int tipoApoio, int tipoTocha)
+{
+    if (blocoOpaco(tipoApoio)) return 1;
+    return tipoTocha == TOCHA && tipoApoio == CERCA;
+}
+
+/* Caixa de mira e de contorno, relativa à célula. No chão, o palito
+   (6/16 a 10/16, até 10/16 de altura). Na parede, uma caixa que envolve o
+   palito inclinado e encosta na face do apoio; as medidas finas ficam
+   para o desenho. Escrita para o leste e espelhada nas outras. */
+void caixaDaTocha(int tipo, CaixaCerca *c)
+{
+    /* leste: o apoio está em x - 1, então a caixa encosta em x = 0 */
+    float l0 = 0.0f, l1 = 5.0f / 16, a0 = 3.0f / 16, a1 = 13.0f / 16;
+    float p0 = 6.0f / 16, p1 = 10.0f / 16;
+
+    switch (tipo) {
+        case TOCHA_LESTE:
+            c->min[0] = l0; c->max[0] = l1; c->min[2] = p0; c->max[2] = p1; break;
+        case TOCHA_OESTE:
+            c->min[0] = 1 - l1; c->max[0] = 1 - l0; c->min[2] = p0; c->max[2] = p1; break;
+        case TOCHA_SUL:
+            c->min[2] = l0; c->max[2] = l1; c->min[0] = p0; c->max[0] = p1; break;
+        case TOCHA_NORTE:
+            c->min[2] = 1 - l1; c->max[2] = 1 - l0; c->min[0] = p0; c->max[0] = p1; break;
+        default:    /* TOCHA: em pé no meio da célula */
+            c->min[0] = c->min[2] = 6.0f / 16;
+            c->max[0] = c->max[2] = 10.0f / 16;
+            c->min[1] = 0.0f; c->max[1] = 10.0f / 16;
+            return;
+    }
+    c->min[1] = a0; c->max[1] = a1;
+}

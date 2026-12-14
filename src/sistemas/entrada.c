@@ -52,11 +52,11 @@ static int materialDeApoio(void)
     int t = blocoNoMundo(x, y, z), a, b;
     float meia = LARGURA_JOGADOR * .5f;
 
-    if (t != VAZIO && t != AGUA && t != PLANTA) return t;
+    if (t != VAZIO && t != AGUA && t != PLANTA && !(t >= TOCHA && t <= TOCHA_OESTE)) return t;
     for (a = (int)floorf(jogador.corpo.x - meia); a <= (int)floorf(jogador.corpo.x + meia - .001f); a++)
         for (b = (int)floorf(jogador.corpo.z - meia); b <= (int)floorf(jogador.corpo.z + meia - .001f); b++) {
             t = blocoNoMundo(a, y, b);
-            if (t != VAZIO && t != AGUA && t != PLANTA) return t;
+            if (t != VAZIO && t != AGUA && t != PLANTA && !(t >= TOCHA && t <= TOCHA_OESTE)) return t;
         }
     /* a cerca tem 1,5 de altura: os pés podem estar sobre ela, meia célula
        acima do topo da célula de baixo */

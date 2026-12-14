@@ -29,7 +29,8 @@ int cercaLigaCom(int tipo)
     if (tipo == CERCA) return 1;
     if (tipo <= VAZIO || tipo >= NUM_TIPOS) return 0;
     if (tipo == AGUA || tipo == VIDRO || tipo == FOLHA ||
-        tipo == PLANTA || tipo == NUVEM) return 0;
+        tipo == PLANTA || tipo == NUVEM ||
+        (tipo >= TOCHA && tipo <= TOCHA_OESTE)) return 0;
     return 1;
 }
 

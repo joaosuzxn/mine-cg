@@ -28,7 +28,8 @@ int blocoSolido(int x, int y, int z)
     if (!pedacoEm(pedacoDe(x), pedacoDe(z))) return 1;  /* não gerado */
 
     tipo = blocoNoMundo(x, y, z);
-    return tipo != VAZIO && tipo != AGUA && tipo != PLANTA;
+    return tipo != VAZIO && tipo != AGUA && tipo != PLANTA &&
+           !(tipo >= TOCHA && tipo <= TOCHA_OESTE);   /* a tocha se atravessa */
 }
 
 /* ------------------------------------------------------------------ */

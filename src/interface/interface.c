@@ -805,6 +805,7 @@ const char *nomeDoTipo(int tipo)
         case CHAPEU_COGUMELO:  return "Chapeu de cogumelo";
         case CAULE_COGUMELO:   return "Caule de cogumelo";
         case CERCA:            return "Cerca";
+        case TOCHA:            return "Tocha";
         default:     return "?";
     }
 }

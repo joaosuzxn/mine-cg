@@ -100,6 +100,7 @@ static const char *materialSom(int tipo)
         case PEDRA: case MINERIO_DIAMANTE: case TERRACOTA: case OBSIDIANA:
             return "pedra";
         case TRONCO: case CAULE_COGUMELO: case CHAPEU_COGUMELO: case CERCA:
+        case TOCHA: case TOCHA_NORTE: case TOCHA_SUL: case TOCHA_LESTE: case TOCHA_OESTE:
             return "madeira";
         case AREIA:  return "areia";
         case NEVE:   return "neve";
