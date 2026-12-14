@@ -270,6 +270,7 @@ void s11_update(float dt, float x, float y, float z, float cx, float cy, float c
         emitir(S11_FUMACA, fx, fy + .45f, fz, 1, .44f, .45f, .47f);
         if (s11rand() > .48f) emitir(S11_FAISCA, fx, fy + .4f, fz, 1, 1.f, .57f, .12f);
     }
+    fumacaDasTochas(dt);        /* as tochas por perto, também sem áudio */
 
     atualizaParticulas(dt, gravidade);
 }

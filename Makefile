@@ -44,7 +44,7 @@ OBJETOS = $(patsubst src/%.c,$(BUILD)/obj/%.o,$(FONTES)) $(RECURSO)
 
 # Commit com o mine.c original, referência do check-funcoes
 BASE ?= c8e467b
-FUNCOES_NOVAS     ?= moveCorpo atualizaParticulas cogumeloEm alturaDaTela limitesCelula blocoDoCatalogoEm espacoDaBarraEm abreCatalogo cliqueCatalogo desenhaCatalogo cercaLigaCom ligacoesDaCerca caixasDeDesenhoDaCerca caixasDeColisaoDaCerca poeCaixa braco ehCerca topoDaCercaTocada topoDeApoio raioAcertaCerca arestasDaCaixa facesDaCerca recuoDaCamera ehTocha tochaDaFace apoioDaTocha apoioAceitaTocha caixaDaTocha facesDaTocha soltaTochasSemApoio raioAcertaTocha inundaGrade mediaDoCanto calculaLuzDoPedaco sujaLuzEmVolta atualizaLuz nivelDeLuz nivelBrutoDeLuz corDaLuz ligaLuzDasTochas desligaLuzDasTochas tipoTexturizado corDoVertice corDaCelula
+FUNCOES_NOVAS     ?= fumacaDasTochas moveCorpo atualizaParticulas cogumeloEm alturaDaTela limitesCelula blocoDoCatalogoEm espacoDaBarraEm abreCatalogo cliqueCatalogo desenhaCatalogo cercaLigaCom ligacoesDaCerca caixasDeDesenhoDaCerca caixasDeColisaoDaCerca poeCaixa braco ehCerca topoDaCercaTocada topoDeApoio raioAcertaCerca arestasDaCaixa facesDaCerca recuoDaCamera ehTocha tochaDaFace apoioDaTocha apoioAceitaTocha caixaDaTocha facesDaTocha soltaTochasSemApoio raioAcertaTocha inundaGrade mediaDoCanto calculaLuzDoPedaco sujaLuzEmVolta atualizaLuz nivelDeLuz nivelBrutoDeLuz corDaLuz ligaLuzDasTochas desligaLuzDasTochas tipoTexturizado corDoVertice corDaCelula
 FUNCOES_REMOVIDAS ?=
 
 # Variantes que têm de compilar sem aviso: "nome=macros" (separa no primeiro =)

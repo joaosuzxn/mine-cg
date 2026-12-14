@@ -30,6 +30,7 @@ float s11rand(void);
 void emitir(int tipo, float x, float y, float z, int n, float r, float g, float b);
 void corBloco(int t, float *r, float *g, float *b);
 void atualizaParticulas(float dt, float gravidade);
+void fumacaDasTochas(float dt);
 int  s11_count(void);
 void s11_draw_opacas(void);
 int  s11_posicao_transparente(int i, float *x, float *y, float *z);

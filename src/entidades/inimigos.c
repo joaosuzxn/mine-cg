@@ -1,6 +1,8 @@
 #include "jogo.h"
 #include "entidades/inimigos.h"
 #include "mundo/mundo.h"
+#include "mundo/luz.h"
+#include "mundo/tocha.h"
 #include "mundo/corpo.h"
 #include "entidades/jogador.h"
 #include "entidades/itens.h"
@@ -157,9 +159,13 @@ static int chaoParaSurgir(int x, int z)
         int tipo = blocoNoMundo(x, y, z);
 
         if (tipo == VAZIO || tipo == NUVEM) continue;
+        if (ehTocha(tipo)) return -1;        /* tocha no topo: a coluna é dela */
         if (tipo == AGUA || tipo == FOLHA || tipo == TRONCO || tipo == VIDRO ||
             tipo == CHAPEU_COGUMELO || tipo == CAULE_COGUMELO || tipo == CERCA)
             return -1;
+        /* a luz da tocha espanta: com nível >= LUZ_SEM_ZUMBI no ar acima do
+           chão, nada nasce (nivelDeLuz é 0 onde não há tocha por perto) */
+        if (nivelDeLuz(x, y + 1, z) >= LUZ_SEM_ZUMBI) return -1;
         return caixaLivre(x + 0.5f, (float)(y + 1), z + 0.5f,
                           LARGURA_INIMIGO, ALTURA_INIMIGO) ? y + 1 : -1;
     }

@@ -254,6 +254,12 @@
 #define COR_TOCHA_R       1.0f
 #define COR_TOCHA_G       0.78f
 #define COR_TOCHA_B       0.45f
+/* Fumaça das tochas: só as que estão a até RAIO_FUMACA_TOCHA do jogador, e
+   cada uma solta em média TAXA_FUMACA_TOCHA fumaças por segundo (uma a cada
+   0,5 s); FAISCA_TOCHA é a chance de vir uma faísca junto */
+#define RAIO_FUMACA_TOCHA 16.0f
+#define TAXA_FUMACA_TOCHA 2.0f
+#define FAISCA_TOCHA      0.35f
 
 /* Formato da cerca (ver mundo/cerca.c), em fração do bloco: o poste
    ocupa o miolo, as travessas são mais finas e saem dele até a borda. */

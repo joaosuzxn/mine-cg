@@ -1,6 +1,9 @@
 #include "jogo.h"
 #include "render/render.h"
 #include "sistemas/particulas.h"
+#include "mundo/mundo.h"
+#include "mundo/tocha.h"
+#include "entidades/jogador.h"
 
 /* ================================================================== */
 /* PARTÍCULAS (semana 11)                                             */
@@ -72,6 +75,49 @@ void corBloco(int t, float *r, float *g, float *b)
         case TOCHA: case TOCHA_NORTE: case TOCHA_SUL: case TOCHA_LESTE: case TOCHA_OESTE:
                               *r = .53f; *g = .35f; *b = .21f; break;  /* madeira */
         default:     *r = .53f; *g = .37f; *b = .25f;  /* terra */
+    }
+}
+
+/* Fumaça e faísca na ponta das tochas por perto. Sem acumulador por tocha:
+   a cada quadro cada tocha sorteia com chance dt * TAXA_FUMACA_TOCHA, o que dá
+   a mesma média sem guardar estado (e sem vetor que cresça). A taxa é baixa
+   para não esgotar o vetor fixo, que a fogueira e os blocos quebrados usam. */
+void fumacaDasTochas(float dt)
+{
+    int i, k;
+    float chance = dt * TAXA_FUMACA_TOCHA;
+    float raio2 = RAIO_FUMACA_TOCHA * RAIO_FUMACA_TOCHA;
+
+    for (i = 0; i < MAX_PEDACOS; i++) {
+        const Pedaco *p = &mundo.pedacos[i];
+        if (!p->ativo) continue;
+        for (k = 0; k < p->numTochas && k < MAX_TOCHAS_PEDACO; k++) {
+            int x = p->px * LADO_PEDACO + p->tochas[k][0];
+            int y = p->tochas[k][1];
+            int z = p->pz * LADO_PEDACO + p->tochas[k][2];
+            int tipo = blocoNoMundo(x, y, z);
+            float tx = x + 0.5f, ty, tz = z + 0.5f, dx, dy, dz;
+
+            if (!ehTocha(tipo)) continue;
+            if (tipo == TOCHA) ty = y + TOCHA_ALTURA;
+            else {
+                /* a ponta inclinada (a mesma conta de facesDaTocha): o desvio
+                   em x do palito de LESTE, girado para as outras direções */
+                float desvio = TOCHA_MEIO_LADO * TOCHA_COS + TOCHA_ALTURA * TOCHA_SEN - 0.5f;
+                ty = y + TOCHA_BASE_PAREDE + TOCHA_ALTURA * TOCHA_COS;
+                switch (tipo) {
+                    case TOCHA_LESTE: tx += desvio; break;
+                    case TOCHA_OESTE: tx -= desvio; break;
+                    case TOCHA_SUL:   tz += desvio; break;
+                    default:          tz -= desvio; break;   /* TOCHA_NORTE */
+                }
+            }
+            dx = tx - jogador.corpo.x; dy = ty - jogador.corpo.y; dz = tz - jogador.corpo.z;
+            if (dx * dx + dy * dy + dz * dz > raio2) continue;
+            if (s11rand() >= chance) continue;
+            emitir(S11_FUMACA, tx, ty, tz, 1, .44f, .45f, .47f);
+            if (s11rand() < FAISCA_TOCHA) emitir(S11_FAISCA, tx, ty, tz, 1, 1.f, .57f, .12f);
+        }
     }
 }
 
