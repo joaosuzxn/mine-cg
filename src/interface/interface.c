@@ -416,7 +416,7 @@ static void desenhaBarraItens(void)
 
 /* ------------------------------------------------------------------ */
 /* Catálogo de blocos (tecla C): o mundo congela ao fundo, escurecido  */
-/* como na pausa, e uma grade mostra os 15 blocos colocáveis. Clicar   */
+/* como na pausa, e uma grade mostra os 16 blocos colocáveis. Clicar   */
 /* num bloco o põe no espaço escolhido da barra; clicar num espaço da  */
 /* barra escolhe aquele espaço. Tudo é recalculado da janela a cada    */
 /* quadro, então centraliza sozinho ao redimensionar.                  */

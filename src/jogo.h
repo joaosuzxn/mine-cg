@@ -46,6 +46,9 @@
  *             mundo dividido em pedaços de 16 x 16 colunas, gerados e
  *             descartados conforme o personagem anda, com as alterações
  *             do jogador guardadas à parte
+ *   Tocha e luz por bloco: tocha no chão e na parede; níveis de luz
+ *             por bloco, espalhados por inundação em largura numa grade
+ *             e gravados na cor dos vértices como emissão
  *
  * Cenário: um mundo sem borda, gerado a partir de uma semente, com
  * colinas, picos nevados, lagos, praias, árvores e flores. Perto do ponto

@@ -26,6 +26,8 @@ Todo `.c` de `src/` começa incluindo `jogo.h`. Cada módulo mora na pasta do se
 | `entidades/jogador.c` | `Jogador jogador`: corpo, vida, barra de itens e caminhada. Posição e vida do personagem, `moveJogador`, reaparecer, personagem articulado | 5 |
 | `render/camera.c` | `Camera camera` e `Janela janela`. Projeção, olhar, primeira e terceira pessoa, janela | 1 a 5 |
 | `render/ceu.c` | `Ceu ceu`: relógio do dia, cores e texturas dos astros. Ciclo de dia e noite, domo celeste, sol, lua, neblina, luz do dia, `ehNoite` | 8 |
+| `mundo/tocha.c` | Formato da tocha: em pé no chão ou inclinada na parede, com o bloco que a apoia, as caixas de desenho e mira | 5, 9 |
+| `mundo/luz.c` | Luz por bloco: inundação em largura numa grade, nível de cada bloco por pedaço, média nos cantos e cor por vértice | iluminação, 12 |
 | `mundo/mira.c` | `Mira mira`: alvo do quadro e inimigo mirado. Raio da mira por percurso em grade, contorno, quebrar e colocar blocos | 9 |
 | `entidades/itens.c` | `Itens itens`: lista de itens soltos. Itens soltos que caem e são recolhidos | 9 |
 | `entidades/inimigos.c` | `Inimigos inimigos`: lista de zumbis e temporizadores. Zumbis: surgir, perseguir, dano e combate | 9 |
@@ -47,7 +49,8 @@ Para acrescentar algo novo: um módulo novo é um `.c` e um `.h` na pasta do seu
 - Um mundo sem borda, gerado a partir de uma semente: colinas, picos nevados, lagos, praias, árvores, árvores de cogumelo, flores e, nas camadas mais fundas, minério de diamante.
 - Perto do início, uma casinha de vidro, uma fogueira animada, duas nuvens e itens soltos para recolher.
 - Um personagem no estilo do Minecraft, com gravidade e pulo, que quebra e coloca blocos.
-- Um catálogo de 15 blocos (tecla C) para montar a barra de itens, com os seis blocos novos: minério de diamante, terracota, obsidiana, chapéu e caule de cogumelo e cerca (poste e travessas que se ligam aos blocos vizinhos; barra como um bloco e meio e não se pula).
+- Um catálogo de 16 blocos (tecla C) para montar a barra de itens, com os blocos novos: minério de diamante, terracota, obsidiana, chapéu e caule de cogumelo, cerca (poste e travessas que se ligam aos blocos vizinhos; barra como um bloco e meio e não se pula) e tocha.
+- Tocha que emite luz: clique com o botão direito no topo de um bloco e ela fica em pé; na lateral, fica presa na parede, inclinada; no teto não cabe. A luz se espalha pelo ar até uns blocos de distância e para em parede, sem atravessá-la. Zumbi não nasce onde a luz da tocha chega. Vidro e água não recebem a luz da tocha.
 - Ciclo de dia e noite com céu em domo, sol, lua, neblina e iluminação com materiais.
 - Zumbis que surgem à noite, perseguem e causam dano.
 - Sons de quebrar, colocar, pular, recolher, atacar e levar dano; passos conforme o material; fogo e água que soam da posição deles; ambiente de dia e de noite.
@@ -67,6 +70,7 @@ Para acrescentar algo novo: um módulo novo é um `.c` e um `.h` na pasta do seu
 | 10 | Interface 2D: menus como estados do jogo, botões com o mouse, mira, barra com miniaturas 3D (montada pelo catálogo da tecla C), corações | `interface/interface.c`: `iniciaInterface`, `desenhaInterface`, `desenhaBarraItens`, `desenhaCatalogo`, `desenhaCoracoes` |
 | 11 | Áudio digital (miniaudio): sons de eventos com três variantes, passos por material, sons posicionais com atenuação pela distância, ouvinte na câmera; partículas em vetor fixo, desenhadas como billboards, na mesma fila ordenada do vidro e da fogueira | `sistemas/audio.c`: `s11_init`, `s11_update`, `tocarMaterial`; `sistemas/particulas.c`: `emitir`, `atualizaParticulas`; `sistemas/entrada.c`: `fonteDeAgua`; `render/render.c`: `desenhaBillboard`, `desenhaTransparentes` |
 | 12 | Geração procedural: semente, função de espalhamento no lugar do `rand`, ruído de valor com oitavas, mapa de altura, vegetação, pedaços de 16 × 16 colunas gerados e descartados, alterações do jogador guardadas à parte, display lists por pedaço | `mundo/geracao.c`: `espalha`, `ruidoValor`, `ruidoOitavas`, `alturaDoTerreno`; `mundo/mundo.c`: `geraPedaco`, `atualizaPedacos`, `registraAlteracao`, `cogumeloEm`; `render/render.c`: `gravaListas` |
+| Luz por bloco | Nível de luz de cada bloco por inundação em largura numa grade (barrada por bloco opaco); cor por vértice com a média dos quatro blocos do canto e Gouraud; somada à luz do pipeline fixo como emissão, por `glColorMaterial` | `mundo/luz.c`: `inundaGrade`, `calculaLuzDoPedaco`, `mediaDoCanto`, `corDaLuz`; `render/iluminacao.c`: `ligaLuzDasTochas`; `mundo/tocha.c`: `apoioDaTocha` |
 
 ## Dependências
 
