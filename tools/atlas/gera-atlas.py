@@ -76,7 +76,9 @@ def cerca():
 
 def tocha():
     # Só as colunas 7 e 8 e as linhas 6 a 15 chegam à tela (o palito é 2/16 x 10/16
-    # e a geometria recorta o resto); o magenta em volta fica de enfeite.
+    # e a geometria recorta o resto); o magenta em volta fica de enfeite. As
+    # colunas 6 e 9 e a linha 5 repetem as cores do palito, para o filtro da
+    # textura não misturar magenta na borda dele.
     # Linhas 6 a 9: chama (amarelo no miolo, laranja nas pontas); 10 a 15: cabo.
     g = vazia((255, 0, 255))
     r = random.Random(17)
@@ -87,6 +89,10 @@ def tocha():
     for y in range(10, 16):
         g[y][7] = tom((126, 90, 46), r.randint(-8, 6))
         g[y][8] = tom((98, 68, 34), r.randint(-8, 6))      # lado de sombra, mais escuro
+    for y in range(6, 16):
+        g[y][6] = g[y][7]; g[y][9] = g[y][8]                # folga dos lados
+    for x in range(6, 10):
+        g[5][x] = g[6][x]                                   # folga de cima
     return g
 
 def main():
