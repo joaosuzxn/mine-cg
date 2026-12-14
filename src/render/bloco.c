@@ -6,6 +6,8 @@
 #include "mundo/tocha.h"
 #include "render/render.h"
 #include "render/iluminacao.h"
+#include "mundo/luz.h"
+#include <math.h>
 
 /* ================================================================== */
 /* BLOCO                                                              */
@@ -232,11 +234,18 @@ static const float verticesDaFace[6][4][3] = {
 /* Estado de um tipo de bloco: material e textura. Separado das faces
    para que o desenho de um pedaço (gravaListas) troque de estado uma
    vez por TIPO, e não uma vez por bloco. */
+/* O tipo se desenha com textura (e não com cor sólida)? É o que decide se ele
+   entra no modo de luz das tochas, que só serve a quem tem textura. */
+int tipoTexturizado(int tipo)
+{
+    int tipoProcedural = render.usaTexturasProcedurais ? texturaDoBloco(tipo) : -1;
+    return (tipoProcedural >= 0) || (celulaDaFace(tipo, FACE_TOPO) != SEM_TEXTURA);
+}
+
 void estadoDoBloco(int tipo)
 {
     int tipoProcedural = render.usaTexturasProcedurais ? texturaDoBloco(tipo) : -1;
-    int texturizado = (tipoProcedural >= 0) ||
-                      (celulaDaFace(tipo, FACE_TOPO) != SEM_TEXTURA);
+    int texturizado = tipoTexturizado(tipo);
 
     aplicaMaterial(tipo);
     if (tipoProcedural >= 0) {
@@ -246,6 +255,40 @@ void estadoDoBloco(int tipo)
         glEnable(GL_TEXTURE_2D);
         glBindTexture(GL_TEXTURE_2D, render.atlas);
     } else glDisable(GL_TEXTURE_2D);
+}
+
+/* Cor da luz num vértice de face (só com luz.ativa). A face olha para a célula
+   de fora; o canto (c = 0 ou 1 em cada eixo) tem duas laterais nessa célula
+   de fora e uma diagonal, e mediaDoCanto faz a média das quatro. A célula de
+   quem se desenha é luz.origem + floorf(o): no agrupado o é a posição no
+   mundo, em blocoEm o fica 0 e a origem é o próprio bloco. */
+static void corDoVertice(int f, const float *c, float ox, float oy, float oz, float rgb[3])
+{
+    int cel[3] = { luz.origem[0] + (int)floorf(ox), luz.origem[1] + (int)floorf(oy),
+                   luz.origem[2] + (int)floorf(oz) };
+    int n[3] = { (int)normaisDaFace[f][0], (int)normaisDaFace[f][1], (int)normaisDaFace[f][2] };
+    int eixo = n[0] ? 0 : (n[1] ? 1 : 2);
+    int t1 = (eixo + 1) % 3, t2 = (eixo + 2) % 3;
+    int s1 = c[t1] > 0.5f ? 1 : -1, s2 = c[t2] > 0.5f ? 1 : -1;
+    int fx = cel[0] + n[0], fy = cel[1] + n[1], fz = cel[2] + n[2];   /* fora da face */
+    int p[3], q[3], d[3];
+    int a, b, cc, dd;
+
+    p[0] = fx; p[1] = fy; p[2] = fz; p[t1] += s1;
+    q[0] = fx; q[1] = fy; q[2] = fz; q[t2] += s2;
+    d[0] = fx; d[1] = fy; d[2] = fz; d[t1] += s1; d[t2] += s2;
+    a  = nivelBrutoDeLuz(fx, fy, fz);
+    b  = nivelBrutoDeLuz(p[0], p[1], p[2]);
+    cc = nivelBrutoDeLuz(q[0], q[1], q[2]);
+    dd = nivelBrutoDeLuz(d[0], d[1], d[2]);
+    corDaLuz(mediaDoCanto(a, b, cc, dd), rgb);
+}
+
+/* Cor única de uma célula (cerca e tocha, que não têm faces de cubo) */
+static void corDaCelula(float ox, float oy, float oz, float rgb[3])
+{
+    corDaLuz((float)nivelDeLuz(luz.origem[0] + (int)floorf(ox), luz.origem[1] + (int)floorf(oy),
+                               luz.origem[2] + (int)floorf(oz)), rgb);
 }
 
 /* As faces pedidas do cubo, deslocado de (ox, oy, oz). Só vértices:
@@ -274,8 +317,13 @@ void facesDoBloco(int tipo, float tom, int faces,
                 s[0]=s0; s[1]=s0+lado; s[2]=s0+lado; s[3]=s0;
                 t[0]=t0+lado; t[1]=t0+lado; t[2]=t0; t[3]=t0;
             }
-            glColor3f(1.0f, 1.0f, 1.0f);
+            if (!luz.ativa) glColor3f(1.0f, 1.0f, 1.0f);
             for (v = 0; v < 4; v++) {
+                if (luz.ativa) {            /* a cor é a emissão: luz por vértice */
+                    float rgb[3];
+                    corDoVertice(f, verticesDaFace[f][v], ox, oy, oz, rgb);
+                    glColor3f(rgb[0], rgb[1], rgb[2]);
+                }
                 glTexCoord2f(s[v], t[v]);
                 glVertex3f(ox + verticesDaFace[f][v][0], oy + verticesDaFace[f][v][1],
                            oz + verticesDaFace[f][v][2]);
@@ -311,7 +359,11 @@ void facesDaCerca(int ligacoes, float ox, float oy, float oz)
     if (tipoProcedural < 0)
         coordenadasDaCelula(CEL_CERCA, &s0, &t0, &lado);   /* atlas: só a célula da cerca */
 
-    glColor3f(1.0f, 1.0f, 1.0f);
+    if (luz.ativa) {                        /* uma cor só: a luz da própria célula */
+        float rgb[3];
+        corDaCelula(ox, oy, oz, rgb);
+        glColor3f(rgb[0], rgb[1], rgb[2]);
+    } else glColor3f(1.0f, 1.0f, 1.0f);
     for (i = 0; i < n; i++) {
         const CaixaCerca *c = &caixas[i];
 
@@ -368,7 +420,11 @@ void facesDaTocha(int tipo, float ox, float oy, float oz)
     int f, v;
 
     coordenadasDaCelula(CEL_TOCHA, &s0, &t0, &lado);
-    glColor3f(1.0f, 1.0f, 1.0f);
+    if (luz.ativa) {                        /* a tocha fica em 14 e brilha de noite */
+        float rgb[3];
+        corDaCelula(ox, oy, oz, rgb);
+        glColor3f(rgb[0], rgb[1], rgb[2]);
+    } else glColor3f(1.0f, 1.0f, 1.0f);
     for (f = 0; f < 6; f++) {
         float n[3], nx, ny;
         int e;
@@ -411,23 +467,24 @@ void facesDaTocha(int tipo, float ox, float oy, float oz)
 
 void desenhaBloco(int tipo, float tom, int faces)
 {
+    int comLuz;
+
     estadoDoBloco(tipo);
+    comLuz = luz.ativa && tipoTexturizado(tipo);    /* só no desenho do terreno sem listas */
+    if (comLuz) ligaLuzDasTochas();
 
     glBegin(GL_QUADS);
     if (ehTocha(tipo)) {                    /* fora do mundo: a tocha em pé  */
         facesDaTocha(TOCHA, 0.0f, 0.0f, 0.0f);   /* (barra, catálogo, item solto) */
-        glEnd();
-        return;
-    }
-    if (tipo == CERCA) {                    /* fora do mundo: sem vizinhos,   */
+    } else if (tipo == CERCA) {             /* fora do mundo: sem vizinhos,   */
         facesDaCerca(LIGA_LESTE | LIGA_OESTE, 0.0f, 0.0f, 0.0f);   /* um trecho reto */
-        glEnd();
-        return;
+    } else {
+        facesDoBloco(tipo, tom, faces, 0.0f, 0.0f, 0.0f);   /* a normal é estado
+                                                               corrente: vale para
+                                                               os 4 vértices */
     }
-    facesDoBloco(tipo, tom, faces, 0.0f, 0.0f, 0.0f);   /* a normal é estado
-                                                           corrente: vale para
-                                                           os 4 vértices */
     glEnd();
+    if (comLuz) desligaLuzDasTochas();
 }
 
 
@@ -457,17 +514,21 @@ void blocoEm(int tipo, int x, int y, int z)
 
     if (tipo == CERCA) {                    /* a cerca tem formato próprio e é */
         estadoDoBloco(tipo);                /* sempre desenhada, sem faces     */
-        glBegin(GL_QUADS);                  /* escondidas por vizinho          */
+        if (luz.ativa) ligaLuzDasTochas();  /* escondidas por vizinho          */
+        glBegin(GL_QUADS);
         facesDaCerca(ligacoesDaCerca(x, y, z), (float)x, (float)y, (float)z);
         glEnd();
+        if (luz.ativa) desligaLuzDasTochas();
         return;
     }
 
     if (ehTocha(tipo)) {                    /* como a cerca: formato próprio, */
         estadoDoBloco(tipo);                /* sempre desenhada               */
+        if (luz.ativa) ligaLuzDasTochas();
         glBegin(GL_QUADS);
         facesDaTocha(tipo, (float)x, (float)y, (float)z);
         glEnd();
+        if (luz.ativa) desligaLuzDasTochas();
         return;
     }
 
@@ -476,6 +537,8 @@ void blocoEm(int tipo, int x, int y, int z)
 
     glPushMatrix();
     glTranslatef((float)x, (float)y, (float)z);
+    luz.origem[0] = x; luz.origem[1] = y; luz.origem[2] = z;   /* a posição do vértice é 0 + origem */
     desenhaBloco(tipo, tom, faces);
+    luz.origem[0] = luz.origem[1] = luz.origem[2] = 0;
     glPopMatrix();
 }

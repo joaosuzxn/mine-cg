@@ -103,6 +103,34 @@ void aplicaMaterial(int tipo)
     glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, brilho);
 }
 
+/* A luz da tocha entra como EMISSÃO do material: emissão + ambiente + difusa do
+   céu, tudo modulado pela textura. Só vale nas listas do terreno e para o que é
+   texturizado; nuvem e o resto seguem com a cor em ambiente e difusa.
+   A ordem importa, porque glColorMaterial copia a cor corrente para o que
+   passa a ser seguido: primeiro a cor preta (a emissão nasce zerada), depois a
+   troca, e só então o ambiente e a difusa em branco, que é o que a cor branca
+   do vértice dava até aqui. Nunca entre glBegin e glEnd. */
+void ligaLuzDasTochas(void)
+{
+    const GLfloat branco[] = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+    glColor3f(0.0f, 0.0f, 0.0f);
+    glColorMaterial(GL_FRONT_AND_BACK, GL_EMISSION);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, branco);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, branco);
+}
+
+/* Desfaz: a cor branca volta a ser ambiente e difusa, e a emissão é zerada
+   à mão (o glColorMaterial não a devolve sozinho) */
+void desligaLuzDasTochas(void)
+{
+    const GLfloat semEmissao[] = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+    glColor3f(1.0f, 1.0f, 1.0f);
+    glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, semEmissao);
+}
+
 /* Coluna de 12 lados. Em GL_SMOOTH, a normal varia em cada vértice;
    em GL_FLAT, cada quadrilátero recebe uma normal constante. */
 static void desenhaColunaDemonstracao(float raio, float altura, int lados)

@@ -248,6 +248,12 @@
 #define LUZ_SEM_ZUMBI     8
 #define LUZ_OPACO         255
 #define MAX_TOCHAS_PEDACO 64
+/* A curva da luz da tocha: cada nível a menos fica com QUEDA_LUZ do anterior
+   (como na referência) e a cor é quente, laranja amarelada */
+#define QUEDA_LUZ         0.8f
+#define COR_TOCHA_R       1.0f
+#define COR_TOCHA_G       0.78f
+#define COR_TOCHA_B       0.45f
 
 /* Formato da cerca (ver mundo/cerca.c), em fração do bloco: o poste
    ocupa o miolo, as travessas são mais finas e saem dele até a borda. */

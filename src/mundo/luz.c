@@ -8,6 +8,7 @@
 #include "mundo/tocha.h"
 #include "render/bloco.h"
 #include <string.h>
+#include <math.h>
 
 Luz luz;
 
@@ -53,6 +54,19 @@ float mediaDoCanto(int a, int b, int c, int d)
     if (c != LUZ_OPACO) { soma += c; n++; }
     if (d != LUZ_OPACO && (b != LUZ_OPACO || c != LUZ_OPACO)) { soma += d; n++; }
     return n ? (float)soma / (float)n : 0.0f;
+}
+
+/* Do nível à cor: cada nível a menos vale QUEDA_LUZ do anterior, e o nível da
+   tocha (LUZ_TOCHA) vale a cor quente inteira. Nível 0 é preto: é a emissão que
+   some da imagem, e sem tocha a imagem é a de sempre. */
+void corDaLuz(float nivel, float rgb[3])
+{
+    float k;
+    if (nivel <= 0.0f) { rgb[0] = rgb[1] = rgb[2] = 0.0f; return; }
+    k = powf(QUEDA_LUZ, (float)LUZ_TOCHA - nivel);
+    rgb[0] = k * COR_TOCHA_R;
+    rgb[1] = k * COR_TOCHA_G;
+    rgb[2] = k * COR_TOCHA_B;
 }
 
 /* A grade e as sementes ficam estáticas: 3 x 3 pedaços podem ter até 64 tochas cada */

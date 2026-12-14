@@ -17,14 +17,15 @@ typedef struct {
 typedef struct {
     GradeLuz grade;
     int fila[LADO_GRADE * ALTURA_MUNDO * LADO_GRADE];   /* cobre a grade inteira */
-    int ativa;          /* reservados à passada de desenho (Task 5) */
-    int origem[3];
+    int ativa;          /* 1 só enquanto se grava (ou desenha) um pedaço com temLuz */
+    int origem[3];      /* célula do mundo de um vértice = origem + floorf(posição passada) */
 } Luz;
 
 extern Luz luz;
 
 void  inundaGrade(GradeLuz *g, const int sementes[][3], int n, int *fila);
 float mediaDoCanto(int a, int b, int c, int d);
+void  corDaLuz(float nivel, float rgb[3]);
 void  calculaLuzDoPedaco(Pedaco *p);
 void  sujaLuzEmVolta(int px, int pz);
 void  atualizaLuz(void);

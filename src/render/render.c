@@ -8,6 +8,8 @@
 #include "mundo/tocha.h"
 #include "entidades/jogador.h"
 #include "render/camera.h"
+#include "render/iluminacao.h"
+#include "mundo/luz.h"
 #include "sistemas/audio.h"
 #include "sistemas/particulas.h"
 
@@ -195,6 +197,8 @@ static void desenhaBlocosDoPedaco(Pedaco *p, int passada)
     int x0 = p->px * LADO_PEDACO;           /* canto do pedaço, no mundo */
     int z0 = p->pz * LADO_PEDACO;
 
+    luz.ativa = p->temLuz;                  /* blocoEm liga e desliga a luz por bloco */
+
     for (lx = 0; lx < LADO_PEDACO; lx++)
         for (y = 0; y < ALTURA_MUNDO; y++)
             for (lz = 0; lz < LADO_PEDACO; lz++) {
@@ -218,6 +222,8 @@ static void desenhaBlocosDoPedaco(Pedaco *p, int passada)
                 else
                     blocoEm(tipo, x0 + lx, y, z0 + lz);
             }
+
+    luz.ativa = 0;
 }
 #endif
 
@@ -285,6 +291,7 @@ static void desenhaAgrupadoDoPedaco(Pedaco *p, int passada)
                     if (!forma && faces == 0) continue;   /* enterrado */
                     if (!aberto) {
                         estadoDoBloco(tipo);
+                        if (luz.ativa && tipoTexturizado(tipo)) ligaLuzDasTochas();
                         glBegin(GL_QUADS);
                         aberto = 1;
                     }
@@ -299,7 +306,10 @@ static void desenhaAgrupadoDoPedaco(Pedaco *p, int passada)
                     facesDoBloco(tipo, (((x + y + z) & 1) == 0) ? 1.0f : 0.92f,
                                  faces, (float)x, (float)y, (float)z);
                 }
-        if (aberto) glEnd();
+        if (aberto) {
+            glEnd();
+            if (luz.ativa && tipoTexturizado(tipo)) desligaLuzDasTochas();
+        }
     }
 }
 
@@ -309,6 +319,9 @@ void gravaListas(Pedaco *p)
 {
     if (p->listas == 0) p->listas = glGenLists(3);  /* reaproveitadas */
 
+    luz.ativa = p->temLuz;                  /* só pedaço com tocha por perto usa a luz */
+    luz.origem[0] = luz.origem[1] = luz.origem[2] = 0;   /* o agrupado passa a posição do mundo */
+
     glNewList(p->listas + PASSADA_OPACA, GL_COMPILE);
     desenhaAgrupadoDoPedaco(p, PASSADA_OPACA);
     glEndList();
@@ -316,6 +329,8 @@ void gravaListas(Pedaco *p)
     glNewList(p->listas + PASSADA_RECORTE, GL_COMPILE);
     desenhaAgrupadoDoPedaco(p, PASSADA_RECORTE);
     glEndList();
+
+    luz.ativa = 0;
 
     glNewList(p->listas + 2, GL_COMPILE);
     superficieAguaDoPedaco(p);

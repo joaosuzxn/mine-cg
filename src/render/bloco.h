@@ -15,6 +15,7 @@ int  facesVisiveis(int x, int y, int z);    /* soma de bits FACE_ */
 
 /* desenho de um bloco */
 void corDaFace(int tipo, float brilho, float tom);
+int  tipoTexturizado(int tipo);                    /* textura (1) ou cor sólida (0) */
 void estadoDoBloco(int tipo);                       /* material e textura */
 void facesDoBloco(int tipo, float tom, int faces,
                   float ox, float oy, float oz);    /* só vértices */

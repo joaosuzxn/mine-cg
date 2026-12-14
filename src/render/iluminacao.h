@@ -20,6 +20,8 @@ void atualizaComponentesLuz(void);
 void inicializaIluminacao(void);
 void defineLuzDoCenario(void);      /* depois de posicionaCamera: a luz é do mundo */
 void aplicaMaterial(int tipo);
+void ligaLuzDasTochas(void);        /* a cor do vértice passa a ser emissão */
+void desligaLuzDasTochas(void);     /* volta ao modo de sempre */
 void desenhaDemonstracao(void);
 
 #endif /* ILUMINACAO_H */
