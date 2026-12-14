@@ -128,35 +128,22 @@ int percursoEmGrade(float ox, float oy, float oz, float dx, float dy, float dz,
 }
 
 /* ------------------------------------------------------------------ */
-/* O raio da mira é o que passa pelo centro da tela:                  */
-/*   primeira pessoa  sai dos olhos, na direção do olhar              */
-/*   terceira pessoa  sai da câmera, na direção do alvo do gluLookAt  */
-/*                    (a cabeça, inclinada pelo pitch), para a mira   */
-/*                    apontar para onde se vê. O trecho entre a       */
-/*                    câmera e o personagem é ignorado (inicio):      */
-/*                    o alcance conta a partir da cabeça.             */
+/* O raio da mira é o que passa pelo centro da tela. Nos dois modos   */
+/* ele sai dos olhos do personagem, na direção do olhar: em terceira  */
+/* pessoa a câmera fica nessa mesma reta, atrás da cabeça (ver        */
+/* posicaoDoOlho), então o trecho câmera-cabeça não conta e o alcance */
+/* vale a partir da cabeça, como em primeira pessoa.                  */
 /* ------------------------------------------------------------------ */
 
 void raioDaMira(float *ox, float *oy, float *oz, float *dx, float *dy, float *dz,
                 float *inicio, float *fim)
 {
-    posicaoDoOlho(ox, oy, oz);
+    *ox = jogador.corpo.x;
+    *oy = jogador.corpo.y + ALTURA_OLHOS;
+    *oz = jogador.corpo.z;
     direcaoDoOlhar(dx, dy, dz);
     *inicio = 0.0f;
-
-    if (camera.modo == TERCEIRA_PESSOA) {
-        float alvoX = jogador.corpo.x;
-        float alvoY = jogador.corpo.y + ALTURA_OLHOS + *dy * DISTANCIA_CAMERA;
-        float alvoZ = jogador.corpo.z;
-        float vx = alvoX - *ox, vy = alvoY - *oy, vz = alvoZ - *oz;
-        float comprimento = sqrtf(vx * vx + vy * vy + vz * vz);
-
-        *dx = vx / comprimento;
-        *dy = vy / comprimento;
-        *dz = vz / comprimento;
-        *inicio = comprimento;
-    }
-    *fim = *inicio + ALCANCE;
+    *fim = ALCANCE;
 }
 
 /* ------------------------------------------------------------------ */

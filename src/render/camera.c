@@ -1,6 +1,7 @@
 #include "jogo.h"
 #include "render/camera.h"
 #include "entidades/jogador.h"
+#include "mundo/corpo.h"
 
 /* ================================================================== */
 /* CÂMERA                                                             */
@@ -100,10 +101,39 @@ void direcaoDoOlhar(float *dx, float *dy, float *dz)
 }
 
 /* ------------------------------------------------------------------ */
-/* Onde está o olho da câmera: na altura dos olhos em                */
-/* primeira pessoa; atrás e acima do personagem em terceira. Usada    */
-/* pelo gluLookAt e para ordenar os semitransparentes do mais         */
-/* distante ao mais próximo.                                          */
+/* Recuo da câmera em terceira pessoa: quanto ela pode se afastar da  */
+/* cabeça, para trás do olhar, sem entrar num bloco. Anda do centro   */
+/* da cabeça para fora, de PASSO_CAMERA em PASSO_CAMERA, levando uma  */
+/* caixinha de lado 2 x FOLGA_CAMERA; o primeiro ponto em que ela     */
+/* encosta num bloco sólido encerra o recuo. A folga é maior que o    */
+/* plano próximo (0.1), para a parede nunca ser cortada por ele. A    */
+/* cabeça cabe dentro da caixa do personagem, que está sempre livre,  */
+/* então o recuo nunca é negativo.                                    */
+/* ------------------------------------------------------------------ */
+
+static float recuoDaCamera(float cx, float cy, float cz, float dx, float dy, float dz)
+{
+    float t, livre = 0.0f;
+
+    for (t = PASSO_CAMERA; t <= DISTANCIA_CAMERA + 0.0001f; t += PASSO_CAMERA) {
+        float x = cx - dx * t, y = cy - dy * t, z = cz - dz * t;
+
+        if (!caixaLivre(x, y - FOLGA_CAMERA, z, 2.0f * FOLGA_CAMERA, 2.0f * FOLGA_CAMERA))
+            break;                          /* a caixinha encostou num bloco */
+        livre = t;
+    }
+    return livre;
+}
+
+/* ------------------------------------------------------------------ */
+/* Onde está o olho da câmera. Primeira pessoa: nos olhos do          */
+/* personagem. Terceira pessoa: numa esfera em volta da cabeça, do    */
+/* lado oposto ao olhar (coordenadas esféricas de novo, com o mesmo   */
+/* yaw e pitch): olho = cabeça - direção x recuo. Assim o mouse gira  */
+/* a câmera em volta do personagem nos dois eixos, e o centro da tela */
+/* é sempre a cabeça. Usada pelo gluLookAt, pela mira, pelo ouvinte   */
+/* do áudio e para ordenar os semitransparentes do mais distante ao   */
+/* mais próximo.                                                      */
 /* ------------------------------------------------------------------ */
 
 void posicaoDoOlho(float *x, float *y, float *z)
@@ -113,44 +143,34 @@ void posicaoDoOlho(float *x, float *y, float *z)
     *z = jogador.corpo.z;
 
     if (camera.modo == TERCEIRA_PESSOA) {
-        float ry = camera.yaw * PI / 180.0f;
-        float frenteX = sinf(ry), frenteZ = -cosf(ry);  /* só o plano do chão */
+        float dx, dy, dz, recuo;
 
-        *x -= frenteX * DISTANCIA_CAMERA;               /* atrás */
-        *y += ELEVACAO_CAMERA;                          /* acima, altura fixa */
-        *z -= frenteZ * DISTANCIA_CAMERA;
+        direcaoDoOlhar(&dx, &dy, &dz);
+        recuo = recuoDaCamera(*x, *y, *z, dx, dy, dz);
+        *x -= dx * recuo;                      /* para trás do olhar */
+        *y -= dy * recuo;
+        *z -= dz * recuo;
     }
 }
 
 
 /* ------------------------------------------------------------------ */
-/* Câmera: gluLookAt(olho, alvo, cima) com os mesmos dados nos dois   */
-/* modos. Primeira pessoa: olho na altura dos olhos, alvo logo à      */
-/* frente na direção do olhar. Terceira pessoa: olho DISTANCIA_CAMERA */
-/* atrás, só no plano do chão, e ELEVACAO_CAMERA acima, para a câmera */
-/* nunca entrar no chão; o alvo é a cabeça, deslocada na vertical     */
-/* pelo pitch.                                                        */
+/* Câmera: gluLookAt(olho, alvo, cima) com a mesma conta nos dois     */
+/* modos: o alvo fica logo à frente do olho, na direção do olhar. Em  */
+/* terceira pessoa o olho está nessa mesma reta, atrás da cabeça, e   */
+/* por isso o alvo aponta para ela. Usar olho + direção, e não a      */
+/* própria cabeça, evita olho = alvo (gluLookAt sem direção) quando a */
+/* parede encosta a câmera na cabeça.                                 */
 /* ------------------------------------------------------------------ */
 
 void posicionaCamera(void)
 {
     float dx, dy, dz, olhoX, olhoY, olhoZ;
-    float cabecaX = jogador.corpo.x;
-    float cabecaY = jogador.corpo.y + ALTURA_OLHOS;
-    float cabecaZ = jogador.corpo.z;
 
     direcaoDoOlhar(&dx, &dy, &dz);
     posicaoDoOlho(&olhoX, &olhoY, &olhoZ);
 
-    if (camera.modo == PRIMEIRA_PESSOA) {
-        gluLookAt(olhoX, olhoY, olhoZ,
-                  olhoX + dx, olhoY + dy, olhoZ + dz,
-                  0.0, 1.0, 0.0);
-    } else {
-        gluLookAt(olhoX, olhoY, olhoZ,
-                  cabecaX,                               /* olha o personagem, */
-                  cabecaY + dy * DISTANCIA_CAMERA,       /* inclinado pelo pitch */
-                  cabecaZ,
-                  0.0, 1.0, 0.0);
-    }
+    gluLookAt(olhoX, olhoY, olhoZ,
+              olhoX + dx, olhoY + dy, olhoZ + dz,
+              0.0, 1.0, 0.0);
 }

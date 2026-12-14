@@ -529,14 +529,9 @@ void atualiza(void)
              blocoNoMundo((int)floorf(jogador.corpo.x), (int)floorf(jogador.corpo.y - .15f),
                           (int)floorf(jogador.corpo.z)) == AGUA;
 
-    /* o ouvinte fica na câmera de verdade, também em terceira pessoa */
+    /* o ouvinte fica na câmera de verdade, também em terceira pessoa;
+       ela olha na direção do olhar nos dois modos (ver posicaoDoOlho) */
     posicaoDoOlho(&cx, &cy, &cz);
-    if (camera.modo == TERCEIRA_PESSOA) {
-        float vy = (jogador.corpo.y + ALTURA_OLHOS + dy * DISTANCIA_CAMERA) - cy;
-        float vx = jogador.corpo.x - cx, vz = jogador.corpo.z - cz;
-        float len = sqrtf(vx * vx + vy * vy + vz * vz);
-        if (len > 0.0001f) { dx = vx / len; dy = vy / len; dz = vz / len; }
-    }
     fonteDeAgua(cx, cy, cz, &ax, &ay, &az);
     s11_update(entrada.dtDoQuadro, jogador.corpo.x, jogador.corpo.y, jogador.corpo.z, cx, cy, cz, dx, dy, dz,
                naAgua ? AGUA : tipo, jogador.corpo.noChao,

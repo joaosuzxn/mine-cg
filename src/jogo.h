@@ -383,8 +383,9 @@
 #define PRIMEIRA_PESSOA 0
 #define TERCEIRA_PESSOA 1
 
-#define DISTANCIA_CAMERA 4.0f   /* recuo da câmera em terceira pessoa */
-#define ELEVACAO_CAMERA  1.5f   /* altura da câmera acima da cabeça */
+#define DISTANCIA_CAMERA 4.0f   /* recuo da câmera em terceira pessoa, sem parede no caminho */
+#define FOLGA_CAMERA     0.2f   /* meia largura da caixinha que impede a câmera de entrar em bloco */
+#define PASSO_CAMERA     0.1f   /* de quanto em quanto o recuo é testado */
 
 /* ------------------------------------------------------------------ */
 /* Boneco (desenho do personagem em terceira pessoa)                  */
