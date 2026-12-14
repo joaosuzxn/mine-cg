@@ -27,6 +27,7 @@ void raioDaMira(float *ox, float *oy, float *oz, float *dx, float *dy, float *dz
                 float *inicio, float *fim);
 void atualizaMira(void);
 void desenhaContorno(void);
+void soltaTochasSemApoio(int x, int y, int z);
 void quebraBloco(void);
 void colocaBlocoMirado(void);
 void cliqueEdicao(int botao);

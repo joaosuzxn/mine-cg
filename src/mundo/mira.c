@@ -3,6 +3,7 @@
 #include "mundo/mundo.h"
 #include "mundo/corpo.h"
 #include "mundo/cerca.h"
+#include "mundo/tocha.h"
 #include "entidades/jogador.h"
 #include "render/camera.h"
 #include "entidades/itens.h"
@@ -79,8 +80,28 @@ static int raioAcertaCerca(int x, int y, int z, float ox, float oy, float oz,
     return achou;
 }
 
+/* Igual à da cerca, para a caixa única da tocha (chão ou parede). */
+static int raioAcertaTocha(int tipo, int x, int y, int z, float ox, float oy, float oz,
+                           float dx, float dy, float dz, float inicio, float fim,
+                           float *entrada)
+{
+    CaixaCerca c;
+    float minimo[3], maximo[3], t;
+
+    caixaDaTocha(tipo, &c);
+    minimo[0] = x + c.min[0];  maximo[0] = x + c.max[0];
+    minimo[1] = y + c.min[1];  maximo[1] = y + c.max[1];
+    minimo[2] = z + c.min[2];  maximo[2] = z + c.max[2];
+    if (raioContraCaixa(ox, oy, oz, dx, dy, dz, minimo, maximo, &t) && t >= inicio && t <= fim) {
+        *entrada = t;
+        return 1;
+    }
+    return 0;
+}
+
 /* A célula de onde o raio parte nunca é testada (como já era para os cubos):
-   uma cerca na própria célula do olho não é selecionável. */
+   uma cerca na própria célula do olho não é selecionável. A tocha segue o
+   mesmo caminho da cerca, com a caixa do palito (caixaDaTocha). */
 int percursoEmGrade(float ox, float oy, float oz, float dx, float dy, float dz,
                     float inicio, float fim, Alvo *resultado)
 {
@@ -115,6 +136,10 @@ int percursoEmGrade(float ox, float oy, float oz, float dx, float dy, float dz,
             if (blocoNoMundo(x, y, z) == CERCA) {
                 if (!raioAcertaCerca(x, y, z, ox, oy, oz, dx, dy, dz, inicio, fim, &entrada))
                     continue;               /* passou pelo vão */
+            } else if (ehTocha(blocoNoMundo(x, y, z))) {
+                if (!raioAcertaTocha(blocoNoMundo(x, y, z), x, y, z, ox, oy, oz, dx, dy, dz,
+                                     inicio, fim, &entrada))
+                    continue;               /* passou pelo ar em volta do palito */
             } else if (t < inicio) {
                 continue;
             }
@@ -223,7 +248,16 @@ void desenhaContorno(void)
     glColor3f(0.0f, 0.0f, 0.0f);
 
     glBegin(GL_LINES);
-    if (blocoNoMundo(mira.alvo.x, mira.alvo.y, mira.alvo.z) == CERCA) {
+    if (ehTocha(blocoNoMundo(mira.alvo.x, mira.alvo.y, mira.alvo.z))) {
+        CaixaCerca c;
+        float minimo[3], maximo[3];
+
+        caixaDaTocha(blocoNoMundo(mira.alvo.x, mira.alvo.y, mira.alvo.z), &c);
+        minimo[0] = mira.alvo.x + c.min[0];  maximo[0] = mira.alvo.x + c.max[0];
+        minimo[1] = mira.alvo.y + c.min[1];  maximo[1] = mira.alvo.y + c.max[1];
+        minimo[2] = mira.alvo.z + c.min[2];  maximo[2] = mira.alvo.z + c.max[2];
+        arestasDaCaixa(minimo, maximo);
+    } else if (blocoNoMundo(mira.alvo.x, mira.alvo.y, mira.alvo.z) == CERCA) {
         CaixaCerca caixas[MAX_CAIXAS_CERCA];
         int n = caixasDeColisaoDaCerca(ligacoesDaCerca(mira.alvo.x, mira.alvo.y, mira.alvo.z),
                                        1.0f, caixas);
@@ -263,17 +297,49 @@ void desenhaContorno(void)
 /* O tipo colocado é o do espaço escolhido na barra de itens da
    semana 10 (teclas 1 a 9 ou roda do mouse): jogador.barra[jogador.itemSelecionado]. */
 
+/* Depois de mudar a célula (x, y, z), as tochas que a usavam de apoio
+   (a de cima e as quatro laterais) podem ter ficado no ar: toda tocha
+   cujo apoio deixou de aceitá-la vira ar e solta o item TOCHA. Só o
+   quebrar precisa chamar: colocar nunca troca um apoio (o destino é ar
+   ou água). */
+void soltaTochasSemApoio(int x, int y, int z)
+{
+    static const int vizinhas[5][3] = { {0,1,0}, {1,0,0}, {-1,0,0}, {0,0,1}, {0,0,-1} };
+    int i;
+
+    for (i = 0; i < 5; i++) {
+        int vx = x + vizinhas[i][0], vy = y + vizinhas[i][1], vz = z + vizinhas[i][2];
+        int tipo, ax, ay, az;
+
+        if (!dentroDoMundo(vx, vy, vz)) continue;
+        tipo = blocoNoMundo(vx, vy, vz);
+        if (!ehTocha(tipo)) continue;
+        apoioDaTocha(tipo, vx, vy, vz, &ax, &ay, &az);
+        if (ax != x || ay != y || az != z) continue;      /* esta tocha usa outro apoio */
+        if (apoioAceitaTocha(blocoNoMundo(x, y, z), tipo)) continue;
+
+        colocaBloco(VAZIO, vx, vy, vz);
+        registraAlteracao(vx, vy, vz, VAZIO);
+        s11_break(TOCHA, (float)vx, (float)vy, (float)vz);
+        criaItem(TOCHA, vx + 0.5f, vy + 0.5f - LADO_ITEM / 2.0f, vz + 0.5f);
+    }
+}
+
 /* Botão esquerdo: a célula atingida vira ar e um item do mesmo tipo
-   aparece no meio dela. Cai se não houver apoio embaixo. */
+   aparece no meio dela. Cai se não houver apoio embaixo. Qualquer
+   variante de tocha solta o item TOCHA, e as tochas apoiadas nesta
+   célula caem junto. */
 void quebraBloco(void)
 {
     int tipo = blocoNoMundo(mira.alvo.x, mira.alvo.y, mira.alvo.z);
 
+    if (ehTocha(tipo)) tipo = TOCHA;
     colocaBloco(VAZIO, mira.alvo.x, mira.alvo.y, mira.alvo.z);
     registraAlteracao(mira.alvo.x, mira.alvo.y, mira.alvo.z, VAZIO);   /* lembrada ao regerar */
     if (tipo != VAZIO)                      /* som e fragmentos (semana 11) */
         s11_break(tipo, (float)mira.alvo.x, (float)mira.alvo.y, (float)mira.alvo.z);
     criaItem(tipo, mira.alvo.x + 0.5f, mira.alvo.y + 0.5f - LADO_ITEM / 2.0f, mira.alvo.z + 0.5f);
+    soltaTochasSemApoio(mira.alvo.x, mira.alvo.y, mira.alvo.z);
     atualizaMira();                         /* há outra coisa sob a mira agora */
 }
 
@@ -283,30 +349,45 @@ void quebraBloco(void)
    (e as dos inimigos) ainda cabe, e desfaz se não couber. */
 void colocaBlocoMirado(void)
 {
-    int tipo = jogador.barra[jogador.itemSelecionado];
+    int item = jogador.barra[jogador.itemSelecionado];  /* o que a barra e a contagem veem */
+    int tipo = item;                                    /* o que vai para a célula */
     int anterior, ok, i;
 
     if (!dentroDoMundo(mira.alvo.ax, mira.alvo.ay, mira.alvo.az)) return;
     anterior = blocoNoMundo(mira.alvo.ax, mira.alvo.ay, mira.alvo.az);
     if (anterior != VAZIO && anterior != AGUA) return;
-    if (CONSOME_ITENS && jogador.contagem[tipo] <= 0) return;
+    if (CONSOME_ITENS && jogador.contagem[item] <= 0) return;
+
+    /* A tocha escolhe a variante pela face atingida e precisa de apoio que
+       a aceite; fora da água, e sem o teste de "prender alguém", porque o
+       palito não é sólido. */
+    if (item == TOCHA) {
+        if (anterior != VAZIO) return;
+        tipo = tochaDaFace(mira.alvo.ax - mira.alvo.x, mira.alvo.ay - mira.alvo.y,
+                           mira.alvo.az - mira.alvo.z);
+        if (tipo == VAZIO) return;
+        if (!apoioAceitaTocha(blocoNoMundo(mira.alvo.x, mira.alvo.y, mira.alvo.z), tipo)) return;
+    }
 
     colocaBloco(tipo, mira.alvo.ax, mira.alvo.ay, mira.alvo.az);
 
-    ok = posicaoLivre(jogador.corpo.x, jogador.corpo.y, jogador.corpo.z);
-    for (i = 0; i < inimigos.num; i++)
-        if (!caixaLivre(inimigos.lista[i].corpo.x, inimigos.lista[i].corpo.y, inimigos.lista[i].corpo.z,
-                        LARGURA_INIMIGO, ALTURA_INIMIGO))
-            ok = 0;
+    ok = 1;
+    if (!ehTocha(tipo)) {
+        ok = posicaoLivre(jogador.corpo.x, jogador.corpo.y, jogador.corpo.z);
+        for (i = 0; i < inimigos.num; i++)
+            if (!caixaLivre(inimigos.lista[i].corpo.x, inimigos.lista[i].corpo.y, inimigos.lista[i].corpo.z,
+                            LARGURA_INIMIGO, ALTURA_INIMIGO))
+                ok = 0;
+    }
     if (!ok) {                              /* prenderia alguém: desfaz */
         colocaBloco(anterior, mira.alvo.ax, mira.alvo.ay, mira.alvo.az);
         return;
     }
     registraAlteracao(mira.alvo.ax, mira.alvo.ay, mira.alvo.az, tipo);  /* lembrada ao regerar */
-    s11_place(tipo, (float)mira.alvo.ax, (float)mira.alvo.ay, (float)mira.alvo.az);  /* som */
+    s11_place(item, (float)mira.alvo.ax, (float)mira.alvo.ay, (float)mira.alvo.az);  /* som */
 
     if (CONSOME_ITENS) {
-        jogador.contagem[tipo]--;
+        jogador.contagem[item]--;
         ui.tituloSujo = 1;
     }
     atualizaMira();
