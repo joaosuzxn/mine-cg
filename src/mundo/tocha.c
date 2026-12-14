@@ -48,14 +48,19 @@ int apoioAceitaTocha(int tipoApoio, int tipoTocha)
 }
 
 /* Caixa de mira e de contorno, relativa à célula. No chão, o palito
-   (6/16 a 10/16, até 10/16 de altura). Na parede, uma caixa que envolve o
-   palito inclinado e encosta na face do apoio; as medidas finas ficam
-   para o desenho. Escrita para o leste e espelhada nas outras. */
+   (6/16 a 10/16, até 10/16 de altura). Na parede, a caixa que envolve o
+   palito inclinado desenhado por facesDaTocha (mesmas constantes TOCHA_*) e
+   encosta na face do apoio. Escrita para o leste e espelhada nas outras. */
 void caixaDaTocha(int tipo, CaixaCerca *c)
 {
-    /* leste: o apoio está em x - 1, então a caixa encosta em x = 0 */
-    float l0 = 0.0f, l1 = 5.0f / 16, a0 = 3.0f / 16, a1 = 13.0f / 16;
-    float p0 = 6.0f / 16, p1 = 10.0f / 16;
+    /* leste: o apoio está em x - 1, então a caixa encosta em x = 0. Os quatro
+       cantos do palito inclinado dão: x de 0 a 2w*cos + H*sen, y de
+       base - w*sen a base + H*cos + w*sen */
+    float l0 = 0.0f;
+    float l1 = 2 * TOCHA_MEIO_LADO * TOCHA_COS + TOCHA_ALTURA * TOCHA_SEN;
+    float a0 = TOCHA_BASE_PAREDE - TOCHA_MEIO_LADO * TOCHA_SEN;
+    float a1 = TOCHA_BASE_PAREDE + TOCHA_ALTURA * TOCHA_COS + TOCHA_MEIO_LADO * TOCHA_SEN;
+    float p0 = 0.5f - TOCHA_MEIO_LADO, p1 = 0.5f + TOCHA_MEIO_LADO;
 
     switch (tipo) {
         case TOCHA_LESTE:

@@ -3,6 +3,7 @@
 #include "render/texturas.h"
 #include "mundo/mundo.h"
 #include "mundo/cerca.h"
+#include "mundo/tocha.h"
 #include "render/render.h"
 #include "render/iluminacao.h"
 
@@ -51,6 +52,8 @@ int celulaDaFace(int tipo, int face)
         case CHAPEU_COGUMELO:  return CEL_CHAPEU;
         case CAULE_COGUMELO:   return CEL_CAULE;
         case CERCA:            return CEL_CERCA;
+        case TOCHA: case TOCHA_NORTE: case TOCHA_SUL:
+        case TOCHA_LESTE: case TOCHA_OESTE: return CEL_TOCHA;
         default:    return SEM_TEXTURA;
     }
 }
@@ -100,7 +103,7 @@ int passadaDoBloco(int tipo)
    A tocha é um palito: também não esconde nada e deixa a luz passar. */
 int blocoOpaco(int tipo)
 {
-    if (tipo == CERCA || (tipo >= TOCHA && tipo <= TOCHA_OESTE)) return 0;
+    if (tipo == CERCA || ehTocha(tipo)) return 0;
     return tipo != VAZIO && passadaDoBloco(tipo) == PASSADA_OPACA;
 }
 
@@ -338,11 +341,84 @@ void facesDaCerca(int ligacoes, float ox, float oy, float oz)
     }
 }
 
+/* ------------------------------------------------------------------ */
+/* A tocha: um palito (caixa de TOCHA_MEIO_LADO * 2 de lado) feito das  */
+/* mesmas 6 faces do cubo. Em pé, no meio da célula; na parede, sai do  */
+/* apoio inclinado para fora. Como vive dentro do glBegin do pedaço,    */
+/* não há glRotatef: cada vértice e cada normal são girados na mão:     */
+/*   1. a inclinação, no plano (x, y), escrita para a tocha de LESTE    */
+/*      (apoio em x = 0, inclinada para +x);                            */
+/*   2. uma volta em torno do eixo y pelo centro da célula, que leva a  */
+/*      tocha de LESTE para as outras três paredes (a volta mantém o    */
+/*      sentido anti-horário das faces; um espelho o inverteria).       */
+/* A textura vem da posição no palito, como na cerca: largura -> s,     */
+/* altura -> t. A ponta do palito (chama) é o alto da célula.           */
+/* ------------------------------------------------------------------ */
+
+void facesDaTocha(int tipo, float ox, float oy, float oz)
+{
+    int parede = (tipo != TOCHA);
+    float sen = parede ? TOCHA_SEN : 0.0f, cos = parede ? TOCHA_COS : 1.0f;
+    /* centro da base do palito, antes da volta: na parede, o canto de baixo
+       do lado do apoio toca x = 0 */
+    float bx = parede ? TOCHA_MEIO_LADO * cos : 0.5f;
+    float by = parede ? TOCHA_BASE_PAREDE : 0.0f;
+    float w = TOCHA_MEIO_LADO;
+    float s0, t0, lado;
+    int f, v;
+
+    coordenadasDaCelula(CEL_TOCHA, &s0, &t0, &lado);
+    glColor3f(1.0f, 1.0f, 1.0f);
+    for (f = 0; f < 6; f++) {
+        float n[3], nx, ny;
+        int e;
+        for (e = 0; e < 3; e++) n[e] = normaisDaFace[f][e];
+        nx = n[0] * cos + n[1] * sen;               /* 1. inclina a normal */
+        ny = n[1] * cos - n[0] * sen;
+        n[0] = nx; n[1] = ny;
+        switch (tipo) {                             /* 2. volta em torno de y */
+            case TOCHA_SUL:   nx = -n[2]; n[2] =  n[0]; n[0] = nx; break;
+            case TOCHA_NORTE: nx =  n[2]; n[2] = -n[0]; n[0] = nx; break;
+            case TOCHA_OESTE: n[0] = -n[0]; n[2] = -n[2]; break;
+            default: break;
+        }
+        glNormal3f(n[0], n[1], n[2]);
+        for (v = 0; v < 4; v++) {
+            const float *c = verticesDaFace[f][v];
+            float a = c[0] ? w : -w;                /* largura (x local) */
+            float h = c[1] ? TOCHA_ALTURA : 0.0f;   /* altura ao longo do palito */
+            float lz = c[2] ? 0.5f + w : 0.5f - w;
+            float px = bx + h * sen + a * cos;
+            float py = by + h * cos - a * sen;
+            float pz = lz, dx, dz, u, t;
+
+            if (f == 4)      { u = 0.5f + a; t = TOCHA_ALTURA - 0.03125f; }   /* topo: a chama */
+            else if (f == 5) { u = 0.5f + a; t = 0.03125f; }                 /* base: o cabo */
+            else             { u = 0.5f + (f < 2 ? a : lz - 0.5f); t = h; }
+            glTexCoord2f(s0 + u * lado, t0 + (1.0f - t) * lado);
+
+            dx = px - 0.5f; dz = pz - 0.5f;
+            switch (tipo) {
+                case TOCHA_SUL:   px = 0.5f - dz; pz = 0.5f + dx; break;
+                case TOCHA_NORTE: px = 0.5f + dz; pz = 0.5f - dx; break;
+                case TOCHA_OESTE: px = 0.5f - dx; pz = 0.5f - dz; break;
+                default: break;
+            }
+            glVertex3f(ox + px, oy + py, oz + pz);
+        }
+    }
+}
+
 void desenhaBloco(int tipo, float tom, int faces)
 {
     estadoDoBloco(tipo);
 
     glBegin(GL_QUADS);
+    if (ehTocha(tipo)) {                    /* fora do mundo: a tocha em pé  */
+        facesDaTocha(TOCHA, 0.0f, 0.0f, 0.0f);   /* (barra, catálogo, item solto) */
+        glEnd();
+        return;
+    }
     if (tipo == CERCA) {                    /* fora do mundo: sem vizinhos,   */
         facesDaCerca(LIGA_LESTE | LIGA_OESTE, 0.0f, 0.0f, 0.0f);   /* um trecho reto */
         glEnd();
@@ -383,6 +459,14 @@ void blocoEm(int tipo, int x, int y, int z)
         estadoDoBloco(tipo);                /* sempre desenhada, sem faces     */
         glBegin(GL_QUADS);                  /* escondidas por vizinho          */
         facesDaCerca(ligacoesDaCerca(x, y, z), (float)x, (float)y, (float)z);
+        glEnd();
+        return;
+    }
+
+    if (ehTocha(tipo)) {                    /* como a cerca: formato próprio, */
+        estadoDoBloco(tipo);                /* sempre desenhada               */
+        glBegin(GL_QUADS);
+        facesDaTocha(tipo, (float)x, (float)y, (float)z);
         glEnd();
         return;
     }

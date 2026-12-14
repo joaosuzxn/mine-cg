@@ -5,6 +5,7 @@
 #include "render/texturas.h"
 #include "mundo/mundo.h"
 #include "mundo/cerca.h"
+#include "mundo/tocha.h"
 #include "entidades/jogador.h"
 #include "render/camera.h"
 #include "sistemas/audio.h"
@@ -268,7 +269,7 @@ static void desenhaAgrupadoDoPedaco(Pedaco *p, int passada)
         for (lx = 0; lx < LADO_PEDACO; lx++)
             for (y = 0; y < ALTURA_MUNDO; y++)
                 for (lz = 0; lz < LADO_PEDACO; lz++) {
-                    int x = x0 + lx, z = z0 + lz, faces;
+                    int x = x0 + lx, z = z0 + lz, faces, forma;
 #if DEMO_PCG_TRUNCA
                     if (blocoNoMundo(x, y, z) != tipo) continue;
 #else
@@ -278,9 +279,10 @@ static void desenhaAgrupadoDoPedaco(Pedaco *p, int passada)
                         desenhaPlanta(x, y, z);
                         continue;
                     }
-                    /* a cerca tem formato próprio: sempre desenhada, sem faces */
-                    faces = (tipo == CERCA) ? 0 : facesVisiveis(x, y, z);
-                    if (tipo != CERCA && faces == 0) continue;   /* enterrado */
+                    /* a cerca e a tocha têm formato próprio: sempre desenhadas, sem faces */
+                    forma = (tipo == CERCA || ehTocha(tipo));
+                    faces = forma ? 0 : facesVisiveis(x, y, z);
+                    if (!forma && faces == 0) continue;   /* enterrado */
                     if (!aberto) {
                         estadoDoBloco(tipo);
                         glBegin(GL_QUADS);
@@ -288,6 +290,10 @@ static void desenhaAgrupadoDoPedaco(Pedaco *p, int passada)
                     }
                     if (tipo == CERCA) {
                         facesDaCerca(ligacoesDaCerca(x, y, z), (float)x, (float)y, (float)z);
+                        continue;
+                    }
+                    if (ehTocha(tipo)) {
+                        facesDaTocha(tipo, (float)x, (float)y, (float)z);
                         continue;
                     }
                     facesDoBloco(tipo, (((x + y + z) & 1) == 0) ? 1.0f : 0.92f,

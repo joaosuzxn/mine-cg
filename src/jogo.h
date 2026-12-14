@@ -262,6 +262,16 @@
 #define ALTURA_COLISAO_CERCA 1.5f     /* a cerca barra como um bloco e meio */
 #define MAX_CAIXAS_CERCA    9         /* poste + 2 travessas em cada um dos 4 lados */
 
+/* Formato da tocha (desenho em render/bloco, caixa de mira em mundo/tocha):
+   um palito de 2/16 de lado e 10/16 de altura. Na parede ele sai inclinado
+   para longe do apoio, com a base a 3/16 de altura; SEN e COS são do ângulo
+   (22 graus), escritos já calculados para a caixa e o desenho usarem os mesmos números. */
+#define TOCHA_MEIO_LADO      0.0625f
+#define TOCHA_ALTURA         0.625f
+#define TOCHA_BASE_PAREDE    0.1875f
+#define TOCHA_SEN            0.3746f
+#define TOCHA_COS            0.9272f
+
 /* Em que passada de desenho cada tipo entra (ver desenhaOpacos):
    opacos primeiro, depois o recorte (folhas, com vazados) e por último
    os semitransparentes (vidro e água) */

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Gera o atlas.ppm de 8 x 8 células (128 x 128 px) a partir do atlas original de 4 x 4
 # (tools/atlas/atlas-original-64.ppm): copia as 11 células antigas, sem alterar um pixel, para
-# a posição nova (linha i//8, coluna i%8) e desenha as seis células novas (11 a 16) em pixel art.
+# a posição nova (linha i//8, coluna i%8) e desenha as células novas (11 a 17) em pixel art.
 # O resto fica preto. Determinístico: todo ruído usa random.Random com semente fixa.
 # Roda da raiz do projeto:  python3 tools/atlas/gera-atlas.py
 import random
@@ -74,6 +74,21 @@ def cerca():
             g[y][x] = tom((150, 116, 68), d)                # mais clara que o tronco
     return g
 
+def tocha():
+    # Só as colunas 7 e 8 e as linhas 6 a 15 chegam à tela (o palito é 2/16 x 10/16
+    # e a geometria recorta o resto); o magenta em volta fica de enfeite.
+    # Linhas 6 a 9: chama (amarelo no miolo, laranja nas pontas); 10 a 15: cabo.
+    g = vazia((255, 0, 255))
+    r = random.Random(17)
+    chama = {6: ((255, 150, 30), (255, 150, 30)), 7: ((255, 214, 60), (255, 190, 50)),
+             8: ((255, 236, 110), (255, 214, 60)), 9: ((255, 190, 50), (230, 120, 20))}
+    for y, (a, b) in chama.items():
+        g[y][7] = a; g[y][8] = b
+    for y in range(10, 16):
+        g[y][7] = tom((126, 90, 46), r.randint(-8, 6))
+        g[y][8] = tom((98, 68, 34), r.randint(-8, 6))      # lado de sombra, mais escuro
+    return g
+
 def main():
     l, a, orig = le_ppm('tools/atlas/atlas-original-64.ppm')
     assert (l, a) == (64, 64)
@@ -88,7 +103,7 @@ def main():
     for i in range(11):
         poe(i, pega(orig, 64, ANTIGO, i))
     pedra = pega(orig, 64, ANTIGO, 3)
-    for i, cel in enumerate((diamante(pedra), terracota(), obsidiana(), chapeu(), caule(), cerca()), 11):
+    for i, cel in enumerate((diamante(pedra), terracota(), obsidiana(), chapeu(), caule(), cerca(), tocha()), 11):
         poe(i, cel)
     with open('atlas.ppm', 'wb') as f:
         f.write(b'P6\n%d %d\n255\n' % (L, L))

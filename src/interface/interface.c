@@ -422,7 +422,7 @@ static void desenhaBarraItens(void)
 /* quadro, então centraliza sozinho ao redimensionar.                  */
 /* ------------------------------------------------------------------ */
 
-#define NUM_CATALOGO      15
+#define NUM_CATALOGO      16
 #define COLUNAS_CATALOGO  5
 #define LADO_CELULA       74.0f
 #define ESPACO_CELULA     10.0f
@@ -430,7 +430,8 @@ static void desenhaBarraItens(void)
 static const int tiposCatalogo[NUM_CATALOGO] = {
     GRAMA, TERRA, PEDRA, TRONCO, FOLHA,
     AREIA, AGUA, NEVE, VIDRO, MINERIO_DIAMANTE,
-    TERRACOTA, OBSIDIANA, CHAPEU_COGUMELO, CAULE_COGUMELO, CERCA
+    TERRACOTA, OBSIDIANA, CHAPEU_COGUMELO, CAULE_COGUMELO, CERCA,
+    TOCHA
 };
 
 /* última posição do mouse, como o GLUT deu (y do topo); -1: ainda não veio */
