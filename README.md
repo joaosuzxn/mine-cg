@@ -50,7 +50,7 @@ Para acrescentar algo novo: um módulo novo é um `.c` e um `.h` na pasta do seu
 - Perto do início, uma casinha de vidro, uma fogueira animada, duas nuvens e itens soltos para recolher.
 - Um personagem no estilo do Minecraft, com gravidade e pulo, que quebra e coloca blocos.
 - Um catálogo de 16 blocos (tecla C) para montar a barra de itens, com os blocos novos: minério de diamante, terracota, obsidiana, chapéu e caule de cogumelo, cerca (poste e travessas que se ligam aos blocos vizinhos; barra como um bloco e meio e não se pula) e tocha.
-- Tocha que emite luz: clique com o botão direito no topo de um bloco e ela fica em pé; na lateral, fica presa na parede, inclinada; no teto não cabe. A luz se espalha pelo ar até uns blocos de distância e para em parede, sem atravessá-la. Zumbi não nasce onde a luz da tocha chega. Vidro e água não recebem a luz da tocha.
+- Tocha que emite luz: clique com o botão direito no topo de um bloco e ela fica em pé; na lateral, fica presa na parede, inclinada; no teto não cabe. A luz se espalha pelo ar até uns 14 blocos de distância e para em parede, sem atravessá-la. Zumbi não nasce onde a luz da tocha chega ao nível 8 (uns 6 blocos da tocha). Vidro e água não recebem a luz da tocha.
 - Ciclo de dia e noite com céu em domo, sol, lua, neblina e iluminação com materiais.
 - Zumbis que surgem à noite, perseguem e causam dano.
 - Sons de quebrar, colocar, pular, recolher, atacar e levar dano; passos conforme o material; fogo e água que soam da posição deles; ambiente de dia e de noite.
@@ -129,7 +129,7 @@ Rode o jogo **de dentro da pasta do projeto**: ele lê da pasta atual o `atlas.p
 
 - **Semente**: o primeiro argumento escolhe o mundo (`./mine 42`); sem ele, a semente é 35.
 - **Sem áudio**: `make DEFS=-DS11_SEM_AUDIO BUILD=build/sem-audio` compila sem a miniaudio; as partículas continuam.
-- **Terreno**: com `DEFS`, `-DFREQUENCIA=0.06`, `-DOITAVAS=1`, `-DRAIO_PEDACOS=3` mudam o relevo e quantos pedaços ficam em volta; `-DUSA_LISTAS=0` desliga as display lists, para comparar o FPS.
+- **Terreno**: com `DEFS`, `-DFREQUENCIA=0.06`, `-DOITAVAS=1`, `-DRAIO_PEDACOS=3` mudam o relevo e quantos pedaços ficam em volta; `-DUSA_LISTAS=0` desliga as display lists, para comparar o FPS (sem listas a luz das tochas é refeita por bloco a cada quadro, então o FPS dessa variante cai mais perto de tochas).
 
 ## Controles
 
