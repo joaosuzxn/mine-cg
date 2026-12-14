@@ -71,7 +71,7 @@ void calculaLuzDoPedaco(Pedaco *p)
             if (viz[dx + 1][dz + 1] && viz[dx + 1][dz + 1]->numTochas > 0) tem = 1;
         }
     if (!tem) {                         /* sem tocha por perto: caminho de sempre */
-        if (havia) memset(p->luz, 0, sizeof p->luz);
+        memset(p->luz, 0, sizeof p->luz);   /* sempre: o slot pode vir de um pedaço iluminado */
         p->temLuz = 0;
         if (havia) p->sujo = 1;
         return;

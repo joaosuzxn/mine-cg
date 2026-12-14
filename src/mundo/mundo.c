@@ -418,6 +418,7 @@ void geraPedaco(Pedaco *p, int px, int pz)
     p->px = px;
     p->pz = pz;
     p->numTochas = 0;                   /* a lista é refeita por colocaBloco */
+    memset(p->luz, 0, sizeof p->luz);   /* o slot pode ter sido de um pedaço iluminado */
     p->temLuz = 0;
     mundo.gerando = p;
 
