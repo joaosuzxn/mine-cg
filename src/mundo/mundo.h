@@ -13,6 +13,11 @@ typedef struct {
     unsigned char blocos[LADO_PEDACO][ALTURA_MUNDO][LADO_PEDACO];  /* [x][y][z] locais */
     GLuint listas;              /* 3 display lists: opacos, recorte e a  */
     int sujo;                   /* superfície da água; sujo = regravar   */
+    unsigned char luz[LADO_PEDACO][ALTURA_MUNDO][LADO_PEDACO]; /* 0 a 14; LUZ_OPACO em célula opaca */
+    int temLuz;                 /* há tocha no 3 x 3 em volta e luz vale */
+    int luzSuja;                /* a luz precisa ser recalculada */
+    unsigned char tochas[MAX_TOCHAS_PEDACO][3];  /* posições locais das tochas */
+    int numTochas;
 } Pedaco;
 
 #define MAX_ALTERACOES 4096

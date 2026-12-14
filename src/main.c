@@ -1,6 +1,7 @@
 #include "jogo.h"
 #include "mundo/geracao.h"
 #include "mundo/mundo.h"
+#include "mundo/luz.h"
 #include "render/texturas.h"
 #include "entidades/jogador.h"
 #include "render/iluminacao.h"
@@ -66,6 +67,7 @@ void desenha(void)
     } else {
         posicionaCamera();
         atualizaCeuELuz();                  /* luz e cores, depois do gluLookAt */
+        atualizaLuz();                      /* luz por bloco em dia antes de gravar qualquer lista */
         desenhaDomo();                      /* primeiro, sem profundidade */
 
         /* opacos antes dos semitransparentes: a mistura precisa do que

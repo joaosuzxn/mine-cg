@@ -367,6 +367,10 @@ void colocaBlocoMirado(void)
                            mira.alvo.az - mira.alvo.z);
         if (tipo == VAZIO) return;
         if (!apoioAceitaTocha(blocoNoMundo(mira.alvo.x, mira.alvo.y, mira.alvo.z), tipo)) return;
+        {   /* o pedaço guarda um número fixo de tochas */
+            Pedaco *dest = pedacoEm(pedacoDe(mira.alvo.ax), pedacoDe(mira.alvo.az));
+            if (!dest || dest->numTochas >= MAX_TOCHAS_PEDACO) return;
+        }
     }
 
     colocaBloco(tipo, mira.alvo.ax, mira.alvo.ay, mira.alvo.az);

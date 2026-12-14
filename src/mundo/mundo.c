@@ -1,6 +1,8 @@
 #include "jogo.h"
 #include "mundo/geracao.h"
 #include "mundo/mundo.h"
+#include "mundo/luz.h"
+#include "mundo/tocha.h"
 #include "render/render.h"
 #include "entidades/itens.h"
 #include "render/camera.h"
@@ -129,8 +131,28 @@ void colocaBloco(int tipo, int x, int y, int z)
         p = pedacoEm(pedacoDe(x), pedacoDe(z));
         if (!p) return;                     /* pedaço não gerado */
         sujaPedacoEVizinhos(p->px, p->pz);  /* edição: regravar o desenho */
+        sujaLuzEmVolta(p->px, p->pz);       /* e a luz, que alcança 14 blocos */
     }
-    p->blocos[localDe(x)][y][localDe(z)] = (unsigned char)tipo;
+    {
+        int lx = localDe(x), lz = localDe(z), i;
+        if (ehTocha(p->blocos[lx][y][lz])) {    /* tirou tocha: sai da lista (troca pelo último) */
+            for (i = 0; i < p->numTochas; i++)
+                if (p->tochas[i][0] == lx && p->tochas[i][1] == y && p->tochas[i][2] == lz) {
+                    p->numTochas--;
+                    p->tochas[i][0] = p->tochas[p->numTochas][0];
+                    p->tochas[i][1] = p->tochas[p->numTochas][1];
+                    p->tochas[i][2] = p->tochas[p->numTochas][2];
+                    break;
+                }
+        }
+        if (ehTocha(tipo) && p->numTochas < MAX_TOCHAS_PEDACO) {
+            p->tochas[p->numTochas][0] = (unsigned char)lx;
+            p->tochas[p->numTochas][1] = (unsigned char)y;
+            p->tochas[p->numTochas][2] = (unsigned char)lz;
+            p->numTochas++;
+        }
+        p->blocos[lx][y][lz] = (unsigned char)tipo;
+    }
 }
 
 /* Lê um bloco; fora do mundo gerado não há bloco */
@@ -395,6 +417,8 @@ void geraPedaco(Pedaco *p, int px, int pz)
                 p->blocos[lx][y][lz] = VAZIO;
     p->px = px;
     p->pz = pz;
+    p->numTochas = 0;                   /* a lista é refeita por colocaBloco */
+    p->temLuz = 0;
     mundo.gerando = p;
 
     for (lx = 0; lx < LADO_PEDACO; lx++)                    /* 2 */
@@ -421,6 +445,7 @@ void geraPedaco(Pedaco *p, int px, int pz)
     mundo.gerando = NULL;
     p->ativo = 1;
     sujaPedacoEVizinhos(px, pz);    /* o novo e as bordas dos vizinhos */
+    sujaLuzEmVolta(px, pz);         /* a luz de tochas alteradas entra nos vizinhos */
 }
 
 /* ------------------------------------------------------------------ */
