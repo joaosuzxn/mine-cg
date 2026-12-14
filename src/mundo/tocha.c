@@ -72,9 +72,9 @@ void caixaDaTocha(int tipo, CaixaCerca *c)
         case TOCHA_NORTE:
             c->min[2] = 1 - l1; c->max[2] = 1 - l0; c->min[0] = p0; c->max[0] = p1; break;
         default:    /* TOCHA: em pé no meio da célula */
-            c->min[0] = c->min[2] = 6.0f / 16;
-            c->max[0] = c->max[2] = 10.0f / 16;
-            c->min[1] = 0.0f; c->max[1] = 10.0f / 16;
+            c->min[0] = c->min[2] = 0.5f - TOCHA_MEIO_CAIXA;
+            c->max[0] = c->max[2] = 0.5f + TOCHA_MEIO_CAIXA;
+            c->min[1] = 0.0f; c->max[1] = TOCHA_ALTURA;
             return;
     }
     c->min[1] = a0; c->max[1] = a1;

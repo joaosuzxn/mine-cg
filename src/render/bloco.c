@@ -231,9 +231,6 @@ static const float verticesDaFace[6][4][3] = {
     { {0,0,0}, {1,0,0}, {1,0,1}, {0,0,1} },     /* base (y = 0) */
 };
 
-/* Estado de um tipo de bloco: material e textura. Separado das faces
-   para que o desenho de um pedaço (gravaListas) troque de estado uma
-   vez por TIPO, e não uma vez por bloco. */
 /* O tipo se desenha com textura (e não com cor sólida)? É o que decide se ele
    entra no modo de luz das tochas, que só serve a quem tem textura. */
 int tipoTexturizado(int tipo)
@@ -242,6 +239,9 @@ int tipoTexturizado(int tipo)
     return (tipoProcedural >= 0) || (celulaDaFace(tipo, FACE_TOPO) != SEM_TEXTURA);
 }
 
+/* Estado de um tipo de bloco: material e textura. Separado das faces
+   para que o desenho de um pedaço (gravaListas) troque de estado uma
+   vez por TIPO, e não uma vez por bloco. */
 void estadoDoBloco(int tipo)
 {
     int tipoProcedural = render.usaTexturasProcedurais ? texturaDoBloco(tipo) : -1;
@@ -297,8 +297,7 @@ void facesDoBloco(int tipo, float tom, int faces,
                   float ox, float oy, float oz)
 {
     int tipoProcedural = render.usaTexturasProcedurais ? texturaDoBloco(tipo) : -1;
-    int texturizado = (tipoProcedural >= 0) ||
-                      (celulaDaFace(tipo, FACE_TOPO) != SEM_TEXTURA);
+    int texturizado = tipoTexturizado(tipo);
     int f, v;
 
     for (f = 0; f < 6; f++) {
@@ -410,10 +409,10 @@ void facesDaCerca(int ligacoes, float ox, float oy, float oz)
 void facesDaTocha(int tipo, float ox, float oy, float oz)
 {
     int parede = (tipo != TOCHA);
-    float sen = parede ? TOCHA_SEN : 0.0f, cos = parede ? TOCHA_COS : 1.0f;
+    float seno = parede ? TOCHA_SEN : 0.0f, cosseno = parede ? TOCHA_COS : 1.0f;
     /* centro da base do palito, antes da volta: na parede, o canto de baixo
        do lado do apoio toca x = 0 */
-    float bx = parede ? TOCHA_MEIO_LADO * cos : 0.5f;
+    float bx = parede ? TOCHA_MEIO_LADO * cosseno : 0.5f;
     float by = parede ? TOCHA_BASE_PAREDE : 0.0f;
     float w = TOCHA_MEIO_LADO;
     float s0, t0, lado;
@@ -429,8 +428,8 @@ void facesDaTocha(int tipo, float ox, float oy, float oz)
         float n[3], nx, ny;
         int e;
         for (e = 0; e < 3; e++) n[e] = normaisDaFace[f][e];
-        nx = n[0] * cos + n[1] * sen;               /* 1. inclina a normal */
-        ny = n[1] * cos - n[0] * sen;
+        nx = n[0] * cosseno + n[1] * seno;     /* 1. inclina a normal */
+        ny = n[1] * cosseno - n[0] * seno;
         n[0] = nx; n[1] = ny;
         switch (tipo) {                             /* 2. volta em torno de y */
             case TOCHA_SUL:   nx = -n[2]; n[2] =  n[0]; n[0] = nx; break;
@@ -444,8 +443,8 @@ void facesDaTocha(int tipo, float ox, float oy, float oz)
             float a = c[0] ? w : -w;                /* largura (x local) */
             float h = c[1] ? TOCHA_ALTURA : 0.0f;   /* altura ao longo do palito */
             float lz = c[2] ? 0.5f + w : 0.5f - w;
-            float px = bx + h * sen + a * cos;
-            float py = by + h * cos - a * sen;
+            float px = bx + h * seno + a * cosseno;
+            float py = by + h * cosseno - a * seno;
             float pz = lz, dx, dz, u, t;
 
             if (f == 4)      { u = 0.5f + a; t = TOCHA_ALTURA - 0.03125f; }   /* topo: a chama */

@@ -245,8 +245,8 @@
 #define TOCHA_OESTE  34 /* aponta para x - 1 */
 #define NUM_TIPOS    35 /* tamanho dos vetores indexados pelo tipo */
 
-/* Luz: nível 0 a 15 por célula; a tocha emite LUZ_TOCHA. Abaixo de
-   LUZ_SEM_ZUMBI não nasce zumbi; LUZ_OPACO marca o bloco que barra a luz. */
+/* Luz: nível 0 a 14 por célula; a tocha emite LUZ_TOCHA. Com nível
+   LUZ_SEM_ZUMBI ou mais, não nasce zumbi; LUZ_OPACO marca o bloco que barra a luz. */
 #define LUZ_TOCHA         14
 #define LUZ_SEM_ZUMBI     8
 #define LUZ_OPACO         255
@@ -283,6 +283,7 @@
    (22 graus), escritos já calculados para a caixa e o desenho usarem os mesmos números. */
 #define TOCHA_MEIO_LADO      0.0625f
 #define TOCHA_ALTURA         0.625f
+#define TOCHA_MEIO_CAIXA     0.125f /* meia largura da caixa de chão (4/16), mais larga que o palito */
 #define TOCHA_BASE_PAREDE    0.1875f
 #define TOCHA_SEN            0.3746f
 #define TOCHA_COS            0.9272f

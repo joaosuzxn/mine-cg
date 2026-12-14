@@ -175,7 +175,7 @@ int topoDaColuna(int x, int z)
     for (y = ALTURA_MUNDO - 1; y >= 0; y--) {
         int tipo = blocoNoMundo(x, y, z);
         if (tipo != VAZIO && tipo != NUVEM && tipo != PLANTA &&
-            !(tipo >= TOCHA && tipo <= TOCHA_OESTE)) return y;
+            !ehTocha(tipo)) return y;
     }
     return -1;
 }

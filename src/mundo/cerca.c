@@ -19,9 +19,11 @@
 #include "jogo.h"
 #include "mundo/cerca.h"
 #include "mundo/mundo.h"
+#include "mundo/tocha.h"
 
 /* Lista de exclusão explícita (não depende de blocoOpaco, que é do render):
-   a cerca se liga a tudo que é sólido e a outras cercas.
+   a cerca se liga a tudo que é sólido e a outras cercas (a tocha é palito fino:
+   não segura a travessa).
    Os tipos 10 a 16 e 19 a 23 (cores do personagem e do zumbi, maçã) nunca
    existem no mundo (ver jogo.h), por isso não estão na lista de exclusão. */
 int cercaLigaCom(int tipo)
@@ -30,7 +32,7 @@ int cercaLigaCom(int tipo)
     if (tipo <= VAZIO || tipo >= NUM_TIPOS) return 0;
     if (tipo == AGUA || tipo == VIDRO || tipo == FOLHA ||
         tipo == PLANTA || tipo == NUVEM ||
-        (tipo >= TOCHA && tipo <= TOCHA_OESTE)) return 0;
+        ehTocha(tipo)) return 0;
     return 1;
 }
 

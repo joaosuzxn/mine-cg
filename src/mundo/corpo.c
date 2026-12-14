@@ -2,6 +2,7 @@
 #include "mundo/mundo.h"
 #include "mundo/corpo.h"
 #include "mundo/cerca.h"
+#include "mundo/tocha.h"
 
 /* ================================================================== */
 /* COLISÃO                                                            */
@@ -29,7 +30,7 @@ int blocoSolido(int x, int y, int z)
 
     tipo = blocoNoMundo(x, y, z);
     return tipo != VAZIO && tipo != AGUA && tipo != PLANTA &&
-           !(tipo >= TOCHA && tipo <= TOCHA_OESTE);   /* a tocha se atravessa */
+           !ehTocha(tipo);   /* a tocha se atravessa */
 }
 
 /* ------------------------------------------------------------------ */
