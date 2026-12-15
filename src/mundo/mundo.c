@@ -1,6 +1,7 @@
 #include "jogo.h"
 #include "mundo/geracao.h"
 #include "mundo/mundo.h"
+#include "mundo/alteracoes.h"
 #include "mundo/luz.h"
 #include "mundo/tocha.h"
 #include "render/render.h"
@@ -13,7 +14,8 @@
 /* MUNDO                                                              */
 /*                                                                    */
 /* O cenário: os pedaços e a matriz 3D do mundo, o acesso a ela em    */
-/* coordenadas de mundo, as alterações do jogador, e a construção da  */
+/* coordenadas de mundo (que reaplica as alterações do jogador, de   */
+/* mundo/alteracoes, a cada pedaço gerado) e a construção da          */
 /* árvore, das nuvens e da casinha de vidro. Quem sorteia o terreno é */
 /* geracao.c; quem desenha a cena é render.c.                         */
 /* ================================================================== */
@@ -37,16 +39,14 @@
 /*                                                                    */
 /* Um pedaço descartado volta idêntico porque é recalculado pela      */
 /* semente. Só o que o jogador MUDOU (blocos quebrados e colocados)   */
-/* precisa ser guardado à parte: as alterações.                       */
+/* precisa ser guardado à parte: as alterações (mundo/alteracoes).    */
 /* ================================================================== */
 
 /* Tudo o que é estado do mundo mora numa instância só: a tabela dos
    pedaços ativos, o pedaço em geração (onde colocaBloco grava durante
-   geraPedaco), a lista de alterações e a semente (sobrescrita por argv
-   em main). */
+   geraPedaco) e a semente (sobrescrita por argv em main). */
 Mundo mundo = {
     .gerando = NULL,
-    .numAlteracoes = 0,
     .semente = SEMENTE_PADRAO
 };
 
@@ -282,37 +282,6 @@ void nuvemEm(int x, int z, int largura, int fundo)
 }
 
 /* ------------------------------------------------------------------ */
-/* Alterações do jogador, guardadas à parte. O terreno, as árvores e  */
-/* as flores voltam iguais ao regerar um pedaço; o que o jogador      */
-/* quebrou ou colocou, não. Por isso só isso é guardado: uma lista de */
-/* (posição, tipo novo), reaplicada no fim de geraPedaco. Guardar só  */
-/* as diferenças gasta muito menos memória que guardar os pedaços.    */
-/* ------------------------------------------------------------------ */
-
-/* Registra que (x, y, z) passou a ser tipo; se a posição já foi
-   alterada antes, só troca o tipo */
-void registraAlteracao(int x, int y, int z, int tipo)
-{
-    int i;
-
-    for (i = 0; i < mundo.numAlteracoes; i++)
-        if (mundo.alteracoes[i].x == x && mundo.alteracoes[i].y == y && mundo.alteracoes[i].z == z) {
-            mundo.alteracoes[i].tipo = (unsigned char)tipo;
-            return;
-        }
-
-    if (mundo.numAlteracoes >= MAX_ALTERACOES) {
-        printf("Aviso: limite de alteracoes atingido; esta nao sera lembrada.\n");
-        return;
-    }
-    mundo.alteracoes[mundo.numAlteracoes].x = x;
-    mundo.alteracoes[mundo.numAlteracoes].y = y;
-    mundo.alteracoes[mundo.numAlteracoes].z = z;
-    mundo.alteracoes[mundo.numAlteracoes].tipo = (unsigned char)tipo;
-    mundo.numAlteracoes++;
-}
-
-/* ------------------------------------------------------------------ */
 /* Casinha de vidro, oca, com 4 x 4 blocos de base e o canto em       */
 /* (x, z). Serve para mostrar a semitransparência: de fora, vê-se o   */
 /* terreno através dela; de dentro, o mundo em volta. Vista de cima,  */
@@ -409,7 +378,7 @@ static void cenarioFixo(void)
 void geraPedaco(Pedaco *p, int px, int pz)
 {
     int x0 = px * LADO_PEDACO, z0 = pz * LADO_PEDACO;
-    int lx, y, lz, i;
+    int lx, y, lz;
 
     for (lx = 0; lx < LADO_PEDACO; lx++)                    /* 1 */
         for (y = 0; y < ALTURA_MUNDO; y++)
@@ -439,9 +408,7 @@ void geraPedaco(Pedaco *p, int px, int pz)
 
     cenarioFixo();                                          /* 4 */
 
-    for (i = 0; i < mundo.numAlteracoes; i++)                     /* 5 */
-        colocaBloco(mundo.alteracoes[i].tipo,
-                    mundo.alteracoes[i].x, mundo.alteracoes[i].y, mundo.alteracoes[i].z);
+    reaplicaAlteracoes(px, pz);                                    /* 5 */
 
     mundo.gerando = NULL;
     p->ativo = 1;

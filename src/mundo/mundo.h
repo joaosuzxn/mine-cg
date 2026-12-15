@@ -1,5 +1,6 @@
-/* Mundo: pedaços, acesso à matriz em coordenadas de MUNDO, alterações do
-   jogador, árvores, nuvens, a casinha de vidro e o cenário fixo do início. */
+/* Mundo: pedaços, acesso à matriz em coordenadas de MUNDO, árvores,
+   nuvens, a casinha de vidro e o cenário fixo do início. As alterações
+   do jogador ficam em mundo/alteracoes. */
 #ifndef MUNDO_H
 #define MUNDO_H
 
@@ -20,19 +21,9 @@ typedef struct {
     int numTochas;
 } Pedaco;
 
-#define MAX_ALTERACOES 16384
-
-/* Uma alteração do jogador, guardada à parte e reaplicada em geraPedaco */
-typedef struct {
-    int x, y, z;                /* posição no mundo */
-    unsigned char tipo;         /* o que ficou ali (VAZIO se quebrou) */
-} Alteracao;
-
 typedef struct {
     Pedaco pedacos[MAX_PEDACOS];            /* a tabela dos pedaços ativos (ver mundo.c) */
     Pedaco *gerando;                        /* durante geraPedaco: onde gravar */
-    Alteracao alteracoes[MAX_ALTERACOES];   /* o que o jogador mudou */
-    int numAlteracoes;                      /* quantas estão em uso */
     unsigned int semente;                   /* semente do mundo (lida de argv em main) */
 } Mundo;
 
@@ -54,7 +45,6 @@ void nuvemEm(int x, int z, int largura, int fundo);
 void geraPedaco(Pedaco *p, int px, int pz);
 void atualizaPedacos(void);
 void iniciaMundo(void);
-void registraAlteracao(int x, int y, int z, int tipo);
 int  topoDaColuna(int x, int z);    /* y do bloco mais alto, ou -1 */
 void posicaoInicial(void);          /* põe o personagem no início, no chão */
 void saltoDemonstracao(void);       /* tecla K: 4 pedaços à frente */

@@ -1,6 +1,7 @@
 #include "jogo.h"
 #include "mundo/geracao.h"
 #include "mundo/mundo.h"
+#include "mundo/alteracoes.h"
 #include "render/bloco.h"
 #include "render/texturas.h"
 #include "entidades/jogador.h"
@@ -833,7 +834,9 @@ void atualizaTitulo(int fps)
             algum = 1;
         }
     if (!algum)
-        snprintf(titulo + n, sizeof titulo - n, " nenhum");
+        n += snprintf(titulo + n, sizeof titulo - n, " nenhum");
+    if (alteracoes.cheio && n < (int)sizeof titulo)     /* o mundo não lembra mais edições novas */
+        snprintf(titulo + n, sizeof titulo - n, " | LIMITE DE ALTERACOES: edicoes novas recusadas");
 
     glutSetWindowTitle(titulo);
 }

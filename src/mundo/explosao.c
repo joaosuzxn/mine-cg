@@ -88,6 +88,7 @@ static void abreEsfera(float cx, float cy, float cz)
         if (!dentroDoMundo(x, y, z)) continue;
         tipo = blocoNoMundo(x, y, z);
         if (!celulaExplode(tipo, y)) continue;
+        if (!tiraBloco(x, y, z, 0)) continue;  /* registro de alterações cheio: o bloco fica */
 
         /* um punhado de fragmentos, um a cada três blocos, com a cor do bloco */
         if (retirados++ % 3 == 0 && emissoes < MAX_FRAGMENTOS_EXPLOSAO) {
@@ -96,7 +97,6 @@ static void abreEsfera(float cx, float cy, float cz)
             emitir(S11_FRAGMENTO, x + 0.5f, y + 0.5f, z + 0.5f, 2, r, g, b);
             emissoes++;
         }
-        tiraBloco(x, y, z, 0);
 
         /* a planta sobre a célula tirada ficaria no ar: some junto, sem item
            (se a de cima também está na esfera, o laço a tira sozinho) */

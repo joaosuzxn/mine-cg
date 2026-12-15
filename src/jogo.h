@@ -315,6 +315,17 @@
 #endif
 #define MAX_PEDACOS   ((2 * RAIO_PEDACOS + 1) * (2 * RAIO_PEDACOS + 1))
 
+/* Alterações do jogador (mundo/alteracoes): quantas posições o mundo
+   lembra e a folga reservada para o que cai junto de uma edição (as
+   tochas sem apoio em volta). Cheio, quebrar, colocar e explodir são
+   recusados, em vez de mudar algo que voltaria ao regerar o pedaço.
+   -DMAX_ALTERACOES=64 enche o registro rápido, para ver o limite. */
+#ifndef MAX_ALTERACOES
+#define MAX_ALTERACOES     65536
+#endif
+#define MARGEM_ALTERACOES  8
+#define TAM_TABELA_ALTERACOES (2 * MAX_ALTERACOES)  /* metade vazia: sondagem curta */
+
 /* ------------------------------------------------------------------ */
 /* Terreno por ruído (semana 12). Efeito ao aumentar cada um:         */
 /*                                                                    */

@@ -1,6 +1,7 @@
 #include "jogo.h"
 #include "mundo/mira.h"
 #include "mundo/mundo.h"
+#include "mundo/alteracoes.h"
 #include "mundo/corpo.h"
 #include "mundo/cerca.h"
 #include "mundo/tocha.h"
@@ -314,11 +315,13 @@ void soltaTochasSemApoio(int x, int y, int z)
    do mesmo tipo no meio da célula (o quebrar do jogador); sem ele, a
    remoção é calada (a explosão faz o seu próprio som e fragmentos).
    Qualquer variante de tocha solta o item TOCHA. Quem chama atualiza a
-   mira depois. */
-void tiraBloco(int x, int y, int z, int soltaItem)
+   mira depois. Com o registro de alterações cheio, não tira nada e
+   devolve 0: o buraco voltaria sozinho ao regerar o pedaço. */
+int tiraBloco(int x, int y, int z, int soltaItem)
 {
     int tipo = blocoNoMundo(x, y, z);
 
+    if (!alteracaoCabe(x, y, z)) return 0;
     if (ehTocha(tipo)) tipo = TOCHA;
     colocaBloco(VAZIO, x, y, z);
     registraAlteracao(x, y, z, VAZIO);      /* lembrada ao regerar */
@@ -326,7 +329,8 @@ void tiraBloco(int x, int y, int z, int soltaItem)
         s11_break(tipo, (float)x, (float)y, (float)z);
         criaItem(tipo, x + 0.5f, y + 0.5f - LADO_ITEM / 2.0f, z + 0.5f);
     }
-    soltaTochasSemApoio(x, y, z);
+    soltaTochasSemApoio(x, y, z);       /* cabem na margem do registro */
+    return 1;
 }
 
 /* Botão esquerdo: a célula atingida vira ar e um item do mesmo tipo
@@ -351,6 +355,8 @@ void colocaBlocoMirado(void)
     anterior = blocoNoMundo(mira.alvo.ax, mira.alvo.ay, mira.alvo.az);
     if (anterior != VAZIO && anterior != AGUA) return;
     if (CONSOME_ITENS && jogador.contagem[item] <= 0) return;
+    /* registro de alterações cheio: o bloco sumiria ao regerar o pedaço */
+    if (!alteracaoCabe(mira.alvo.ax, mira.alvo.ay, mira.alvo.az)) return;
 
     /* A tocha escolhe a variante pela face atingida e precisa de apoio que
        a aceite; fora da água, e sem o teste de "prender alguém", porque o
