@@ -443,6 +443,7 @@ static void atualizaJogo(void)
     /* o ar do pântano chega aos poucos: o alvo é o fator da coluna do jogador */
     ceu.pantano = aproximaPantano(ceu.pantano,
                                   fatorPantano((int)floorf(jogador.corpo.x), (int)floorf(jogador.corpo.z)), dt);
+    s11_pantano(ceu.pantano);               /* o laço de insetos e sapos acompanha o ar do pântano */
     ceu.anguloSol += (360.0f / ceu.duracaoCiclo) * dt;
     if (ceu.anguloSol >= 360.0f) ceu.anguloSol -= 360.0f;
 

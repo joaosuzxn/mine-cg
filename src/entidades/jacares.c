@@ -260,7 +260,7 @@ int atualizaJacares(float dt)
         if (j->estado != anterior) {
             j->tempoEmTerra = 0.0f;
             if (anterior == JACARE_ESPREITA && j->estado == JACARE_BOTE)
-                s11_hit(c->x, c->y + ALTURA_JACARE, c->z);     /* provisório: o rosnado vem com os sons novos */
+                s11_jacare_bote(c->x, c->y + ALTURA_JACARE, c->z);
             if (anterior == JACARE_RETORNO && j->estado == JACARE_ESPREITA)
                 j->recarga = RECARGA_BOTE;
         }
@@ -327,6 +327,7 @@ int atualizaJacares(float dt)
             float ex = jogador.corpo.x - c->x, ez = jogador.corpo.z - c->z;
             float n = sqrtf(ex * ex + ez * ez);
 
+            s11_jacare_mordida(c->x, c->y + ALTURA_JACARE, c->z);   /* antes: se morrer, o jacaré some do vetor */
             if (feriJogador(DANO_MORDIDA, 0))
                 return 1;                       /* morreu e reapareceu: os vetores já estão vazios */
             if (n < 0.001f) { ex = 0.0f; ez = -1.0f; n = 1.0f; }
