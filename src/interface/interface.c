@@ -423,7 +423,7 @@ static void desenhaBarraItens(void)
 /* quadro, então centraliza sozinho ao redimensionar.                  */
 /* ------------------------------------------------------------------ */
 
-#define NUM_CATALOGO      16
+#define NUM_CATALOGO      19
 #define COLUNAS_CATALOGO  5
 #define LADO_CELULA       74.0f
 #define ESPACO_CELULA     10.0f
@@ -432,7 +432,7 @@ static const int tiposCatalogo[NUM_CATALOGO] = {
     GRAMA, TERRA, PEDRA, TRONCO, FOLHA,
     AREIA, AGUA, NEVE, VIDRO, MINERIO_DIAMANTE,
     TERRACOTA, OBSIDIANA, CHAPEU_COGUMELO, CAULE_COGUMELO, CERCA,
-    TOCHA
+    TOCHA, GRAMA_PANTANO, FOLHA_PANTANO, ARGILA
 };
 
 /* última posição do mouse, como o GLUT deu (y do topo); -1: ainda não veio */
@@ -810,6 +810,9 @@ const char *nomeDoTipo(int tipo)
         case CAULE_COGUMELO:   return "Caule de cogumelo";
         case CERCA:            return "Cerca";
         case TOCHA:            return "Tocha";
+        case GRAMA_PANTANO:    return "Grama do pantano";
+        case FOLHA_PANTANO:    return "Folha do pantano";
+        case ARGILA:           return "Argila";
         default:     return "?";
     }
 }

@@ -248,7 +248,11 @@
 #define EXPLOSIVO_CORPO 35 /* o barril cinza-chumbo */
 #define EXPLOSIVO_FAIXA 36 /* a faixa vermelha do barril */
 #define ARQUEIRO_OSSO 37 /* o branco-osso do esqueleto; também o item "osso" */
-#define NUM_TIPOS    38 /* tamanho dos vetores indexados pelo tipo */
+/* Pântano (bioma novo): três blocos cúbicos comuns */
+#define GRAMA_PANTANO 38 /* opaca; topo verde-oliva, lados e base como a grama */
+#define FOLHA_PANTANO 39 /* recorte, como a FOLHA */
+#define ARGILA        40 /* opaca, cinza-azulada */
+#define NUM_TIPOS    41 /* tamanho dos vetores indexados pelo tipo */
 
 /* Luz: nível 0 a 14 por célula; a tocha emite LUZ_TOCHA. Com nível
    LUZ_SEM_ZUMBI ou mais, não nasce zumbi; LUZ_OPACO marca o bloco que barra a luz. */
@@ -397,6 +401,10 @@
 #define CEL_CAULE       15
 #define CEL_CERCA       16      /* tábuas de madeira cheia (sem magenta); o formato vem da geometria */
 #define CEL_TOCHA       17      /* palito de madeira com a ponta acesa */
+#define CEL_GRAMA_PANTANO_TOPO 18  /* verde-oliva escuro com manchas */
+#define CEL_GRAMA_PANTANO_LADO 19  /* terra com faixa dessa grama no alto */
+#define CEL_FOLHA_PANTANO      20  /* verde-musgo com vazados em magenta */
+#define CEL_ARGILA             21  /* cinza-azulada lisa */
 #define SEM_TEXTURA     (-1)    /* nuvem e personagem: cor sólida */
 /* As 6 faces de um bloco, uma por bit, para dizer quais desenhar:
    FACE_TOPO | FACE_BASE são só o topo e a base */

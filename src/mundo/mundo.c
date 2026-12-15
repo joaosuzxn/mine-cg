@@ -489,7 +489,7 @@ void posicaoInicial(void)
                 y = topoDaColuna(x, z);
                 if (y < 0) continue;
                 tipo = blocoNoMundo(x, y, z);
-                if (tipo == AGUA || tipo == FOLHA || tipo == TRONCO || tipo == VIDRO ||
+                if (tipo == AGUA || tipo == FOLHA || tipo == FOLHA_PANTANO || tipo == TRONCO || tipo == VIDRO ||
                     tipo == CHAPEU_COGUMELO || tipo == CAULE_COGUMELO || tipo == CERCA)
                     continue;
                 if (blocoSolido(x, y + 1, z) || blocoSolido(x, y + 2, z))

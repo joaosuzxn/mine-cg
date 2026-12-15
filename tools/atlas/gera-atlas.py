@@ -2,7 +2,7 @@
 # Gera o atlas.ppm de 8 x 8 células (128 x 128 px) a partir do atlas original de 4 x 4
 # (tools/atlas/atlas-original-64.ppm): copia as 11 células antigas, sem alterar um pixel, para
 # a posição nova (linha i//8, coluna i%8) e desenha as células novas (11 a 17) em pixel art.
-# O resto fica preto. Determinístico: todo ruído usa random.Random com semente fixa.
+# O resto fica preto (as células 18 a 21 são do pântano). Determinístico: todo ruído usa random.Random com semente fixa.
 # Roda da raiz do projeto:  python3 tools/atlas/gera-atlas.py
 import random
 
@@ -95,6 +95,43 @@ def tocha():
         g[5][x] = g[6][x]                                   # folga de cima
     return g
 
+def grama_pantano_topo():
+    # Verde-oliva escuro, com manchas mais claras e mais escuras.
+    r = random.Random(18)
+    g = [[tom((78, 96, 48), r.randint(-8, 8)) for _ in range(T)] for _ in range(T)]
+    for _ in range(9):
+        x, y = r.randrange(T), r.randrange(T)
+        d = r.choice((-16, 14))
+        for dx, dy in ((0, 0), (1, 0), (0, 1)):
+            g[(y+dy) % T][(x+dx) % T] = tom((78, 96, 48), d + r.randint(-4, 4))
+    return g
+
+def grama_pantano_lado(terra, topo):
+    # Terra da célula 2 com uma faixa de 3 px da grama do pântano no alto e uma
+    # quarta linha irregular, como a célula 1 faz com a grama comum.
+    r = random.Random(19)
+    g = [l[:] for l in terra]
+    for x in range(T):
+        for y in range(3):
+            g[y][x] = topo[y][x]
+        if r.random() < 0.5:
+            g[3][x] = topo[3][x]
+    return g
+
+def folha_pantano():
+    # Como a folha comum (célula 6): verde-musgo com vazados em magenta,
+    # que o teste de alfa recorta; nenhuma borda toda vazada.
+    r = random.Random(20)
+    g = [[tom((62, 84, 40), r.randint(-10, 10)) for _ in range(T)] for _ in range(T)]
+    for _ in range(34):
+        g[r.randrange(T)][r.randrange(T)] = MAGENTA
+    return g
+
+def argila():
+    # Cinza-azulada lisa, com variação leve.
+    r = random.Random(21)
+    return [[tom((150, 156, 170), r.randint(-5, 5)) for _ in range(T)] for _ in range(T)]
+
 def main():
     l, a, orig = le_ppm('tools/atlas/atlas-original-64.ppm')
     assert (l, a) == (64, 64)
@@ -110,6 +147,10 @@ def main():
         poe(i, pega(orig, 64, ANTIGO, i))
     pedra = pega(orig, 64, ANTIGO, 3)
     for i, cel in enumerate((diamante(pedra), terracota(), obsidiana(), chapeu(), caule(), cerca(), tocha()), 11):
+        poe(i, cel)
+    topo = grama_pantano_topo()
+    for i, cel in enumerate((topo, grama_pantano_lado(pega(orig, 64, ANTIGO, 2), topo),
+                             folha_pantano(), argila()), 18):
         poe(i, cel)
     with open('atlas.ppm', 'wb') as f:
         f.write(b'P6\n%d %d\n255\n' % (L, L))

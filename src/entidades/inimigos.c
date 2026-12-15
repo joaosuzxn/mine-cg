@@ -174,7 +174,7 @@ int chaoParaSurgir(int x, int z, float largura, float altura)
 
         if (tipo == VAZIO || tipo == NUVEM) continue;
         if (ehTocha(tipo)) return -1;        /* tocha no topo: a coluna é dela */
-        if (tipo == AGUA || tipo == FOLHA || tipo == TRONCO || tipo == VIDRO ||
+        if (tipo == AGUA || tipo == FOLHA || tipo == FOLHA_PANTANO || tipo == TRONCO || tipo == VIDRO ||
             tipo == CHAPEU_COGUMELO || tipo == CAULE_COGUMELO || tipo == CERCA)
             return -1;
         /* a luz da tocha espanta: com nível >= LUZ_SEM_ZUMBI no ar acima do

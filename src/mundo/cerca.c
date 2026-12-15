@@ -30,7 +30,7 @@ int cercaLigaCom(int tipo)
 {
     if (tipo == CERCA) return 1;
     if (tipo <= VAZIO || tipo >= NUM_TIPOS) return 0;
-    if (tipo == AGUA || tipo == VIDRO || tipo == FOLHA ||
+    if (tipo == AGUA || tipo == VIDRO || tipo == FOLHA || tipo == FOLHA_PANTANO ||
         tipo == PLANTA || tipo == NUVEM ||
         ehTocha(tipo)) return 0;
     return 1;

@@ -41,6 +41,12 @@ int celulaDaFace(int tipo, int face)
         case TRONCO:
             if (face == FACE_TOPO || face == FACE_BASE) return CEL_ANEIS;
             return CEL_CASCA;
+        case GRAMA_PANTANO:
+            if (face == FACE_TOPO) return CEL_GRAMA_PANTANO_TOPO;
+            if (face == FACE_BASE) return CEL_TERRA;
+            return CEL_GRAMA_PANTANO_LADO;
+        case FOLHA_PANTANO: return CEL_FOLHA_PANTANO;
+        case ARGILA: return CEL_ARGILA;
         case TERRA: return CEL_TERRA;
         case PEDRA: return CEL_PEDRA;
         case FOLHA: return CEL_FOLHA;
@@ -90,7 +96,7 @@ void coordenadasDaCelula(int celula, float *s0, float *t0, float *lado)
 
 int passadaDoBloco(int tipo)
 {
-    if (tipo == FOLHA || tipo == PLANTA)
+    if (tipo == FOLHA || tipo == FOLHA_PANTANO || tipo == PLANTA)
         return PASSADA_RECORTE;
 
     if (tipo == VIDRO || tipo == AGUA)
