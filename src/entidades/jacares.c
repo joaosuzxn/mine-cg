@@ -117,6 +117,7 @@ int criaJacare(float x, float y, float z)
     j->recarga = 0.0f;
     j->bolhas = 3.0f + 3.0f * ((float)rand() / (float)RAND_MAX);
     j->boca = 0.0f;
+    j->provocado = 0;
     j->origemX = (int)floorf(x);
     j->origemZ = (int)floorf(z);
     return 1;
@@ -246,8 +247,11 @@ int atualizaJacares(float dt)
         s.jogadorPertoDaAgua = aguaPerto(jogador.corpo.x, jogador.corpo.z, MARGEM_BOTE);
         s.naAgua = naAgua;
         s.aguaPerto = aguaPerto(c->x, c->z, DISTANCIA_TERRA_JACARE);
-        s.ferido = j->base.ferido > 0.0f;
-        s.chegou = naAgua;
+        s.ferido = j->provocado;                /* o golpe é um evento: vale uma vez só (o vermelho dura 0,3 s) */
+        j->provocado = 0;
+        /* chegou = pode boiar aqui: coluna com água e a caixa inteira cabe na altura da boia
+           (com metade sobre a margem ele não boiaria e ficaria deitado em cima dela) */
+        s.chegou = naAgua && caixaLivre(c->x, Y_BOIA, c->z, c->largura, c->altura);
         s.tempoEmTerra = j->tempoEmTerra;
         s.recarga = j->recarga;
 
@@ -340,6 +344,7 @@ void fereJacare(int i, int dano, float ex, float ez)
 {
     Jacare *j = &jacares.lista[i];
 
+    j->provocado = 1;
     if (golpeiaComEmpurrao(&j->base, dano, ex, ez)) {
         criaItem(JACARE_COURO, j->base.corpo.x, j->base.corpo.y, j->base.corpo.z);
         removeJacare(i);

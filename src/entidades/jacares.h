@@ -18,6 +18,7 @@ typedef struct {
     float   tempoEmTerra;           /* s fora da água no estado EM_TERRA */
     float   recarga;                /* s até poder dar outro bote */
     float   bolhas;                 /* s até a próxima bolha na espreita */
+    int     provocado;              /* 1 do golpe até o próximo quadro: o evento que tira a espreita */
     float   boca;                   /* 0 fechada, 1 aberta (suaviza a cada quadro) */
     int     origemX, origemZ;       /* a coluna de água onde surgiu */
 } Jacare;
