@@ -34,6 +34,16 @@ int blocoSolido(int x, int y, int z)
            !ehTocha(tipo);   /* a tocha se atravessa */
 }
 
+/* O corpo está na água? Olha o bloco dos pés (um pouco acima, para o   */
+/* corpo parado sobre o fundo não escapar por arredondamento) e o de    */
+/* cima: assim vale tanto na água rasa quanto com o corpo submerso.     */
+int corpoNaAgua(const Corpo *c)
+{
+    int bx = (int)floorf(c->x), by = (int)floorf(c->y + 0.1f), bz = (int)floorf(c->z);
+
+    return blocoNoMundo(bx, by, bz) == AGUA || blocoNoMundo(bx, by + 1, bz) == AGUA;
+}
+
 /* ------------------------------------------------------------------ */
 /* Segmento contra os blocos: percurso em grade (Amanatides e Woo).   */
 /* Do ponto o, na direção unitária d, até a distância fim, visita as  */

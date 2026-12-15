@@ -449,6 +449,7 @@ static void atualizaJogo(void)
     float passo = VELOCIDADE * dt;
     float giro  = VELOCIDADE_GIRO * dt;
     if (entrada.teclas['r']) passo *= FATOR_CORRIDA;    /* correr */
+    if (corpoNaAgua(&jogador.corpo)) passo *= FATOR_AGUA;   /* a água segura: só o andar, o pulo não muda */
 
     if (entrada.especiais[GLUT_KEY_LEFT])  camera.yaw -= giro;
     if (entrada.especiais[GLUT_KEY_RIGHT]) camera.yaw += giro;

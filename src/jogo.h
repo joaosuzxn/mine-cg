@@ -472,6 +472,7 @@
 #define VELOCIDADE_GIRO  90.0f  /* graus por segundo (setas) */
 #define DT_MAXIMO        0.1f   /* maior tempo de quadro aceito, em s */
 #define FATOR_CORRIDA    2.0f   /* segurando R, a velocidade dobra */
+#define FATOR_AGUA       0.5f   /* na água (pântano ou lago), anda-se na metade da velocidade */
 #define PASSO_MAXIMO     0.5f   /* maior deslocamento testado de uma vez */
 
 #define SENSIBILIDADE 0.1f      /* graus de giro por pixel de mouse */

@@ -118,6 +118,7 @@ void passoDeInimigo(Inimigo *e, float mx, float mz, float velocidade, float dt)
     float vx, vz;
     int b;
 
+    if (corpoNaAgua(&e->corpo)) velocidade *= FATOR_AGUA;   /* só o andar; o recuo do golpe não */
     vx = mx * velocidade + e->kx;
     vz = mz * velocidade + e->kz;
     e->kx -= e->kx * fminf(1.0f, 8.0f * dt);    /* o recuo se esgota */
