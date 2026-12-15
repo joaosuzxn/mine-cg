@@ -328,36 +328,38 @@ static int plantaTemApoio(int tipo, int x, int y, int z)
     }
 }
 
-/* Depois de mudar a célula (x, y, z), as plantas que se apoiavam nela
-   ficam no ar e somem, sem item: a flor ou a taboa em cima de um bloco que
-   deixou de ser sólido, a vitória-régia em cima de água que sumiu e a
-   corrente de cipós pendurada (de y - 1 para baixo) de uma folha ou cipó
-   que sumiu. Cada uma fica lembrada ao regerar. Antes de tirar, pergunta
-   alteracaoCabe; sem lugar no registro, para (uma planta flutuando é
-   melhor que uma que reaparece sozinha). A corrente sai de baixo para
-   cima, para o que ficar sempre ter apoio. */
+/* Depois de mudar a célula (x, y, z) (tirada, ou ocupada por outro bloco),
+   as plantas que se apoiavam nela ficam no ar e somem, sem item: a flor ou
+   a taboa em cima de um bloco que deixou de ser sólido, a vitória-régia em
+   cima de água que sumiu e a corrente de cipós pendurada (de y - 1 para
+   baixo) de uma folha ou cipó que sumiu. Cada uma fica lembrada ao regerar.
+   Tudo ou nada: primeiro junta TODAS as células que sairiam e pergunta
+   alteracoesCabem para o conjunto; sem lugar no registro, nada some (uma
+   corrente inteira flutuando é melhor que uma cortada ao meio, ou que
+   plantas que reaparecem sozinhas ao regerar). */
 void soltaPlantasSemApoio(int x, int y, int z)
 {
-    int tipo, topo, baixo;
+    int sai[ALTURA_MUNDO + 1][3], n = 0, i, tipo, topo, baixo;
 
     if (dentroDoMundo(x, y + 1, z)) {
         tipo = blocoNoMundo(x, y + 1, z);
         if ((tipo == PLANTA || tipo == TABOA || tipo == VITORIA_REGIA) &&
-            !plantaTemApoio(tipo, x, y + 1, z) && alteracaoCabe(x, y + 1, z)) {
-            colocaBloco(VAZIO, x, y + 1, z);
-            registraAlteracao(x, y + 1, z, VAZIO);
+            !plantaTemApoio(tipo, x, y + 1, z)) {
+            sai[n][0] = x;  sai[n][1] = y + 1;  sai[n][2] = z;  n++;
         }
     }
 
     topo = y - 1;
-    if (!dentroDoMundo(x, topo, z) || blocoNoMundo(x, topo, z) != CIPO ||
-        plantaTemApoio(CIPO, x, topo, z)) return;
-    for (baixo = topo; dentroDoMundo(x, baixo - 1, z) && blocoNoMundo(x, baixo - 1, z) == CIPO; baixo--)
-        ;
-    for (; baixo <= topo; baixo++) {
-        if (!alteracaoCabe(x, baixo, z)) return;
-        colocaBloco(VAZIO, x, baixo, z);
-        registraAlteracao(x, baixo, z, VAZIO);
+    if (dentroDoMundo(x, topo, z) && blocoNoMundo(x, topo, z) == CIPO &&
+        !plantaTemApoio(CIPO, x, topo, z))
+        for (baixo = topo; dentroDoMundo(x, baixo, z) && blocoNoMundo(x, baixo, z) == CIPO; baixo--) {
+            sai[n][0] = x;  sai[n][1] = baixo;  sai[n][2] = z;  n++;
+        }
+
+    if (n == 0 || !alteracoesCabem(sai, n)) return;
+    for (i = 0; i < n; i++) {
+        colocaBloco(VAZIO, sai[i][0], sai[i][1], sai[i][2]);
+        registraAlteracao(sai[i][0], sai[i][1], sai[i][2], VAZIO);
     }
 }
 
@@ -446,6 +448,7 @@ void colocaBlocoMirado(void)
         return;
     }
     registraAlteracao(mira.alvo.ax, mira.alvo.ay, mira.alvo.az, tipo);  /* lembrada ao regerar */
+    soltaPlantasSemApoio(mira.alvo.ax, mira.alvo.ay, mira.alvo.az);  /* água ocupada: a vitória-régia em cima some */
     s11_place(item, (float)mira.alvo.ax, (float)mira.alvo.ay, (float)mira.alvo.az);  /* som */
 
     if (CONSOME_ITENS) {

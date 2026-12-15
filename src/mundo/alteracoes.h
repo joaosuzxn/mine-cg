@@ -22,6 +22,7 @@ typedef struct {
 extern Alteracoes alteracoes;
 
 int  alteracaoCabe(int x, int y, int z);
+int  alteracoesCabem(const int pos[][3], int n);   /* todas as n posições (x, y, z) de uma vez, ou nenhuma */
 int  registraAlteracao(int x, int y, int z, int tipo);
 void reaplicaAlteracoes(int px, int pz);
 

@@ -68,6 +68,24 @@ int alteracaoCabe(int x, int y, int z)
     return 0;
 }
 
+/* O mesmo para um conjunto de n posições distintas, de uma vez: cabem se
+   as que ainda não estão no registro, somadas às que já há, ficam além da
+   margem. Serve a quem tira várias coisas juntas (a corrente de cipós) e
+   não pode deixar nenhuma pela metade. Sem lugar, marca cheio e avisa. */
+int alteracoesCabem(const int pos[][3], int n)
+{
+    int i, novas = 0;
+
+    for (i = 0; i < n; i++)
+        if (alteracoes.tabela[casaDaPosicao(pos[i][0], pos[i][1], pos[i][2])] == 0) novas++;
+    if (alteracoes.num + novas <= MAX_ALTERACOES - MARGEM_ALTERACOES) return 1;
+    if (!alteracoes.cheio)
+        printf("Aviso: limite de %d alteracoes atingido; quebrar e colocar em "
+               "lugar novo ficam recusados.\n", MAX_ALTERACOES);
+    alteracoes.cheio = 1;
+    return 0;
+}
+
 /* Registra que (x, y, z) passou a ser tipo; se a posição já foi
    alterada antes, só troca o tipo. Devolve 0 só se não havia lugar
    nem na margem (quem chamou alteracaoCabe antes nunca vê isso). */
