@@ -31,7 +31,7 @@ Todo `.c` de `src/` começa incluindo `jogo.h`. Cada módulo mora na pasta do se
 | `mundo/mira.c` | `Mira mira`: alvo do quadro e inimigo mirado. Raio da mira por percurso em grade, contorno, quebrar e colocar blocos | 9 |
 | `mundo/explosao.c` | A explosão: abre uma esfera de 3 blocos no terreno (poupa água, obsidiana e o fundo) e fere e empurra quem está a até 5 blocos | 9 |
 | `entidades/itens.c` | `Itens itens`: lista de itens soltos. Itens soltos que caem e são recolhidos | 9 |
-| `entidades/inimigos.c` | `Inimigos inimigos`: lista de zumbis e temporizadores. Zumbis: surgir, perseguir, dano e combate | 9 |
+| `entidades/inimigos.c` | `Inimigos inimigos`: lista de zumbis e temporizadores. Zumbis: surgir, perseguir, dano e combate; também o coordenador dos três tipos de inimigo (surgimento, funções comuns, alvo da mira) | 9 |
 | `entidades/explosivos.c` | `Explosivos explosivos`: o barril que persegue, acende o pavio a 2 blocos e explode em 1,5 s; desenho articulado | 9 |
 | `entidades/arqueiros.c` | `Arqueiros arqueiros`: o esqueleto que mantém distância (aproxima-se além de 12 blocos, recua perto de 7), só atira com linha de visada e recarga de 2 s; desenho articulado com arco | 9 |
 | `entidades/flechas.c` | `Flechas flechas`: vetor fixo de flechas. Voo em arco com gravidade, acerto no jogador pelo segmento percorrido, cravar no bloco e sumir, desenho | 9 |
@@ -57,9 +57,9 @@ Para acrescentar algo novo: um módulo novo é um `.c` e um `.h` na pasta do seu
 - Tocha que emite luz: clique com o botão direito no topo de um bloco e ela fica em pé; na lateral, fica presa na parede, inclinada; no teto não cabe. A luz se espalha pelo ar até uns 14 blocos de distância e para em parede, sem atravessá-la. Zumbi não nasce onde a luz da tocha chega ao nível 8 (uns 6 blocos da tocha). Vidro e água não recebem a luz da tocha.
 - Ciclo de dia e noite com céu em domo, sol, lua, neblina e iluminação com materiais.
 - Três inimigos que surgem à noite, sorteados (zumbi 50 %, explosivo 25 %, arqueiro 25 %), nunca perto de tocha, e somem de dia. Zumbi: persegue e fere por contato; deixa carne.
-- Explosivos (barris cinza com pavio) que surgem à noite: chegam perto, acendem o pavio e explodem em 1,5 s, abrindo um buraco no terreno e ferindo quem está perto; afastar-se além de 5 blocos apaga o pavio. Todos no raio levam dano (jogador, zumbis, arqueiros e outros explosivos) e são empurrados; água, obsidiana e o fundo do mundo resistem, e o buraco continua lá se o pedaço for regerado. Morto na espada antes de explodir, não explode e deixa "Polvora".
+- Explosivos (barris cinza com pavio) que surgem à noite: chegam perto, acendem o pavio e explodem em 1,5 s, abrindo um buraco no terreno e ferindo quem está perto; afastar-se além de 5 blocos apaga o pavio. Todos no raio levam dano (jogador, zumbis, arqueiros e outros explosivos) e são empurrados; água, obsidiana e o fundo do mundo resistem, e o buraco continua lá se o pedaço for regerado. Morto a golpes antes de explodir, não explode e deixa "Polvora".
 - Arqueiros (esqueletos com arco) que ficam longe, recuam se você chega perto e atiram flechas em arco quando o veem; andar de lado desvia, a flecha cravada em bloco some depois de uns segundos, e ela só fere o jogador. Deixam "Osso".
-- Sons de quebrar, colocar, pular, recolher, atacar e levar dano; passos conforme o material; fogo e água que soam da posição deles; ambiente de dia e de noite.
+- Sons de quebrar, colocar, pular, recolher, atacar e levar dano, da explosão, do pavio, do arco e da flecha cravando; passos conforme o material; fogo e água que soam da posição deles; ambiente de dia e de noite.
 - Partículas: fragmentos de bloco, fumaça e faíscas da fogueira, respingos e poeira.
 - Menu principal, pausa com instruções, mira, barra de nove blocos, dez corações de vida e informações em tela.
 
