@@ -49,7 +49,7 @@ void direcaoDaFlecha(float ox, float oy, float oz, float ax, float ay, float az,
     if (desvioGraus > 0.0f) {
         float yaw = atan2f(saida[0], -saida[2]);
         float pitch = atan2f(saida[1], sqrtf(saida[0] * saida[0] + saida[2] * saida[2]));
-        float rad = desvioGraus * (float)M_PI / 180.0f;
+        float rad = desvioGraus * PI / 180.0f;
 
         yaw   += (2.0f * s11rand() - 1.0f) * rad;
         pitch += (2.0f * s11rand() - 1.0f) * rad;
@@ -163,8 +163,8 @@ void desenhaFlechas(void)
     for (i = 0; i < flechas.num; i++) {
         const Flecha *f = &flechas.lista[i];
         float h = sqrtf(f->vx * f->vx + f->vz * f->vz);
-        float yaw = atan2f(f->vx, -f->vz) * 180.0f / (float)M_PI;
-        float pitch = atan2f(f->vy, h) * 180.0f / (float)M_PI;
+        float yaw = atan2f(f->vx, -f->vz) * 180.0f / PI;
+        float pitch = atan2f(f->vy, h) * 180.0f / PI;
 
         glPushMatrix();
         glTranslatef(f->x, f->y, f->z);
