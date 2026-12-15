@@ -25,11 +25,9 @@
 
 Jacares jacares = { .num = 0, .tempoSurgir = INTERVALO_JACARE };
 
-/* Velocidade do pulo para sair da água: a espreita boia em NIVEL_AGUA + 0,5 e a
-   praia costuma ficar uma camada acima da superfície, então o fundo da caixa
-   precisa subir 1,5 ou mais. O pulo comum (7, altura 1,22) não chega; com 8,5
-   a altura é 1,8. */
-#define PULO_JACARE 8.5f
+/* PULO_JACARE (jogo.h): a espreita boia em NIVEL_AGUA + 0,5 e a praia costuma
+   ficar uma camada acima da superfície, então o fundo da caixa precisa subir
+   1,5 ou mais. O pulo comum (7, altura 1,22) não chega; com 8,5 a altura é 1,8. */
 
 /* y dos pés de quem boia: o topo da caixa rente à superfície (a água
    ocupa até NIVEL_AGUA + 1), para só os olhos ficarem de fora */
@@ -115,7 +113,7 @@ int criaJacare(float x, float y, float z)
     j->estado = JACARE_ESPREITA;
     j->tempoEmTerra = 0.0f;
     j->recarga = 0.0f;
-    j->bolhas = 3.0f + 3.0f * ((float)rand() / (float)RAND_MAX);
+    j->bolhas = BOLHAS_JACARE_MIN + BOLHAS_JACARE_VARIACAO * ((float)rand() / (float)RAND_MAX);
     j->boca = 0.0f;
     j->provocado = 0;
     j->origemX = (int)floorf(x);
@@ -143,9 +141,9 @@ static void surgeJacares(float dt)
     if (jacares.tempoSurgir > 0.0f || jacares.num >= MAX_JACARES) return;
     jacares.tempoSurgir = INTERVALO_JACARE;
 
-    for (tentativa = 0; tentativa < 20; tentativa++) {
+    for (tentativa = 0; tentativa < TENTATIVAS_JACARE; tentativa++) {
         float angulo = 2.0f * PI * ((float)rand() / (float)RAND_MAX);
-        float dist = 12.0f + 12.0f * ((float)rand() / (float)RAND_MAX);
+        float dist = SURGE_JACARE_MIN + (SURGE_JACARE_MAX - SURGE_JACARE_MIN) * ((float)rand() / (float)RAND_MAX);
         int x = (int)floorf(jogador.corpo.x + sinf(angulo) * dist);
         int z = (int)floorf(jogador.corpo.z + cosf(angulo) * dist);
 
@@ -314,7 +312,7 @@ int atualizaJacares(float dt)
             j->bolhas -= dt;
             if (j->bolhas <= 0.0f) {
                 emitir(S11_RESPINGO, c->x, NIVEL_AGUA + 1.02f, c->z, 2, 0.70f, 0.85f, 0.70f);
-                j->bolhas = 3.0f + 3.0f * ((float)rand() / (float)RAND_MAX);
+                j->bolhas = BOLHAS_JACARE_MIN + BOLHAS_JACARE_VARIACAO * ((float)rand() / (float)RAND_MAX);
             }
         }
 
@@ -388,8 +386,8 @@ void desenhaJacare(const Jacare *j)
     caixa(barriga, -0.36f, 0.00f, -0.28f, 0.72f, 0.10f, 0.76f);   /* a barriga, mais clara */
     caixa(couro,   -0.25f, 0.20f, -0.60f, 0.50f, 0.30f, 0.30f);   /* a cabeça */
     caixa(couro,   -0.15f, 0.25f, -0.95f, 0.30f, 0.15f, 0.37f);   /* o focinho */
-    caixa(olho,    -0.24f, 0.50f, -0.52f, 0.12f, 0.10f, 0.14f);   /* os olhos, salientes */
-    caixa(olho,     0.12f, 0.50f, -0.52f, 0.12f, 0.10f, 0.14f);
+    caixa(olho,    -0.24f, 0.50f, -0.52f, 0.12f, EMERSAO_JACARE, 0.14f);   /* os olhos, salientes */
+    caixa(olho,     0.12f, 0.50f, -0.52f, 0.12f, EMERSAO_JACARE, 0.14f);
 
     /* a mandíbula de baixo abre até 25 graus em torno da dobradiça */
     glPushMatrix();

@@ -607,6 +607,12 @@
 #define INTERVALO_JACARE         4.0f   /* s entre tentativas de surgir um */
 #define DISTANCIA_SOME_JACARE    30.0f  /* mais longe que isto do jogador, some sem item */
 #define EMERSAO_JACARE           0.1f   /* quanto os olhos saem acima da caixa */
+#define PULO_JACARE              8.5f   /* velocidade do pulo para sair da água (altura 1,8) */
+#define SURGE_JACARE_MIN         12.0f  /* o jacaré surge entre estas duas distâncias do jogador */
+#define SURGE_JACARE_MAX         24.0f
+#define TENTATIVAS_JACARE        20     /* colunas sorteadas por tentativa de surgir */
+#define BOLHAS_JACARE_MIN        3.0f   /* s entre as bolhas da espreita: 3 a 6 */
+#define BOLHAS_JACARE_VARIACAO   3.0f
 
 /* a explosão: abre uma esfera no terreno e fere em um raio maior */
 #define RAIO_EXPLOSAO        3.0f   /* blocos removidos */
