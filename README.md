@@ -35,6 +35,7 @@ Todo `.c` de `src/` começa incluindo `jogo.h`. Cada módulo mora na pasta do se
 | `entidades/inimigos.c` | `Inimigos inimigos`: lista de zumbis e temporizadores. Zumbis: surgir, perseguir, dano e combate; também o coordenador dos três tipos de inimigo (surgimento, funções comuns, alvo da mira) | 9 |
 | `entidades/explosivos.c` | `Explosivos explosivos`: o barril que persegue, acende o pavio a 2 blocos e explode em 1,5 s; desenho articulado | 9 |
 | `entidades/arqueiros.c` | `Arqueiros arqueiros`: o esqueleto que mantém distância (aproxima-se além de 12 blocos, recua perto de 7), só atira com linha de visada e recarga de 2 s; desenho articulado com arco | 9 |
+| `entidades/jacares.c` | `Jacares jacares`: o jacaré do pântano; espreita na água só com os olhos de fora, dá o bote perto da margem, sai atrás do jogador por 2 s e volta; máquina de estados pura (`proximoEstadoJacare`) e desenho em caixas | 9 |
 | `entidades/flechas.c` | `Flechas flechas`: vetor fixo de flechas. Voo em arco com gravidade, acerto no jogador pelo segmento percorrido, cravar no bloco e sumir, desenho | 9 |
 | `sistemas/audio.c` | `Audio`, `static` no próprio arquivo (só ele o lê). Sons dos eventos, passos e sons contínuos posicionais; a fachada `s11_*` | 11 |
 | `sistemas/particulas.c` | `Particulas particulas`: vetor fixo e sorteio. Partículas: fragmentos, fumaça, faíscas, respingos e poeira, em vetor fixo | 11 |
@@ -60,6 +61,7 @@ Para acrescentar algo novo: um módulo novo é um `.c` e um `.h` na pasta do seu
 - Três inimigos que surgem à noite, sorteados (zumbi 50 %, explosivo 25 %, arqueiro 25 %), nunca perto de tocha, e somem de dia. Zumbi: persegue e fere por contato; deixa carne.
 - Explosivos (barris cinza com pavio) que surgem à noite: chegam perto, acendem o pavio e explodem em 1,5 s, abrindo um buraco no terreno e ferindo quem está perto; afastar-se além de 5 blocos apaga o pavio. Todos no raio levam dano (jogador, zumbis, arqueiros e outros explosivos) e são empurrados; água, obsidiana e o fundo do mundo resistem, e o buraco continua lá se o pedaço for regerado. Morto a golpes antes de explodir, não explode e deixa "Polvora".
 - Arqueiros (esqueletos com arco) que ficam longe, recuam se você chega perto e atiram flechas em arco quando o veem; andar de lado desvia, a flecha cravada em bloco some depois de uns segundos, e ela só fere o jogador. Deixam "Osso".
+- Jacarés (só no pântano, de dia e de noite): ficam boiando com só os olhos amarelos fora da água; se você chega a menos de 6 blocos estando na água ou a 2 da margem, dão o bote (5 de dano por mordida), saem da água atrás de você devagar e desistem em 2 s, voltando para esperar a recarga. Cinco golpes matam e deixam "Couro".
 - Sons de quebrar, colocar, pular, recolher, atacar e levar dano, da explosão, do pavio, do arco e da flecha cravando; passos conforme o material; fogo e água que soam da posição deles; ambiente de dia e de noite.
 - Partículas: fragmentos de bloco, fumaça e faíscas da fogueira, respingos e poeira.
 - Menu principal, pausa com instruções, mira, barra de nove blocos, dez corações de vida e informações em tela.

@@ -256,7 +256,11 @@
 #define VITORIA_REGIA 41 /* folha redonda deitada sobre a água */
 #define CIPO          42 /* fios pendurados sob a folha da árvore do pântano */
 #define TABOA         43 /* haste com espiga, na margem da água */
-#define NUM_TIPOS    44 /* tamanho dos vetores indexados pelo tipo */
+/* Cores do jacaré (não aparecem no mundo); JACARE_COURO também é o item "couro" que ele deixa */
+#define JACARE_COURO   44 /* o verde-escuro da pele */
+#define JACARE_BARRIGA 45 /* a barriga e a mandíbula, amareladas */
+#define JACARE_OLHO    46 /* os olhos amarelos, salientes */
+#define NUM_TIPOS    47 /* tamanho dos vetores indexados pelo tipo */
 
 /* Luz: nível 0 a 14 por célula; a tocha emite LUZ_TOCHA. Com nível
    LUZ_SEM_ZUMBI ou mais, não nasce zumbi; LUZ_OPACO marca o bloco que barra a luz. */
@@ -560,7 +564,9 @@
 #define INIMIGO_ZUMBI      0
 #define INIMIGO_EXPLOSIVO  1
 #define INIMIGO_ARQUEIRO   2
-#define NUM_TIPOS_INIMIGO  3
+#define INIMIGO_JACARE     3
+#define NUM_TIPOS_INIMIGO  4
+#define NUM_TIPOS_NOTURNOS 3        /* os três primeiros: só eles surgem à noite e somem de dia; o jacaré é do pântano */
 /* sorteio do tipo que surge, em 0..99: zumbi 50 %, explosivo 25 %, arqueiro 25 % */
 #define SORTEIO_ATE_ZUMBI     50
 #define SORTEIO_ATE_EXPLOSIVO 75
@@ -583,6 +589,24 @@
 #define DISTANCIA_RECUO_ARQUEIRO 7.0f /* mais perto que isto ele recua */
 #define RECARGA_ARCO         2.0f   /* s entre duas flechas */
 #define OLHAR_ARQUEIRO       0.25f  /* s entre dois testes de linha de visada */
+
+/* jacaré: embosca na água do pântano, de dia e de noite; dá o bote perto da margem e desiste em terra */
+#define MAX_JACARES              4
+#define LARGURA_JACARE           0.9f
+#define ALTURA_JACARE            0.5f
+#define VIDA_JACARE              10
+#define DANO_MORDIDA             5
+#define DISTANCIA_BOTE           6.0f   /* o bote começa a menos disto do jogador */
+#define MARGEM_BOTE              2      /* e com o jogador na água ou a até isto (colunas) dela */
+#define VELOCIDADE_JACARE_AGUA   6.0f   /* blocos por segundo */
+#define VELOCIDADE_JACARE_TERRA  1.5f
+#define VELOCIDADE_RETORNO       3.0f
+#define TEMPO_EM_TERRA           2.0f   /* s fora da água, no máximo, antes de voltar */
+#define DISTANCIA_TERRA_JACARE   3      /* mais longe que isto (colunas) da água, ele volta */
+#define RECARGA_BOTE             3.0f   /* s sem bote depois de voltar à espreita */
+#define INTERVALO_JACARE         4.0f   /* s entre tentativas de surgir um */
+#define DISTANCIA_SOME_JACARE    30.0f  /* mais longe que isto do jogador, some sem item */
+#define EMERSAO_JACARE           0.1f   /* quanto os olhos saem acima da caixa */
 
 /* a explosão: abre uma esfera no terreno e fere em um raio maior */
 #define RAIO_EXPLOSAO        3.0f   /* blocos removidos */

@@ -2,6 +2,7 @@
 #include "entidades/inimigos.h"
 #include "entidades/explosivos.h"
 #include "entidades/arqueiros.h"
+#include "entidades/jacares.h"
 #include "entidades/flechas.h"
 #include "mundo/mundo.h"
 #include "mundo/luz.h"
@@ -20,8 +21,8 @@
 /*                                                                    */
 /* Os zumbis (caixas articuladas, mesma física do personagem: perse-  */
 /* guem, ferem por contato, recuam quando atingidos e, sem vida,      */
-/* somem deixando um item) e o coordenador dos três tipos (zumbi,     */
-/* explosivo e arqueiro): surgimento à noite, funções comuns de       */
+/* somem deixando um item) e o coordenador dos quatro tipos (zumbi,    */
+/* explosivo, arqueiro e jacaré): surgimento à noite, funções comuns de       */
 /* movimento e golpe, alvo da mira e desenho. Só surgem à noite.      */
 /* ================================================================== */
 
@@ -189,7 +190,8 @@ int chaoParaSurgir(int x, int z, float largura, float altura)
 
 /* O tipo que surge, dado o sorteio de 0 a 99: 0-49 zumbi, 50-74 explosivo,
    75-99 arqueiro. Se o sorteado está cheio, vale o próximo não cheio na
-   ordem zumbi, explosivo, arqueiro, zumbi; todos cheios, -1. */
+   ordem zumbi, explosivo, arqueiro, zumbi; todos cheios, -1. O jacaré
+   fica de fora: só surge no pântano, por jacares.c (por isso cheio[3]). */
 int tipoParaSurgir(int sorteio100, const int cheio[3])
 {
     int tipo, k;
@@ -198,8 +200,8 @@ int tipoParaSurgir(int sorteio100, const int cheio[3])
     else if (sorteio100 < SORTEIO_ATE_EXPLOSIVO) tipo = INIMIGO_EXPLOSIVO;
     else                                         tipo = INIMIGO_ARQUEIRO;
 
-    for (k = 0; k < NUM_TIPOS_INIMIGO; k++) {
-        int t = (tipo + k) % NUM_TIPOS_INIMIGO;
+    for (k = 0; k < NUM_TIPOS_NOTURNOS; k++) {
+        int t = (tipo + k) % NUM_TIPOS_NOTURNOS;
 
         if (!cheio[t]) return t;
     }
@@ -232,14 +234,14 @@ static int criaDoTipo(int tipo, float x, float y, float z)
 static void surgeEDesaparece(float dt)
 {
     int tentativa, tipo, t;
-    int cheio[NUM_TIPOS_INIMIGO];
+    int cheio[NUM_TIPOS_NOTURNOS];
     float largura, altura;
 
     if (!ehNoite()) {
         if (DESAPARECEM_DE_DIA) {
             inimigos.tempoSumir -= dt;               /* um por segundo, sem item */
             if (inimigos.tempoSumir <= 0.0f) {
-                for (t = 0; t < NUM_TIPOS_INIMIGO; t++)
+                for (t = 0; t < NUM_TIPOS_NOTURNOS; t++)    /* o jacaré fica: ele é de dia e de noite */
                     if (numInimigosDoTipo(t) > 0) {
                         if (t == INIMIGO_ZUMBI) removeInimigo(0);
                         else if (t == INIMIGO_EXPLOSIVO) removeExplosivo(0);
@@ -311,6 +313,7 @@ void atualizaInimigos(float dt)
 
     if (atualizaExplosivos(dt)) return;     /* uma explosão matou o jogador */
     atualizaArqueiros(dt);
+    if (atualizaJacares(dt)) return;        /* uma mordida matou o jogador */
     if (atualizaFlechas(dt)) return;        /* uma flecha matou o jogador */
 }
 
@@ -388,6 +391,7 @@ int numInimigosDoTipo(int tipo)
     case INIMIGO_ZUMBI:     return inimigos.num;
     case INIMIGO_EXPLOSIVO: return explosivos.num;
     case INIMIGO_ARQUEIRO:  return arqueiros.num;
+    case INIMIGO_JACARE:    return jacares.num;
     default:                return 0;
     }
 }
@@ -400,6 +404,7 @@ Inimigo *inimigoDoTipo(int tipo, int i)
     case INIMIGO_ZUMBI:     return &inimigos.lista[i];
     case INIMIGO_EXPLOSIVO: return &explosivos.lista[i].base;
     case INIMIGO_ARQUEIRO:  return &arqueiros.lista[i].base;
+    case INIMIGO_JACARE:    return &jacares.lista[i].base;
     default:                return NULL;
     }
 }
@@ -439,6 +444,7 @@ void atacaAlvo(AlvoInimigo a)
     case INIMIGO_ZUMBI:     atacaInimigo(a.indice);   break;
     case INIMIGO_EXPLOSIVO: atacaExplosivo(a.indice); break;
     case INIMIGO_ARQUEIRO:  atacaArqueiro(a.indice);  break;
+    case INIMIGO_JACARE:    atacaJacare(a.indice);    break;
     default: break;
     }
 }
@@ -468,6 +474,8 @@ void desenhaInimigos(void)
         desenhaExplosivo(&explosivos.lista[i]);
     for (i = 0; i < arqueiros.num; i++)
         desenhaArqueiro(&arqueiros.lista[i]);
+    for (i = 0; i < jacares.num; i++)
+        desenhaJacare(&jacares.lista[i]);
     desenhaFlechas();
 }
 
@@ -477,6 +485,7 @@ void esvaziaInimigos(void)
     inimigos.num = 0;
     explosivos.num = 0;
     arqueiros.num = 0;
+    jacares.num = 0;
     flechas.num = 0;
 }
 

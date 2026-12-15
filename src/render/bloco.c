@@ -201,6 +201,9 @@ void corDaFace(int tipo, float brilho, float tom)
         case EXPLOSIVO_CORPO: r = 0.28f; g = 0.29f; b = 0.32f; break;  /* explosivo: cinza-chumbo */
         case EXPLOSIVO_FAIXA: r = 0.70f; g = 0.12f; b = 0.12f; break;  /* e faixa vermelha */
         case ARQUEIRO_OSSO:   r = 0.88f; g = 0.86f; b = 0.78f; break;  /* arqueiro: branco-osso */
+        case JACARE_COURO:    r = 0.20f; g = 0.34f; b = 0.18f; break;  /* jacaré: verde-escuro */
+        case JACARE_BARRIGA:  r = 0.72f; g = 0.70f; b = 0.46f; break;  /* barriga amarelada */
+        case JACARE_OLHO:     r = 0.95f; g = 0.82f; b = 0.12f; break;  /* olho amarelo */
         default:     r = 1.00f; g = 0.00f; b = 1.00f; break;   /* rosa = tipo desconhecido */
     }
 
