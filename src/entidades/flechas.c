@@ -92,8 +92,14 @@ int atualizaFlechas(float dt)
 
         f->tempo += dt;
         if (f->cravada) {
-            if (f->tempo >= TEMPO_CRAVADA) removeFlecha(i); else i++;
-            continue;
+            if (f->tempo >= TEMPO_CRAVADA) { removeFlecha(i); continue; }
+            if (blocoSolido(f->bx, f->by, f->bz)) { i++; continue; }
+            /* o bloco que a segurava sumiu (explosão, quebrar): ela solta e
+               volta a voar a partir do repouso, para cair e cravar no que
+               houver embaixo, em vez de ficar parada no ar */
+            f->cravada = 0;
+            f->vx = f->vy = f->vz = 0.0f;
+            f->tempo = 0.0f;
         }
         if (f->tempo >= TEMPO_VOO_FLECHA) { removeFlecha(i); continue; }
 
@@ -128,12 +134,16 @@ int atualizaFlechas(float dt)
         if (tBloco <= 1.0f) {
             float px = f->x + dx * tBloco, py = f->y + dy * tBloco, pz = f->z + dz * tBloco;
 
+            /* a célula atingida: um passo minúsculo além do ponto de entrada */
+            int bx = (int)floorf(f->x + dx * (tBloco + 0.001f / comp));
+            int by = (int)floorf(f->y + dy * (tBloco + 0.001f / comp));
+            int bz = (int)floorf(f->z + dz * (tBloco + 0.001f / comp));
+
             /* só cravada em pedaço gerado; no não gerado (sólido por regra) some */
-            if (dentroDoMundo((int)floorf(f->x + dx * (tBloco + 0.001f / comp)),
-                              (int)floorf(f->y + dy * (tBloco + 0.001f / comp)),
-                              (int)floorf(f->z + dz * (tBloco + 0.001f / comp)))) {
+            if (dentroDoMundo(bx, by, bz)) {
                 f->x = px;  f->y = py;  f->z = pz;
                 f->cravada = 1;
+                f->bx = bx;  f->by = by;  f->bz = bz;
                 f->tempo = 0.0f;
                 s11_flecha_crava(px, py, pz);
                 i++;

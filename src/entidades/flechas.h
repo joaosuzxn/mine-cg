@@ -11,6 +11,7 @@ typedef struct {
     float vx, vy, vz;               /* blocos/s; cravada guarda a de quando cravou (orientação) */
     float tempo;                    /* s de voo, ou s desde que cravou */
     int   cravada;
+    int   bx, by, bz;               /* cravada: a célula que a segura */
 } Flecha;
 
 typedef struct {
