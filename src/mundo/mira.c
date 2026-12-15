@@ -329,7 +329,10 @@ int tiraBloco(int x, int y, int z, int soltaItem)
         s11_break(tipo, (float)x, (float)y, (float)z);
         criaItem(tipo, x + 0.5f, y + 0.5f - LADO_ITEM / 2.0f, z + 0.5f);
     }
-    soltaTochasSemApoio(x, y, z);       /* cabem na margem do registro */
+    /* as tochas que caem junto já estão no registro (toda tocha nasce de
+       colocaBlocoMirado, que a registra): só trocam o tipo, sem gastar
+       lugar; a MARGEM_ALTERACOES é a folga caso isso um dia mude */
+    soltaTochasSemApoio(x, y, z);
     return 1;
 }
 
@@ -355,8 +358,6 @@ void colocaBlocoMirado(void)
     anterior = blocoNoMundo(mira.alvo.ax, mira.alvo.ay, mira.alvo.az);
     if (anterior != VAZIO && anterior != AGUA) return;
     if (CONSOME_ITENS && jogador.contagem[item] <= 0) return;
-    /* registro de alterações cheio: o bloco sumiria ao regerar o pedaço */
-    if (!alteracaoCabe(mira.alvo.ax, mira.alvo.ay, mira.alvo.az)) return;
 
     /* A tocha escolhe a variante pela face atingida e precisa de apoio que
        a aceite; fora da água, e sem o teste de "prender alguém", porque o
@@ -372,6 +373,8 @@ void colocaBlocoMirado(void)
             if (!dest || dest->numTochas >= MAX_TOCHAS_PEDACO) return;
         }
     }
+    /* registro de alterações cheio: o bloco sumiria ao regerar o pedaço */
+    if (!alteracaoCabe(mira.alvo.ax, mira.alvo.ay, mira.alvo.az)) return;
 
     colocaBloco(tipo, mira.alvo.ax, mira.alvo.ay, mira.alvo.az);
 

@@ -134,10 +134,18 @@ int atualizaFlechas(float dt)
         if (tBloco <= 1.0f) {
             float px = f->x + dx * tBloco, py = f->y + dy * tBloco, pz = f->z + dz * tBloco;
 
-            /* a célula atingida: um passo minúsculo além do ponto de entrada */
-            int bx = (int)floorf(f->x + dx * (tBloco + 0.001f / comp));
-            int by = (int)floorf(f->y + dy * (tBloco + 0.001f / comp));
-            int bz = (int)floorf(f->z + dz * (tBloco + 0.001f / comp));
+            /* a célula atingida: um passo minúsculo além do ponto de entrada.
+               Num acerto raspando uma aresta, o passo pode cair na célula
+               vizinha (ar); então tenta passos maiores até achar a sólida */
+            static const float passos[3] = { 0.001f, 0.01f, 0.05f };
+            int bx = 0, by = 0, bz = 0, k;
+
+            for (k = 0; k < 3; k++) {
+                bx = (int)floorf(f->x + dx * (tBloco + passos[k] / comp));
+                by = (int)floorf(f->y + dy * (tBloco + passos[k] / comp));
+                bz = (int)floorf(f->z + dz * (tBloco + passos[k] / comp));
+                if (blocoSolido(bx, by, bz)) break;
+            }
 
             /* só cravada em pedaço gerado; no não gerado (sólido por regra) some */
             if (dentroDoMundo(bx, by, bz)) {
