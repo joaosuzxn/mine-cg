@@ -2,6 +2,7 @@
 #include "mundo/explosao.h"
 #include "mundo/mundo.h"
 #include "mundo/mira.h"
+#include "mundo/tocha.h"
 #include "entidades/jogador.h"
 #include "entidades/inimigos.h"
 #include "entidades/explosivos.h"
@@ -61,6 +62,20 @@ static void abreEsfera(float cx, float cy, float cz)
     int raio = (int)ceilf(RAIO_EXPLOSAO);
     int x0 = (int)floorf(cx), y0 = (int)floorf(cy), z0 = (int)floorf(cz);
     int x, y, z, retirados = 0, emissoes = 0;
+
+    /* Primeiro as tochas que estão dentro da esfera: somem sem item. Se
+       ficassem para o laço principal, o bloco de apoio, visitado antes,
+       as soltaria como item (soltaTochasSemApoio); assim só solta item a
+       tocha de fora, cujo apoio explodiu. */
+    for (x = x0 - raio; x <= x0 + raio; x++)
+    for (y = y0 - raio; y <= y0 + raio; y++)
+    for (z = z0 - raio; z <= z0 + raio; z++) {
+        float dx = x + 0.5f - cx, dy = y + 0.5f - cy, dz = z + 0.5f - cz;
+
+        if (dx * dx + dy * dy + dz * dz > RAIO_EXPLOSAO * RAIO_EXPLOSAO) continue;
+        if (!dentroDoMundo(x, y, z) || !ehTocha(blocoNoMundo(x, y, z))) continue;
+        if (celulaExplode(blocoNoMundo(x, y, z), y)) tiraBloco(x, y, z, 0);
+    }
 
     for (x = x0 - raio; x <= x0 + raio; x++)
     for (y = y0 - raio; y <= y0 + raio; y++)
