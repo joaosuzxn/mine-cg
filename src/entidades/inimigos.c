@@ -11,6 +11,7 @@
 #include "entidades/jogador.h"
 #include "entidades/itens.h"
 #include "mundo/mira.h"
+#include "render/bloco.h"
 #include "render/render.h"
 #include "render/ceu.h"
 #include "sistemas/audio.h"
@@ -21,9 +22,11 @@
 /*                                                                    */
 /* Os zumbis (caixas articuladas, mesma física do personagem: perse-  */
 /* guem, ferem por contato, recuam quando atingidos e, sem vida,      */
-/* somem deixando um item) e o coordenador dos quatro tipos (zumbi,    */
-/* explosivo, arqueiro e jacaré): surgimento à noite, funções comuns de       */
-/* movimento e golpe, alvo da mira e desenho. Só surgem à noite.      */
+/* somem deixando um item) e o coordenador dos quatro tipos (zumbi,  */
+/* explosivo, arqueiro e jacaré): surgimento, funções comuns de      */
+/* movimento e golpe, alvo da mira e desenho. Zumbi, explosivo e      */
+/* arqueiro só surgem à noite; o jacaré surge de dia e de noite,      */
+/* na água do pântano (ver jacares.c).                                */
 /* ================================================================== */
 
 
@@ -175,6 +178,7 @@ int chaoParaSurgir(int x, int z, float largura, float altura)
         int tipo = blocoNoMundo(x, y, z);
 
         if (tipo == VAZIO || tipo == NUVEM) continue;
+        if (ehPlanta(tipo)) continue;        /* vitória-régia, taboa, flor: o chão é o que está embaixo */
         if (ehTocha(tipo)) return -1;        /* tocha no topo: a coluna é dela */
         if (tipo == AGUA || tipo == FOLHA || tipo == FOLHA_PANTANO || tipo == TRONCO || tipo == VIDRO ||
             tipo == CHAPEU_COGUMELO || tipo == CAULE_COGUMELO || tipo == CERCA)
