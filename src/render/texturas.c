@@ -360,6 +360,7 @@ void desenhaAgua(void)
 #endif
     }
     glDepthMask(GL_TRUE); glDisable(GL_BLEND); glUseProgram(0); glEnable(GL_LIGHTING);
+    glColor4f(1.0f,1.0f,1.0f,1.0f);   /* a passada deixa a cor da última coluna */
 }
 
 void desenhaFogo(void)

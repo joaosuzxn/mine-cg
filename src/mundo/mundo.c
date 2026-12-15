@@ -281,7 +281,7 @@ void arvorePantanoEm(int x, int z)
             chao = alturaDoTerreno(xf, zf);
             if (chao < NIVEL_AGUA) chao = NIVEL_AGUA;
             for (k = 1; k <= comprimento; k++) {
-                if (topo - 1 - k <= chao) break;        /* não entra na água nem no chão */
+                if (topo - 1 - k <= chao + 1) break;    /* nem na água nem no chão: sobra uma célula livre */
                 colocaBloco(CIPO, xf, topo - 1 - k, zf);
             }
         }

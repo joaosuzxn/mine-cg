@@ -156,6 +156,7 @@ void desenhaPlanta(int tipo, int x, int y, int z)
     glTranslatef((float)x, (float)y, (float)z);
 
     if (tipo == VITORIA_REGIA) {
+        glNormal3f(0.0f, 1.0f, 0.0f);   /* deitada: iluminada de cima, sem herdar a normal da face anterior */
         glBegin(GL_QUADS);
             glTexCoord2f(s0,        t0 + lado);  glVertex3f(0.0625f, ALTURA_VITORIA_REGIA, 0.9375f);
             glTexCoord2f(s0 + lado, t0 + lado);  glVertex3f(0.9375f, ALTURA_VITORIA_REGIA, 0.9375f);
@@ -165,6 +166,7 @@ void desenhaPlanta(int tipo, int x, int y, int z)
     } else if (tipo == PLANTA) {
         planosCruzados(0.15f, 0.9f, s0, t0, lado);
     } else {
+        glNormal3f(0.0f, 1.0f, 0.0f);   /* taboa e cipó: mesma luz de cima */
         planosCruzados(0.15f, 1.0f, s0, t0, lado);
     }
 
