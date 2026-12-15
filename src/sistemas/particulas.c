@@ -71,6 +71,7 @@ void corBloco(int t, float *r, float *g, float *b)
         case OBSIDIANA:       *r = .10f; *g = .07f; *b = .15f; break;
         case CHAPEU_COGUMELO: *r = .69f; *g = .12f; *b = .12f; break;
         case CAULE_COGUMELO:  *r = .84f; *g = .80f; *b = .71f; break;
+        case EXPLOSIVO_CORPO: *r = .28f; *g = .29f; *b = .32f; break;
         case CERCA:           *r = .59f; *g = .43f; *b = .24f; break;
         case TOCHA: case TOCHA_NORTE: case TOCHA_SUL: case TOCHA_LESTE: case TOCHA_OESTE:
                               *r = .53f; *g = .35f; *b = .21f; break;  /* madeira */

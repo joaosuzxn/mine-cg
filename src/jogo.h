@@ -243,7 +243,11 @@
 #define TOCHA_SUL    32 /* aponta para z + 1 */
 #define TOCHA_LESTE  33 /* aponta para x + 1 */
 #define TOCHA_OESTE  34 /* aponta para x - 1 */
-#define NUM_TIPOS    35 /* tamanho dos vetores indexados pelo tipo */
+/* Cores do explosivo (como as do zumbi, não aparecem no mundo); EXPLOSIVO_CORPO
+   também é o item que ele deixa ao morrer ("polvora") */
+#define EXPLOSIVO_CORPO 35 /* o barril cinza-chumbo */
+#define EXPLOSIVO_FAIXA 36 /* a faixa vermelha do barril */
+#define NUM_TIPOS    37 /* tamanho dos vetores indexados pelo tipo */
 
 /* Luz: nível 0 a 14 por célula; a tocha emite LUZ_TOCHA. Com nível
    LUZ_SEM_ZUMBI ou mais, não nasce zumbi; LUZ_OPACO marca o bloco que barra a luz. */
@@ -503,5 +507,23 @@
 /* sorteio do tipo que surge, em 0..99: zumbi 50 %, explosivo 25 %, arqueiro 25 % */
 #define SORTEIO_ATE_ZUMBI     50
 #define SORTEIO_ATE_EXPLOSIVO 75
+
+/* explosivo: persegue, acende o pavio perto do jogador e explode */
+#define MAX_EXPLOSIVOS       3
+#define LARGURA_EXPLOSIVO    0.7f
+#define ALTURA_EXPLOSIVO     1.2f
+#define VIDA_EXPLOSIVO       4
+#define VELOCIDADE_EXPLOSIVO 2.0f   /* blocos por segundo */
+#define DISTANCIA_PAVIO      2.0f   /* a esta distância o pavio acende */
+#define DISTANCIA_APAGA      5.0f   /* além desta, o pavio se apaga aos poucos */
+#define TEMPO_PAVIO          1.5f   /* s de pavio aceso até explodir */
+#define INCHACO_EXPLOSIVO    0.15f  /* o barril incha até +15 % */
+
+/* a explosão: abre uma esfera no terreno e fere em um raio maior */
+#define RAIO_EXPLOSAO        3.0f   /* blocos removidos */
+#define RAIO_DANO_EXPLOSAO   5.0f   /* quem está até aqui leva dano */
+#define DANO_EXPLOSAO        10     /* dano no centro; cai linear até 0 no raio */
+#define MAX_FRAGMENTOS_EXPLOSAO 40  /* emissões de fragmentos por explosão */
+#define FUMACA_EXPLOSAO      60
 
 #endif /* JOGO_H */

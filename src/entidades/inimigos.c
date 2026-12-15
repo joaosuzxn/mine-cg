@@ -1,5 +1,6 @@
 #include "jogo.h"
 #include "entidades/inimigos.h"
+#include "entidades/explosivos.h"
 #include "mundo/mundo.h"
 #include "mundo/luz.h"
 #include "mundo/tocha.h"
@@ -201,17 +202,22 @@ int tipoParaSurgir(int sorteio100, const int cheio[3])
 /* Largura e altura da caixa de cada tipo (as dos outros entram com eles) */
 static void caixaDoTipo(int tipo, float *largura, float *altura)
 {
-    (void)tipo;
-    *largura = LARGURA_INIMIGO;
-    *altura  = ALTURA_INIMIGO;
+    if (tipo == INIMIGO_EXPLOSIVO) {
+        *largura = LARGURA_EXPLOSIVO;
+        *altura  = ALTURA_EXPLOSIVO;
+    } else {
+        *largura = LARGURA_INIMIGO;
+        *altura  = ALTURA_INIMIGO;
+    }
 }
 
 /* Cria um inimigo do tipo no lugar dado; 0 se o vetor do tipo está cheio */
 static int criaDoTipo(int tipo, float x, float y, float z)
 {
     switch (tipo) {
-    case INIMIGO_ZUMBI: return criaInimigo(x, y, z);
-    default:            return 0;
+    case INIMIGO_ZUMBI:    return criaInimigo(x, y, z);
+    case INIMIGO_EXPLOSIVO: return criaExplosivo(x, y, z);
+    default:               return 0;
     }
 }
 
@@ -228,6 +234,8 @@ static void surgeEDesaparece(float dt)
                 for (t = 0; t < NUM_TIPOS_INIMIGO; t++)
                     if (numInimigosDoTipo(t) > 0) {
                         if (t == INIMIGO_ZUMBI) removeInimigo(0);
+                        else if (t == INIMIGO_EXPLOSIVO)
+                            explosivos.lista[0] = explosivos.lista[--explosivos.num];
                         break;
                     }
                 inimigos.tempoSumir = 1.0f;
@@ -238,14 +246,16 @@ static void surgeEDesaparece(float dt)
 
     inimigos.tempoSurgir -= dt;
     if (inimigos.tempoSurgir > 0.0f) return;
-    inimigos.tempoSurgir = INTERVALO_SPAWN;
 
-    /* só o vetor do zumbi existe por enquanto: os outros contam como cheios */
-    cheio[INIMIGO_ZUMBI]    = inimigos.num >= MAX_INIMIGOS;
-    cheio[INIMIGO_EXPLOSIVO] = 1;
+    /* só o vetor do zumbi e o do explosivo existem por enquanto: o do
+       arqueiro conta como cheio. Com tudo cheio, não se espera: a próxima
+       vaga abre e o próximo quadro já tenta. */
+    cheio[INIMIGO_ZUMBI]     = inimigos.num >= MAX_INIMIGOS;
+    cheio[INIMIGO_EXPLOSIVO] = explosivos.num >= MAX_EXPLOSIVOS;
     cheio[INIMIGO_ARQUEIRO]  = 1;
     tipo = tipoParaSurgir(rand() % 100, cheio);
     if (tipo < 0) return;
+    inimigos.tempoSurgir = INTERVALO_SPAWN;
     caixaDoTipo(tipo, &largura, &altura);
 
     for (tentativa = 0; tentativa < 20; tentativa++) {
@@ -291,6 +301,8 @@ void atualizaInimigos(float dt)
                 return;                     /* o vetor foi esvaziado */
         }
     }
+
+    if (atualizaExplosivos(dt)) return;     /* uma explosão matou o jogador */
 }
 
 /* Golpe em qualquer inimigo: som e fragmentos, vida, vermelho e empurrão
@@ -305,6 +317,25 @@ int golpeiaInimigo(Inimigo *e, int dano, float dirX, float dirZ, float forca)
     e->kz = dirZ * forca;
     e->corpo.vy = RECUO_VERTICAL * forca / RECUO_HORIZONTAL;
     return e->vida <= 0;
+}
+
+/* Golpe de dano qualquer (a explosão) no i-ésimo zumbi, empurrado por
+   (ex, ez): horizontal, para fora, com a força no tamanho. Sem vida,
+   some deixando o item; quem chama de um laço o percorre de trás para frente. */
+void fereInimigo(int i, int dano, float ex, float ez)
+{
+    Inimigo *e = &inimigos.lista[i];
+    float forca = hypotf(ex, ez);
+    float dirX = 0.0f, dirZ = 0.0f;
+
+    if (forca > 0.001f) { dirX = ex / forca;  dirZ = ez / forca; }
+    else forca = 0.0f;
+
+    if (golpeiaInimigo(e, dano, dirX, dirZ, forca)) {
+        criaItem(ZUMBI_PELE, e->corpo.x, e->corpo.y, e->corpo.z);
+        removeInimigo(i);
+        atualizaMira();                     /* o índice mirado mudou */
+    }
 }
 
 /* Golpe do jogador: empurra o inimigo para longe do jogador, com um
@@ -326,15 +357,16 @@ void atacaInimigo(int i)
 
 /* ------------------------------------------------------------------ */
 /* Coordenador: o resto do jogo (mira, desenho, reaparecer) fala com  */
-/* "os inimigos" por estas funções, que olham cada tipo. Hoje só o    */
-/* zumbi tem corpo; o explosivo e o arqueiro entram nos mesmos casos. */
+/* "os inimigos" por estas funções, que olham cada tipo. Hoje o zumbi */
+/* e o explosivo têm corpo; o arqueiro entra nos mesmos casos.        */
 /* ------------------------------------------------------------------ */
 
 int numInimigosDoTipo(int tipo)
 {
     switch (tipo) {
-    case INIMIGO_ZUMBI: return inimigos.num;
-    default:            return 0;
+    case INIMIGO_ZUMBI:     return inimigos.num;
+    case INIMIGO_EXPLOSIVO: return explosivos.num;
+    default:                return 0;
     }
 }
 
@@ -343,8 +375,9 @@ Inimigo *inimigoDoTipo(int tipo, int i)
 {
     if (i < 0 || i >= numInimigosDoTipo(tipo)) return NULL;
     switch (tipo) {
-    case INIMIGO_ZUMBI: return &inimigos.lista[i];
-    default:            return NULL;
+    case INIMIGO_ZUMBI:     return &inimigos.lista[i];
+    case INIMIGO_EXPLOSIVO: return &explosivos.lista[i].base;
+    default:                return NULL;
     }
 }
 
@@ -380,7 +413,8 @@ void atacaAlvo(AlvoInimigo a)
 {
     if (a.indice < 0) return;
     switch (a.tipo) {
-    case INIMIGO_ZUMBI: atacaInimigo(a.indice); break;
+    case INIMIGO_ZUMBI:     atacaInimigo(a.indice);   break;
+    case INIMIGO_EXPLOSIVO: atacaExplosivo(a.indice); break;
     default: break;
     }
 }
@@ -406,12 +440,15 @@ void desenhaInimigos(void)
 
     for (i = 0; i < inimigos.num; i++)
         desenhaInimigo(&inimigos.lista[i]);
+    for (i = 0; i < explosivos.num; i++)
+        desenhaExplosivo(&explosivos.lista[i]);
 }
 
 /* Reaparecer: todos os vetores esvaziam de uma vez */
 void esvaziaInimigos(void)
 {
     inimigos.num = 0;
+    explosivos.num = 0;
 }
 
 /* ------------------------------------------------------------------ */

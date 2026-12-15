@@ -309,21 +309,31 @@ void soltaTochasSemApoio(int x, int y, int z)
     }
 }
 
-/* Botão esquerdo: a célula atingida vira ar e um item do mesmo tipo
-   aparece no meio dela. Cai se não houver apoio embaixo. Qualquer
-   variante de tocha solta o item TOCHA, e as tochas apoiadas nesta
-   célula caem junto. */
-void quebraBloco(void)
+/* A célula (x, y, z) vira ar, lembrada ao regerar o pedaço, e as tochas
+   que se apoiavam nela caem. Com soltaItem, há som, fragmentos e um item
+   do mesmo tipo no meio da célula (o quebrar do jogador); sem ele, a
+   remoção é calada (a explosão faz o seu próprio som e fragmentos).
+   Qualquer variante de tocha solta o item TOCHA. Quem chama atualiza a
+   mira depois. */
+void tiraBloco(int x, int y, int z, int soltaItem)
 {
-    int tipo = blocoNoMundo(mira.alvo.x, mira.alvo.y, mira.alvo.z);
+    int tipo = blocoNoMundo(x, y, z);
 
     if (ehTocha(tipo)) tipo = TOCHA;
-    colocaBloco(VAZIO, mira.alvo.x, mira.alvo.y, mira.alvo.z);
-    registraAlteracao(mira.alvo.x, mira.alvo.y, mira.alvo.z, VAZIO);   /* lembrada ao regerar */
-    if (tipo != VAZIO)                      /* som e fragmentos (semana 11) */
-        s11_break(tipo, (float)mira.alvo.x, (float)mira.alvo.y, (float)mira.alvo.z);
-    criaItem(tipo, mira.alvo.x + 0.5f, mira.alvo.y + 0.5f - LADO_ITEM / 2.0f, mira.alvo.z + 0.5f);
-    soltaTochasSemApoio(mira.alvo.x, mira.alvo.y, mira.alvo.z);
+    colocaBloco(VAZIO, x, y, z);
+    registraAlteracao(x, y, z, VAZIO);      /* lembrada ao regerar */
+    if (soltaItem && tipo != VAZIO) {       /* som e fragmentos (semana 11) */
+        s11_break(tipo, (float)x, (float)y, (float)z);
+        criaItem(tipo, x + 0.5f, y + 0.5f - LADO_ITEM / 2.0f, z + 0.5f);
+    }
+    soltaTochasSemApoio(x, y, z);
+}
+
+/* Botão esquerdo: a célula atingida vira ar e um item do mesmo tipo
+   aparece no meio dela. Cai se não houver apoio embaixo. */
+void quebraBloco(void)
+{
+    tiraBloco(mira.alvo.x, mira.alvo.y, mira.alvo.z, 1);
     atualizaMira();                         /* há outra coisa sob a mira agora */
 }
 

@@ -20,7 +20,7 @@ typedef struct {
     int numTochas;
 } Pedaco;
 
-#define MAX_ALTERACOES 4096
+#define MAX_ALTERACOES 16384
 
 /* Uma alteração do jogador, guardada à parte e reaplicada em geraPedaco */
 typedef struct {

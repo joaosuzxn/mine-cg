@@ -29,8 +29,10 @@ Todo `.c` de `src/` começa incluindo `jogo.h`. Cada módulo mora na pasta do se
 | `mundo/tocha.c` | Formato da tocha: em pé no chão ou inclinada na parede, com o bloco que a apoia, as caixas de desenho e mira | 5, 9 |
 | `mundo/luz.c` | Luz por bloco: inundação em largura numa grade, nível de cada bloco por pedaço, média nos cantos e cor por vértice | iluminação, 12 |
 | `mundo/mira.c` | `Mira mira`: alvo do quadro e inimigo mirado. Raio da mira por percurso em grade, contorno, quebrar e colocar blocos | 9 |
+| `mundo/explosao.c` | A explosão: abre uma esfera de 3 blocos no terreno (poupa água, obsidiana e o fundo) e fere e empurra quem está a até 5 blocos | 9 |
 | `entidades/itens.c` | `Itens itens`: lista de itens soltos. Itens soltos que caem e são recolhidos | 9 |
 | `entidades/inimigos.c` | `Inimigos inimigos`: lista de zumbis e temporizadores. Zumbis: surgir, perseguir, dano e combate | 9 |
+| `entidades/explosivos.c` | `Explosivos explosivos`: o barril que persegue, acende o pavio a 2 blocos e explode em 1,5 s; desenho articulado | 9 |
 | `sistemas/audio.c` | `Audio`, `static` no próprio arquivo (só ele o lê). Sons dos eventos, passos e sons contínuos posicionais; a fachada `s11_*` | 11 |
 | `sistemas/particulas.c` | `Particulas particulas`: vetor fixo e sorteio. Partículas: fragmentos, fumaça, faíscas, respingos e poeira, em vetor fixo | 11 |
 | `sistemas/entrada.c` | `Entrada entrada`: teclas e relógio do quadro. Teclado, mouse, cursor e atualização de cada quadro | 1 a 5 |
@@ -53,6 +55,7 @@ Para acrescentar algo novo: um módulo novo é um `.c` e um `.h` na pasta do seu
 - Tocha que emite luz: clique com o botão direito no topo de um bloco e ela fica em pé; na lateral, fica presa na parede, inclinada; no teto não cabe. A luz se espalha pelo ar até uns 14 blocos de distância e para em parede, sem atravessá-la. Zumbi não nasce onde a luz da tocha chega ao nível 8 (uns 6 blocos da tocha). Vidro e água não recebem a luz da tocha.
 - Ciclo de dia e noite com céu em domo, sol, lua, neblina e iluminação com materiais.
 - Zumbis que surgem à noite, perseguem e causam dano.
+- Explosivos (barris cinza com pavio) que surgem à noite: chegam perto, acendem o pavio e explodem em 1,5 s, abrindo um buraco no terreno e ferindo quem está perto; afastar-se além de 5 blocos apaga o pavio. Matá-los deixa pólvora.
 - Sons de quebrar, colocar, pular, recolher, atacar e levar dano; passos conforme o material; fogo e água que soam da posição deles; ambiente de dia e de noite.
 - Partículas: fragmentos de bloco, fumaça e faíscas da fogueira, respingos e poeira.
 - Menu principal, pausa com instruções, mira, barra de nove blocos, dez corações de vida e informações em tela.

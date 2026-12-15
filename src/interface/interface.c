@@ -798,6 +798,7 @@ const char *nomeDoTipo(int tipo)
         case VIDRO:  return "Vidro";
         case NUVEM:  return "Nuvem";
         case ZUMBI_PELE: return "Carne";
+        case EXPLOSIVO_CORPO: return "Polvora";
         case PLANTA: return "Muda";
         case MACA:   return "Maca";
         case MINERIO_DIAMANTE: return "Minerio de diamante";

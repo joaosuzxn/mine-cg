@@ -34,6 +34,7 @@ void atualizaInimigo(Inimigo *e, float dt);
 void atualizaInimigos(float dt);
 void desenhaInimigo(const Inimigo *e);
 void atacaInimigo(int i);
+void fereInimigo(int i, int dano, float ex, float ez);
 
 /* Base comum a todos os tipos (o primeiro campo de cada struct é um Inimigo) */
 void passoDeInimigo(Inimigo *e, float mx, float mz, float velocidade, float dt);
