@@ -70,20 +70,23 @@ int raioContraCaixa(float ox, float oy, float oz, float dx, float dy, float dz,
 /* Criação e remoção. A remoção troca o inimigo pelo último do vetor. */
 /* ------------------------------------------------------------------ */
 
-int criaInimigo(float x, float y, float z)
+/* Estado inicial comum a todos os tipos: no lugar dado, parado, inteiro */
+void iniciaInimigo(Inimigo *e, float x, float y, float z, float largura, float altura, int vida)
 {
-    Inimigo *e;
-
-    if (inimigos.num >= MAX_INIMIGOS) return 0;
-    e = &inimigos.lista[inimigos.num++];
     e->corpo.x = x;  e->corpo.y = y;  e->corpo.z = z;
     e->corpo.vy = 0.0f;  e->kx = 0.0f;  e->kz = 0.0f;
-    e->corpo.largura = LARGURA_INIMIGO;  e->corpo.altura = ALTURA_INIMIGO;
+    e->corpo.largura = largura;  e->corpo.altura = altura;
     e->corpo.noChao = 0;
     e->yaw = 0.0f;
     e->fase = 0.0f;  e->amplitude = 0.0f;
     e->ferido = 0.0f;
-    e->vida = VIDA_INIMIGO;
+    e->vida = vida;
+}
+
+int criaInimigo(float x, float y, float z)
+{
+    if (inimigos.num >= MAX_INIMIGOS) return 0;
+    iniciaInimigo(&inimigos.lista[inimigos.num++], x, y, z, LARGURA_INIMIGO, ALTURA_INIMIGO, VIDA_INIMIGO);
     return 1;
 }
 
@@ -323,19 +326,38 @@ int golpeiaInimigo(Inimigo *e, int dano, float dirX, float dirZ, float forca)
     return e->vida <= 0;
 }
 
-/* Golpe de dano qualquer (a explosão) no i-ésimo zumbi, empurrado por
-   (ex, ez): horizontal, para fora, com a força no tamanho. Sem vida,
-   some deixando o item; quem chama de um laço o percorre de trás para frente. */
-void fereInimigo(int i, int dano, float ex, float ez)
+/* Golpe com empurrão (ex, ez): horizontal, para fora, com a força no
+   tamanho (zero = sem empurrão). Devolve 1 se a vida acabou; quem chamou
+   deixa o item e remove (de um laço, percorrendo de trás para frente). */
+int golpeiaComEmpurrao(Inimigo *e, int dano, float ex, float ez)
 {
-    Inimigo *e = &inimigos.lista[i];
     float forca = hypotf(ex, ez);
     float dirX = 0.0f, dirZ = 0.0f;
 
     if (forca > 0.001f) { dirX = ex / forca;  dirZ = ez / forca; }
     else forca = 0.0f;
+    return golpeiaInimigo(e, dano, dirX, dirZ, forca);
+}
 
-    if (golpeiaInimigo(e, dano, dirX, dirZ, forca)) {
+/* Direção unitária horizontal para longe do jogador (a do golpe dele);
+   sobreposto a ele, cai para -z */
+void direcaoDoGolpeDoJogador(const Inimigo *e, float *dx, float *dz)
+{
+    float x = e->corpo.x - jogador.corpo.x, z = e->corpo.z - jogador.corpo.z;
+    float distancia = sqrtf(x * x + z * z);
+
+    if (distancia < 0.001f) { x = 0.0f; z = -1.0f; distancia = 1.0f; }
+    *dx = x / distancia;
+    *dz = z / distancia;
+}
+
+/* Golpe de dano qualquer (a explosão) no i-ésimo zumbi, empurrado por
+   (ex, ez). Sem vida, some deixando o item. */
+void fereInimigo(int i, int dano, float ex, float ez)
+{
+    Inimigo *e = &inimigos.lista[i];
+
+    if (golpeiaComEmpurrao(e, dano, ex, ez)) {
         criaItem(ZUMBI_PELE, e->corpo.x, e->corpo.y, e->corpo.z);
         removeInimigo(i);
         atualizaMira();                     /* o índice mirado mudou */
@@ -346,17 +368,10 @@ void fereInimigo(int i, int dano, float ex, float ez)
    saltinho. Sem vida, ele sai do vetor e deixa um item. */
 void atacaInimigo(int i)
 {
-    Inimigo *e = &inimigos.lista[i];
-    float dx = e->corpo.x - jogador.corpo.x, dz = e->corpo.z - jogador.corpo.z;
-    float distancia = sqrtf(dx * dx + dz * dz);
+    float dx, dz;
 
-    if (distancia < 0.001f) { dx = 0.0f; dz = -1.0f; distancia = 1.0f; }
-
-    if (golpeiaInimigo(e, DANO_ATAQUE, dx / distancia, dz / distancia, RECUO_HORIZONTAL)) {
-        criaItem(ZUMBI_PELE, e->corpo.x, e->corpo.y, e->corpo.z);
-        removeInimigo(i);
-        atualizaMira();                     /* o índice mirado mudou */
-    }
+    direcaoDoGolpeDoJogador(&inimigos.lista[i], &dx, &dz);
+    fereInimigo(i, DANO_ATAQUE, dx * RECUO_HORIZONTAL, dz * RECUO_HORIZONTAL);
 }
 
 /* ------------------------------------------------------------------ */

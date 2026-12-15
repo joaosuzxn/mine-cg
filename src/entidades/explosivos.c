@@ -27,14 +27,7 @@ int criaExplosivo(float x, float y, float z)
 
     if (explosivos.num >= MAX_EXPLOSIVOS) return 0;
     e = &explosivos.lista[explosivos.num++];
-    e->base.corpo.x = x;  e->base.corpo.y = y;  e->base.corpo.z = z;
-    e->base.corpo.vy = 0.0f;  e->base.kx = 0.0f;  e->base.kz = 0.0f;
-    e->base.corpo.largura = LARGURA_EXPLOSIVO;  e->base.corpo.altura = ALTURA_EXPLOSIVO;
-    e->base.corpo.noChao = 0;
-    e->base.yaw = 0.0f;
-    e->base.fase = 0.0f;  e->base.amplitude = 0.0f;
-    e->base.ferido = 0.0f;
-    e->base.vida = VIDA_EXPLOSIVO;
+    iniciaInimigo(&e->base, x, y, z, LARGURA_EXPLOSIVO, ALTURA_EXPLOSIVO, VIDA_EXPLOSIVO);
     e->pavio = 0.0f;
     e->aceso = 0;
     return 1;
@@ -113,13 +106,8 @@ int atualizaExplosivos(float dt)
 void fereExplosivo(int i, int dano, float ex, float ez)
 {
     Explosivo *e = &explosivos.lista[i];
-    float forca = hypotf(ex, ez);
-    float dirX = 0.0f, dirZ = 0.0f;
 
-    if (forca > 0.001f) { dirX = ex / forca;  dirZ = ez / forca; }
-    else forca = 0.0f;
-
-    if (golpeiaInimigo(&e->base, dano, dirX, dirZ, forca)) {
+    if (golpeiaComEmpurrao(&e->base, dano, ex, ez)) {
         criaItem(EXPLOSIVO_CORPO, e->base.corpo.x, e->base.corpo.y, e->base.corpo.z);
         removeExplosivo(i);
         atualizaMira();                     /* o índice mirado mudou */
@@ -129,12 +117,10 @@ void fereExplosivo(int i, int dano, float ex, float ez)
 /* Golpe do jogador: empurra para longe dele, como no zumbi */
 void atacaExplosivo(int i)
 {
-    const Inimigo *e = &explosivos.lista[i].base;
-    float dx = e->corpo.x - jogador.corpo.x, dz = e->corpo.z - jogador.corpo.z;
-    float distancia = sqrtf(dx * dx + dz * dz);
+    float dx, dz;
 
-    if (distancia < 0.001f) { dx = 0.0f; dz = -1.0f; distancia = 1.0f; }
-    fereExplosivo(i, DANO_ATAQUE, dx / distancia * RECUO_HORIZONTAL, dz / distancia * RECUO_HORIZONTAL);
+    direcaoDoGolpeDoJogador(&explosivos.lista[i].base, &dx, &dz);
+    fereExplosivo(i, DANO_ATAQUE, dx * RECUO_HORIZONTAL, dz * RECUO_HORIZONTAL);
 }
 
 /* ------------------------------------------------------------------ */

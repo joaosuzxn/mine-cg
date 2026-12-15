@@ -38,6 +38,9 @@ void fereInimigo(int i, int dano, float ex, float ez);
 
 /* Base comum a todos os tipos (o primeiro campo de cada struct é um Inimigo) */
 void passoDeInimigo(Inimigo *e, float mx, float mz, float velocidade, float dt);
+void iniciaInimigo(Inimigo *e, float x, float y, float z, float largura, float altura, int vida);
+int  golpeiaComEmpurrao(Inimigo *e, int dano, float ex, float ez);
+void direcaoDoGolpeDoJogador(const Inimigo *e, float *dx, float *dz);
 int  golpeiaInimigo(Inimigo *e, int dano, float dirX, float dirZ, float forca);
 int  chaoParaSurgir(int x, int z, float largura, float altura);
 int  tipoParaSurgir(int sorteio100, const int cheio[3]);

@@ -31,14 +31,7 @@ int criaArqueiro(float x, float y, float z)
 
     if (arqueiros.num >= MAX_ARQUEIROS) return 0;
     a = &arqueiros.lista[arqueiros.num++];
-    a->base.corpo.x = x;  a->base.corpo.y = y;  a->base.corpo.z = z;
-    a->base.corpo.vy = 0.0f;  a->base.kx = 0.0f;  a->base.kz = 0.0f;
-    a->base.corpo.largura = LARGURA_INIMIGO;  a->base.corpo.altura = ALTURA_INIMIGO;
-    a->base.corpo.noChao = 0;
-    a->base.yaw = 0.0f;
-    a->base.fase = 0.0f;  a->base.amplitude = 0.0f;
-    a->base.ferido = 0.0f;
-    a->base.vida = VIDA_ARQUEIRO;
+    iniciaInimigo(&a->base, x, y, z, LARGURA_INIMIGO, ALTURA_INIMIGO, VIDA_ARQUEIRO);
     a->recarga = RECARGA_ARCO;
     a->olhar = 0.0f;                /* testa a visada já no primeiro quadro */
     a->veJogador = 0;
@@ -124,15 +117,10 @@ int atualizaArqueiros(float dt)
    chama de um laço percorre o vetor de trás para frente. */
 void fereArqueiro(int i, int dano, float ex, float ez)
 {
-    Arqueiro *a = &arqueiros.lista[i];
-    float forca = hypotf(ex, ez);
-    float dirX = 0.0f, dirZ = 0.0f;
+    Arqueiro *e = &arqueiros.lista[i];
 
-    if (forca > 0.001f) { dirX = ex / forca;  dirZ = ez / forca; }
-    else forca = 0.0f;
-
-    if (golpeiaInimigo(&a->base, dano, dirX, dirZ, forca)) {
-        criaItem(ARQUEIRO_OSSO, a->base.corpo.x, a->base.corpo.y, a->base.corpo.z);
+    if (golpeiaComEmpurrao(&e->base, dano, ex, ez)) {
+        criaItem(ARQUEIRO_OSSO, e->base.corpo.x, e->base.corpo.y, e->base.corpo.z);
         removeArqueiro(i);
         atualizaMira();                     /* o índice mirado mudou */
     }
@@ -141,12 +129,10 @@ void fereArqueiro(int i, int dano, float ex, float ez)
 /* Golpe do jogador: empurra para longe dele, como no zumbi */
 void atacaArqueiro(int i)
 {
-    const Inimigo *e = &arqueiros.lista[i].base;
-    float dx = e->corpo.x - jogador.corpo.x, dz = e->corpo.z - jogador.corpo.z;
-    float distancia = sqrtf(dx * dx + dz * dz);
+    float dx, dz;
 
-    if (distancia < 0.001f) { dx = 0.0f; dz = -1.0f; distancia = 1.0f; }
-    fereArqueiro(i, DANO_ATAQUE, dx / distancia * RECUO_HORIZONTAL, dz / distancia * RECUO_HORIZONTAL);
+    direcaoDoGolpeDoJogador(&arqueiros.lista[i].base, &dx, &dz);
+    fereArqueiro(i, DANO_ATAQUE, dx * RECUO_HORIZONTAL, dz * RECUO_HORIZONTAL);
 }
 
 /* ------------------------------------------------------------------ */
