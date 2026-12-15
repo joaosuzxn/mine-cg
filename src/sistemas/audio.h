@@ -22,5 +22,10 @@ void s11_hit(float x, float y, float z);
 void s11_dano_jogador(int fatal);
 void s11_splash(float x, float y, float z);
 void s11_land(float x, float y, float z, int blocoPes);
+/* sons dos inimigos noturnos; volume pela distância do ponto ao jogador (0 aos 48 blocos) */
+void s11_explosao(float x, float y, float z);
+void s11_pavio(float x, float y, float z);
+void s11_arco(float x, float y, float z);
+void s11_flecha_crava(float x, float y, float z);
 
 #endif /* AUDIO_H */

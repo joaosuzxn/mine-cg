@@ -1,4 +1,5 @@
 #include "jogo.h"
+#include "entidades/jogador.h"
 #include "render/render.h"
 #include "sistemas/audio.h"
 #include "sistemas/particulas.h"
@@ -12,6 +13,7 @@
 #define MA_SUCCESS 0
 #define MA_TRUE 1
 #define MA_FALSE 0
+#define MA_SOUND_FLAG_DECODE 0
 typedef int ma_result;
 typedef struct { int sem_audio; } ma_engine;
 typedef struct { int sem_audio; } ma_sound;
@@ -54,6 +56,8 @@ static void ma_sound_uninit(ma_sound *m) { (void)m; }
 /* ================================================================== */
 
 
+#define PISCINA_SONS 8      /* sons de evento tocando ao mesmo tempo, com volume pela distância */
+
 /* Todo o estado do áudio num lugar só. A struct fica aqui e não em audio.h
    porque o tipo ma_engine vem da miniaudio (ou dos stubs de S11_SEM_AUDIO),
    e nenhum outro módulo precisa enxergá-la. */
@@ -66,6 +70,9 @@ typedef struct {
     float acumuladorFogo;
     uint32_t rng;                           /* sorteio das variantes de som */
     int ultimaVariante;
+    ma_sound piscina[PISCINA_SONS];         /* sons de evento com volume próprio (explosão, arco...) */
+    int piscinaOK;                          /* bits: quais posições da piscina estão iniciadas */
+    int piscinaProxima;                     /* próxima a reusar: a mais antiga */
 } Audio;
 
 static Audio audio = { .primeiroPasso = 1, .rng = 0x71A0D11u, .ultimaVariante = -1 };
@@ -92,6 +99,55 @@ static void tocarVar(const char *prefixo)
     if (v == 0) snprintf(caminho, sizeof caminho, "sons/%s.wav", prefixo);
     else        snprintf(caminho, sizeof caminho, "sons/%s_%d.wav", prefixo, v + 1);
     tocar(caminho);
+}
+
+/* Volume pela distância ao jogador: cheio até 4 blocos, cai em linha reta
+   até zero em 48 blocos. Sem espacialização da miniaudio: o volume é todo
+   nosso e o som de um zumbi longe não precisa de lado nem de direção. */
+static float volumePelaDistancia(float d)
+{
+    if (d <= 4.0f) return 1.0f;
+    if (d >= 48.0f) return 0.0f;
+    return (48.0f - d) / 44.0f;
+}
+
+/* Toca um WAV com o volume que a distância do ponto ao jogador pede. Usa
+   uma piscina fixa de 8 sons: quando enche, a posição mais antiga é
+   reiniciada (uninit + init), então nada é alocado por quadro, só no evento.
+   Abaixo de 0,02 de volume nem toca. */
+static void tocaNaPiscina(const char *arq, float x, float y, float z)
+{
+    float dx = x - jogador.corpo.x, dy = y - jogador.corpo.y, dz = z - jogador.corpo.z;
+    float vol = volumePelaDistancia(sqrtf(dx * dx + dy * dy + dz * dz));
+    int i;
+
+    if (!audio.ok || vol < 0.02f) return;
+    i = audio.piscinaProxima;
+    audio.piscinaProxima = (i + 1) % PISCINA_SONS;
+    if (audio.piscinaOK & (1 << i)) { ma_sound_uninit(&audio.piscina[i]); audio.piscinaOK &= ~(1 << i); }
+    if (ma_sound_init_from_file(&audio.motor, arq, MA_SOUND_FLAG_DECODE, NULL, NULL, &audio.piscina[i]) != MA_SUCCESS) {
+        fprintf(stderr, "[Semana11] WAV indisponivel: %s\n", arq);
+        return;
+    }
+    audio.piscinaOK |= 1 << i;
+    ma_sound_set_spatialization_enabled(&audio.piscina[i], MA_FALSE);
+    ma_sound_set_volume(&audio.piscina[i], vol);
+    ma_sound_start(&audio.piscina[i]);
+}
+
+/* Variante sorteada como em tocarVar, mas pela piscina */
+static void tocaVarNaPiscina(const char *prefixo, float x, float y, float z)
+{
+    char caminho[96];
+    int v;
+
+    audio.rng = 1664525u * audio.rng + 1013904223u;
+    v = (int)((audio.rng >> 16) % 3u);
+    if (v == audio.ultimaVariante) v = (v + 1) % 3;
+    audio.ultimaVariante = v;
+    if (v == 0) snprintf(caminho, sizeof caminho, "sons/%s.wav", prefixo);
+    else        snprintf(caminho, sizeof caminho, "sons/%s_%d.wav", prefixo, v + 1);
+    tocaNaPiscina(caminho, x, y, z);
 }
 
 static const char *materialSom(int tipo)
@@ -156,7 +212,7 @@ int s11_init(void)
     fprintf(stderr, "[Semana11] Modo de teste SEM AUDIO: particulas visuais ativas.\n");
 #endif
     particulas.rng = 0xA11CE11u; audio.rng = 0x71A0D11u; audio.ultimaVariante = -1;
-    audio.ok = 0; audio.loopsOK = 0;
+    audio.ok = 0; audio.loopsOK = 0; audio.piscinaOK = 0; audio.piscinaProxima = 0;
     audio.primeiroPasso = 1; audio.passosAcumulados = 0; audio.estavaNaAgua = 0; audio.acumuladorFogo = 0;
     memset(particulas.lista, 0, sizeof particulas.lista);
     if (ma_engine_init(NULL, &audio.motor) != MA_SUCCESS) {
@@ -178,8 +234,10 @@ void s11_shutdown(void)
     if (audio.loopsOK & 2) ma_sound_uninit(&audio.agua);
     if (audio.loopsOK & 4) ma_sound_uninit(&audio.dia);
     if (audio.loopsOK & 8) ma_sound_uninit(&audio.noite);
+    for (int i = 0; i < PISCINA_SONS; i++)
+        if (audio.piscinaOK & (1 << i)) ma_sound_uninit(&audio.piscina[i]);
     ma_engine_uninit(&audio.motor);
-    audio.ok = 0; audio.loopsOK = 0;
+    audio.ok = 0; audio.loopsOK = 0; audio.piscinaOK = 0;
 }
 
 void s11_break(int tipo, float x, float y, float z)
@@ -218,6 +276,12 @@ void s11_land(float x, float y, float z, int t)
     corBloco(t, &r, &g, &b);
     emitir(S11_POEIRA, x, y + .08f, z, 14, r, g, b);
 }
+
+/* Sons dos inimigos noturnos: o volume vem da distância ao jogador */
+void s11_explosao(float x, float y, float z)     { tocaVarNaPiscina("explosao", x, y, z); }
+void s11_pavio(float x, float y, float z)        { tocaNaPiscina("sons/pavio.wav", x, y, z); }
+void s11_arco(float x, float y, float z)         { tocaVarNaPiscina("arco", x, y, z); }
+void s11_flecha_crava(float x, float y, float z) { tocaVarNaPiscina("flecha_crava", x, y, z); }
 
 /* ------------------------------------------------------------------ */
 /* A cada atualização: posição e direção do ouvinte (a câmera), volume */
