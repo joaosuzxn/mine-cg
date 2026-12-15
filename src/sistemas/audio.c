@@ -85,19 +85,26 @@ static void tocar(const char *arq)
     }
 }
 
-/* Três variantes de cada som curto (sons/x.wav, x_2.wav, x_3.wav),
-   sem repetir a anterior; sorteio próprio, que não mexe nas partículas */
-static void tocarVar(const char *prefixo)
+/* Sorteia a variante (sons/x.wav, x_2.wav, x_3.wav) sem repetir a anterior
+   e monta o caminho; sorteio próprio, que não mexe nas partículas */
+static void caminhoDaVariante(const char *prefixo, char *caminho, size_t n)
 {
-    char caminho[96];
     int v;
 
     audio.rng = 1664525u * audio.rng + 1013904223u;
     v = (int)((audio.rng >> 16) % 3u);
     if (v == audio.ultimaVariante) v = (v + 1) % 3;
     audio.ultimaVariante = v;
-    if (v == 0) snprintf(caminho, sizeof caminho, "sons/%s.wav", prefixo);
-    else        snprintf(caminho, sizeof caminho, "sons/%s_%d.wav", prefixo, v + 1);
+    if (v == 0) snprintf(caminho, n, "sons/%s.wav", prefixo);
+    else        snprintf(caminho, n, "sons/%s_%d.wav", prefixo, v + 1);
+}
+
+/* Três variantes de cada som curto */
+static void tocarVar(const char *prefixo)
+{
+    char caminho[96];
+
+    caminhoDaVariante(prefixo, caminho, sizeof caminho);
     tocar(caminho);
 }
 
@@ -139,14 +146,8 @@ static void tocaNaPiscina(const char *arq, float x, float y, float z)
 static void tocaVarNaPiscina(const char *prefixo, float x, float y, float z)
 {
     char caminho[96];
-    int v;
 
-    audio.rng = 1664525u * audio.rng + 1013904223u;
-    v = (int)((audio.rng >> 16) % 3u);
-    if (v == audio.ultimaVariante) v = (v + 1) % 3;
-    audio.ultimaVariante = v;
-    if (v == 0) snprintf(caminho, sizeof caminho, "sons/%s.wav", prefixo);
-    else        snprintf(caminho, sizeof caminho, "sons/%s_%d.wav", prefixo, v + 1);
+    caminhoDaVariante(prefixo, caminho, sizeof caminho);
     tocaNaPiscina(caminho, x, y, z);
 }
 
