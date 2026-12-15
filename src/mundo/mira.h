@@ -29,6 +29,7 @@ void raioDaMira(float *ox, float *oy, float *oz, float *dx, float *dy, float *dz
 void atualizaMira(void);
 void desenhaContorno(void);
 void soltaTochasSemApoio(int x, int y, int z);
+void soltaPlantasSemApoio(int x, int y, int z);   /* flor, taboa, vitória-régia e cipós sem apoio somem */
 int  tiraBloco(int x, int y, int z, int soltaItem);  /* 0 = registro cheio, nada mudou */
 void quebraBloco(void);
 void colocaBlocoMirado(void);

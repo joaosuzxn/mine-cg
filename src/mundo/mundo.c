@@ -5,6 +5,7 @@
 #include "mundo/luz.h"
 #include "mundo/tocha.h"
 #include "render/render.h"
+#include "render/bloco.h"
 #include "entidades/itens.h"
 #include "render/camera.h"
 #include "mundo/corpo.h"
@@ -174,7 +175,7 @@ int topoDaColuna(int x, int z)
 
     for (y = ALTURA_MUNDO - 1; y >= 0; y--) {
         int tipo = blocoNoMundo(x, y, z);
-        if (tipo != VAZIO && tipo != NUVEM && tipo != PLANTA &&
+        if (tipo != VAZIO && tipo != NUVEM && !ehPlanta(tipo) &&
             !ehTocha(tipo)) return y;
     }
     return -1;
@@ -222,6 +223,68 @@ void arvoreEm(int x, int z)
 
     /* folha do topo, bem em cima do tronco */
     colocaBloco(FOLHA, x, chao + 7, z);
+}
+
+/* ------------------------------------------------------------------ */
+/* Árvore do pântano, plantada na coluna (x, z): tronco mais alto que a  */
+/* comum, copa larga de FOLHA_PANTANO e cipós pendurados sob a borda.   */
+/*                                                                      */
+/*   topo+1        F F F          3 x 3                                 */
+/*   topo       F F F F F         5 x 5, o tronco no meio               */
+/*   topo-1  c  F F T F F  c     5 x 5; sob as folhas da borda, os      */
+/*           c               c   cipós (c), de 1 a 3 de comprimento     */
+/*   h+1..      T                tronco, de h + 1 a topo                */
+/*                                                                      */
+/* topo = max(h, NIVEL_AGUA) + 4 ou + 5 (sorteado no CANAL_CIPO). Em   */
+/* água de 1 de fundo (h = NIVEL_AGUA - 1) o tronco sai do fundo e      */
+/* atravessa a água. A copa tem raio 2 como a da árvore comum: cabe na  */
+/* MARGEM_COPA que geraPedaco já olha além da borda do pedaço, e os     */
+/* cipós, que descem da borda dela, também.                             */
+/*                                                                      */
+/* Vizinho sem estar gerado: tudo aqui sai de alturaDoTerreno e espalha  */
+/* (o cipó de uma folha da borda decide sozinho, pela posição dela,    */
+/* até onde desce); nada lê blocoNoMundo. Assim o pedaço vizinho,      */
+/* gerado depois, completa a árvore igual, vindo de qualquer lado.      */
+/* ------------------------------------------------------------------ */
+
+void arvorePantanoEm(int x, int z)
+{
+    int h = alturaDoTerreno(x, z);
+    int base = h > NIVEL_AGUA ? h : NIVEL_AGUA;
+    int topo = base + 4 + (espalha(x, z, CANAL_CIPO) < 0.5f ? 0 : 1);
+    int y, dx, dz;
+
+    for (y = h + 1; y <= topo; y++)
+        colocaBloco(TRONCO, x, y, z);
+
+    for (y = topo - 1; y <= topo; y++)                  /* duas camadas largas */
+        for (dx = -2; dx <= 2; dx++)
+            for (dz = -2; dz <= 2; dz++)
+                if (dx != 0 || dz != 0)
+                    colocaBloco(FOLHA_PANTANO, x + dx, y, z + dz);
+
+    for (dx = -1; dx <= 1; dx++)                        /* e a menor, por cima */
+        for (dz = -1; dz <= 1; dz++)
+            colocaBloco(FOLHA_PANTANO, x + dx, topo + 1, z + dz);
+
+    /* cipós sob as folhas da borda da camada de baixo */
+    for (dx = -2; dx <= 2; dx++)
+        for (dz = -2; dz <= 2; dz++) {
+            int xf = x + dx, zf = z + dz, chao, comprimento, k;
+            float r;
+
+            if (abs(dx) != 2 && abs(dz) != 2) continue;  /* só a borda */
+            r = espalha(xf, zf, CANAL_CIPO);
+            if (r >= PROB_CIPO) continue;
+            comprimento = 1 + (int)(r / PROB_CIPO * 3.0f);   /* 1 a 3 */
+            if (comprimento > 3) comprimento = 3;
+            chao = alturaDoTerreno(xf, zf);
+            if (chao < NIVEL_AGUA) chao = NIVEL_AGUA;
+            for (k = 1; k <= comprimento; k++) {
+                if (topo - 1 - k <= chao) break;        /* não entra na água nem no chão */
+                colocaBloco(CIPO, xf, topo - 1 - k, zf);
+            }
+        }
 }
 
 /* ------------------------------------------------------------------ */
@@ -373,7 +436,7 @@ static void cenarioFixo(void)
 /*   5. as alterações do jogador que caem neste pedaço.               */
 /* ------------------------------------------------------------------ */
 
-#define MARGEM_COPA 2               /* raio da copa da árvore (arvoreEm) */
+#define MARGEM_COPA 2               /* raio da copa da árvore (arvoreEm e arvorePantanoEm) */
 
 void geraPedaco(Pedaco *p, int px, int pz)
 {
@@ -402,7 +465,10 @@ void geraPedaco(Pedaco *p, int px, int pz)
             int v = vegetacaoEm(x, z);
             if (v == TRONCO)              arvoreEm(x, z);
             else if (v == CAULE_COGUMELO) cogumeloEm(x, z);
+            else if (v == FOLHA_PANTANO)  arvorePantanoEm(x, z);
             else if (v == PLANTA) colocaBloco(PLANTA, x, alturaDoTerreno(x, z) + 1, z);
+            else if (v == VITORIA_REGIA)  colocaBloco(VITORIA_REGIA, x, NIVEL_AGUA + 1, z);
+            else if (v == TABOA)          colocaBloco(TABOA, x, alturaDoTerreno(x, z) + 1, z);
         }
 #endif
 

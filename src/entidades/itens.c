@@ -92,12 +92,13 @@ void desenhaItens(void)
         const Item *it = &itens.lista[i];
         float flutua = 0.1f + 0.05f * sinf(3.0f * it->idade);
 
-        if (it->tipo == PLANTA || it->tipo == MACA) {   /* imagem (semana 8) */
+        if (ehPlanta(it->tipo) || it->tipo == MACA) {   /* imagem (semana 8) */
             glPushMatrix();
             glTranslatef(it->corpo.x, it->corpo.y + flutua, it->corpo.z);
             glScalef(0.6f, 0.6f, 0.6f);
             glDisable(GL_CULL_FACE);
-            desenhaItem(it->tipo == PLANTA ? CEL_FOLHA : SEM_TEXTURA);
+            desenhaItem(it->tipo == PLANTA ? CEL_FOLHA :
+                        it->tipo == MACA ? SEM_TEXTURA : celulaDaFace(it->tipo, FACE_TOPO));
             glEnable(GL_CULL_FACE);
             glPopMatrix();
             continue;

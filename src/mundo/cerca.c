@@ -20,6 +20,7 @@
 #include "mundo/cerca.h"
 #include "mundo/mundo.h"
 #include "mundo/tocha.h"
+#include "render/bloco.h"
 
 /* Lista de exclusão explícita (não depende de blocoOpaco, que é do render):
    a cerca se liga a tudo que é sólido e a outras cercas (a tocha é palito fino:
@@ -31,7 +32,7 @@ int cercaLigaCom(int tipo)
     if (tipo == CERCA) return 1;
     if (tipo <= VAZIO || tipo >= NUM_TIPOS) return 0;
     if (tipo == AGUA || tipo == VIDRO || tipo == FOLHA || tipo == FOLHA_PANTANO ||
-        tipo == PLANTA || tipo == NUVEM ||
+        ehPlanta(tipo) || tipo == NUVEM ||
         ehTocha(tipo)) return 0;
     return 1;
 }

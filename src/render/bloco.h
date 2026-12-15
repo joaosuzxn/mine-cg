@@ -10,6 +10,7 @@ void coordenadasDaCelula(int celula, float *s0, float *t0, float *lado);
 /* passada de cada tipo e faces que um vizinho esconde */
 int  passadaDoBloco(int tipo);
 int  blocoOpaco(int tipo);
+int  ehPlanta(int tipo);     /* flor, vitória-régia, cipó e taboa: em recorte, atravessáveis */
 int  faceVisivel(int tipo, int vizinho);
 int  facesVisiveis(int x, int y, int z);    /* soma de bits FACE_ */
 

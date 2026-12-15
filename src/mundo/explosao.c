@@ -98,11 +98,8 @@ static void abreEsfera(float cx, float cy, float cz)
             emissoes++;
         }
 
-        /* a planta sobre a célula tirada ficaria no ar: some junto, sem item
-           (se a de cima também está na esfera, o laço a tira sozinho) */
-        if (dentroDoMundo(x, y + 1, z) && blocoNoMundo(x, y + 1, z) == PLANTA &&
-            dx * dx + (dy + 1) * (dy + 1) + dz * dz > RAIO_EXPLOSAO * RAIO_EXPLOSAO)
-            tiraBloco(x, y + 1, z, 0);
+        /* (a planta sobre a célula tirada, o cipó pendurado e a vitória-régia
+           sobre a água somem sozinhos: tiraBloco chama soltaPlantasSemApoio) */
     }
 }
 

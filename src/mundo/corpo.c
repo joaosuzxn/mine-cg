@@ -3,6 +3,7 @@
 #include "mundo/corpo.h"
 #include "mundo/cerca.h"
 #include "mundo/tocha.h"
+#include "render/bloco.h"
 
 /* ================================================================== */
 /* COLISÃO                                                            */
@@ -17,7 +18,7 @@
 /* Uma célula impede a passagem? Abaixo do fundo e em pedaço ainda    */
 /* não gerado conta como sólido, para ninguém cair por um buraco que  */
 /* ainda não existe; acima do teto deixa passar. Dentro, VAZIO, AGUA  */
-/* e PLANTA deixam passar.                                            */
+/* e as plantas (ehPlanta) deixam passar.                             */
 /* ------------------------------------------------------------------ */
 
 int blocoSolido(int x, int y, int z)
@@ -29,7 +30,7 @@ int blocoSolido(int x, int y, int z)
     if (!pedacoEm(pedacoDe(x), pedacoDe(z))) return 1;  /* não gerado */
 
     tipo = blocoNoMundo(x, y, z);
-    return tipo != VAZIO && tipo != AGUA && tipo != PLANTA &&
+    return tipo != VAZIO && tipo != AGUA && !ehPlanta(tipo) &&
            !ehTocha(tipo);   /* a tocha se atravessa */
 }
 

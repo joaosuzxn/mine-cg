@@ -37,6 +37,9 @@ for i in range(11, 17):
 t = cel(img, 128, 17, 8)
 ok(M in t and len(set(t)) > 2, 'celula 17 (tocha) nao e toda magenta')
 ok(all(t[y*16+x] != M for y in range(5, 16) for x in range(6, 10)), 'celula 17: palito sem magenta encostado (colunas 6 a 9, linhas 5 a 15)')
+# atlas-referencia-17.ppm esta CONGELADA: guarda as celulas 0 a 17 como foram entregues antes
+# do pantano e nunca deve ser regerada (regerar a partir do atlas atual faria o teste confirmar
+# qualquer mudanca nelas). Quem muda as celulas 0 a 17 de proposito muda aqui a decisao, nao o arquivo.
 lr, ar, ref = le('tools/atlas/atlas-referencia-17.ppm')
 ok(all(cel(ref, 128, i, 8) == cel(img, 128, i, 8) for i in range(18)), 'celulas 0..17 iguais, byte a byte, as da referencia')
 for i in (18, 19, 21):
@@ -44,7 +47,16 @@ for i in (18, 19, 21):
     ok(M not in c and len(set(c)) > 1, 'celula %d (pantano) sem magenta e nao uniforme' % i)
 f = cel(img, 128, 20, 8)
 ok(M in f and len(set(f)) > 2, 'celula 20 (folha do pantano) com vazados magenta')
-ok(all(p == (0, 0, 0) for i in range(22, 64) for p in cel(img, 128, i, 8)), 'celulas 22..63 pretas')
+for i in (22, 23, 24):
+    c = cel(img, 128, i, 8)
+    ok(M in c and len(set(c)) > 2 and set(c) != {M}, 'celula %d (planta do pantano) com magenta e com desenho' % i)
+v = cel(img, 128, 22, 8)
+ok(v[0] == M and v[15*16+15] == M and v[7*16+7] != M, 'celula 22: canto magenta, centro da folha pintado')
+c = cel(img, 128, 23, 8)
+ok(all(any(c[y*16+x] != M for x in range(16)) for y in range(4)), 'celula 23: ha fio em cada uma das 4 primeiras linhas (a corrente continua)')
+t = cel(img, 128, 24, 8)
+ok(all(t[y*16+7] != M for y in range(0, 16)), 'celula 24: haste e espiga sem interrupcao na coluna 7')
+ok(all(p == (0, 0, 0) for i in range(25, 64) for p in cel(img, 128, i, 8)), 'celulas 25..63 pretas')
 antes = open('atlas.ppm', 'rb').read()
 subprocess.run([sys.executable, 'tools/atlas/gera-atlas.py'], check=True)
 ok(open('atlas.ppm', 'rb').read() == antes, 'gerar de novo da bytes identicos')

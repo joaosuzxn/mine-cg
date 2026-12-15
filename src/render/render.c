@@ -48,11 +48,12 @@ Render render = {
 /* (desenhaItens, em itens.c). O item pode usar uma célula do     */
 /* atlas ou uma representação provisória, desenhada com cor sólida.   */
 /*                                                                    */
-/* A função desenhaPlanta() utiliza a textura de uma folha para        */
-/* construir dois planos diagonais cruzados, formando um modelo       */
-/* tridimensional simples. O descarte de faces traseiras é desativado */
+/* A função desenhaPlanta() utiliza a textura da planta (a da folha, na */
+/* flor) para construir dois planos diagonais cruzados, formando um   */
+/* modelo tridimensional simples (a vitória-régia é um quadrado       */
+/* deitado). O descarte de faces traseiras é desativado               */
 /* temporariamente para que a planta seja visível de ambos os lados.  */
-/* Ao final, os estados gráficos utilizados são restaurados.           */
+/* Ao final, os estados gráficos utilizados são restaurados.          */
 /* ------------------------------------------------------------------ */
 
 /* Desenha um item como uma imagem que acompanha a direção da câmera.
@@ -100,12 +101,44 @@ void desenhaItem(int celula)
     glEnable(GL_TEXTURE_2D);
 }
 
-void desenhaPlanta(int x, int y, int z)
+/* Planos cruzados de uma planta: dois quadrados verticais pelas diagonais
+   da célula, de margem a 1 - margem em x e z e de 0 a alto em y */
+static void planosCruzados(float margem, float alto, float s0, float t0, float lado)
+{
+    float a = margem, b = 1.0f - margem;
+
+    glBegin(GL_QUADS);
+        glTexCoord2f(s0,        t0 + lado);  glVertex3f(a, 0.0f, a);
+        glTexCoord2f(s0 + lado, t0 + lado);  glVertex3f(b, 0.0f, b);
+        glTexCoord2f(s0 + lado, t0);         glVertex3f(b, alto, b);
+        glTexCoord2f(s0,        t0);         glVertex3f(a, alto, a);
+    glEnd();
+
+    /* segundo plano: a outra diagonal, cruzada com o primeiro */
+    glBegin(GL_QUADS);
+        glTexCoord2f(s0,        t0 + lado);  glVertex3f(a, 0.0f, b);
+        glTexCoord2f(s0 + lado, t0 + lado);  glVertex3f(b, 0.0f, a);
+        glTexCoord2f(s0 + lado, t0);         glVertex3f(b, alto, a);
+        glTexCoord2f(s0,        t0);         glVertex3f(a, alto, b);
+    glEnd();
+}
+
+/* A flor (PLANTA) usa a célula da folha, como sempre; taboa e cipó, a
+   delas, em planos cruzados (o cipó vai de 0 a 1 de altura para a corrente
+   emendar de uma célula na outra); a vitória-régia é um quadrado deitado de
+   0,875 de lado, ALTURA_VITORIA_REGIA acima da base da célula: um pouco mais
+   alto que o vértice da água sobe nas ondas do shader, para não afundar. */
+void desenhaPlanta(int tipo, int x, int y, int z)
 {
     float s0, t0, lado;
+    int celula = CEL_FOLHA;
 
-    /* Obtém as coordenadas da textura da folha no atlas */
-    coordenadasDaCelula(CEL_FOLHA, &s0, &t0, &lado);
+    if (tipo == VITORIA_REGIA) celula = CEL_VITORIA_REGIA;
+    else if (tipo == CIPO)     celula = CEL_CIPO;
+    else if (tipo == TABOA)    celula = CEL_TABOA;
+
+    /* Obtém as coordenadas da textura da célula no atlas */
+    coordenadasDaCelula(celula, &s0, &t0, &lado);
 
     /* Desliga o descarte de faces traseiras.
        Assim, a planta aparece dos dois lados. */
@@ -122,39 +155,18 @@ void desenhaPlanta(int x, int y, int z)
     glPushMatrix();
     glTranslatef((float)x, (float)y, (float)z);
 
-    /* Primeiro plano: diagonal de um canto ao outro */
-    glBegin(GL_QUADS);
-
-        glTexCoord2f(s0,       t0 + lado);
-        glVertex3f(0.15f, 0.0f, 0.15f);
-
-        glTexCoord2f(s0 + lado, t0 + lado);
-        glVertex3f(0.85f, 0.0f, 0.85f);
-
-        glTexCoord2f(s0 + lado, t0);
-        glVertex3f(0.85f, 0.9f, 0.85f);
-
-        glTexCoord2f(s0,       t0);
-        glVertex3f(0.15f, 0.9f, 0.15f);
-
-    glEnd();
-
-    /* Segundo plano: diagonal cruzada com o primeiro */
-    glBegin(GL_QUADS);
-
-        glTexCoord2f(s0,       t0 + lado);
-        glVertex3f(0.15f, 0.0f, 0.85f);
-
-        glTexCoord2f(s0 + lado, t0 + lado);
-        glVertex3f(0.85f, 0.0f, 0.15f);
-
-        glTexCoord2f(s0 + lado, t0);
-        glVertex3f(0.85f, 0.9f, 0.15f);
-
-        glTexCoord2f(s0,       t0);
-        glVertex3f(0.15f, 0.9f, 0.85f);
-
-    glEnd();
+    if (tipo == VITORIA_REGIA) {
+        glBegin(GL_QUADS);
+            glTexCoord2f(s0,        t0 + lado);  glVertex3f(0.0625f, ALTURA_VITORIA_REGIA, 0.9375f);
+            glTexCoord2f(s0 + lado, t0 + lado);  glVertex3f(0.9375f, ALTURA_VITORIA_REGIA, 0.9375f);
+            glTexCoord2f(s0 + lado, t0);         glVertex3f(0.9375f, ALTURA_VITORIA_REGIA, 0.0625f);
+            glTexCoord2f(s0,        t0);         glVertex3f(0.0625f, ALTURA_VITORIA_REGIA, 0.0625f);
+        glEnd();
+    } else if (tipo == PLANTA) {
+        planosCruzados(0.15f, 0.9f, s0, t0, lado);
+    } else {
+        planosCruzados(0.15f, 1.0f, s0, t0, lado);
+    }
 
     glPopMatrix();
 
@@ -217,8 +229,8 @@ static void desenhaBlocosDoPedaco(Pedaco *p, int passada)
                 if (passadaDoBloco(tipo) != passada)
                     continue;
 
-                if (tipo == PLANTA)
-                    desenhaPlanta(x0 + lx, y, z0 + lz);
+                if (ehPlanta(tipo))
+                    desenhaPlanta(tipo, x0 + lx, y, z0 + lz);
                 else
                     blocoEm(tipo, x0 + lx, y, z0 + lz);
             }
@@ -281,8 +293,8 @@ static void desenhaAgrupadoDoPedaco(Pedaco *p, int passada)
 #else
                     if (p->blocos[lx][y][lz] != tipo) continue;
 #endif
-                    if (tipo == PLANTA) {       /* planos cruzados: à parte */
-                        desenhaPlanta(x, y, z);
+                    if (ehPlanta(tipo)) {       /* planos cruzados: à parte */
+                        desenhaPlanta(tipo, x, y, z);
                         continue;
                     }
                     /* a cerca e a tocha têm formato próprio: sempre desenhadas, sem faces */

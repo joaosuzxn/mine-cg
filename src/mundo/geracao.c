@@ -99,7 +99,7 @@ float ruidoValor(float x, float z, unsigned int canal)
 }
 
 /* ------------------------------------------------------------------ */
-/* Oitavas: soma de `oitavas` camadas de ruído de valor. Cada camada    */
+/* Oitavas: soma de `oitavas` camadas de ruído de valor. Cada camada  */
 /* multiplica a frequência por LACUNARIDADE e a amplitude por         */
 /* PERSISTENCIA. As primeiras fazem montanhas e vales; as últimas,    */
 /* as irregularidades. Com os valores padrão:                         */
@@ -112,7 +112,7 @@ float ruidoValor(float x, float z, unsigned int canal)
 /*                                                                    */
 /* O total é dividido pela soma das amplitudes para voltar a [0, 1].  */
 /* Cada oitava é deslocada um pouco, para que os vértices das grades  */
-/* não coincidam na origem. O canal escolhe o sorteio: relevo e clima  */
+/* não coincidam na origem. O canal escolhe o sorteio: relevo e clima */
 /* usam canais diferentes e não se correlacionam.                     */
 /* ------------------------------------------------------------------ */
 
@@ -131,16 +131,6 @@ float ruidoOitavas(float x, float z, unsigned int canal, int oitavas)
     }
     return total / soma;
 }
-
-/* ------------------------------------------------------------------ */
-/* Mapa de altura: a altura da coluna (x, z), em coordenadas de MUNDO.*/
-/*                                                                    */
-/*   altura = ALTURA_BASE + AMPLITUDE * ruido(x * FREQ, z * FREQ)     */
-/*                                                                    */
-/* com o ruído levado de [0, 1] para [-1, 1]. FREQUENCIA pequena      */
-/* "estica" o ruído: com 0,03, uma célula da grade vira cerca de 33   */
-/* blocos. O resultado é limitado para caber a árvore mais alta.      */
-/* ------------------------------------------------------------------ */
 
 /* ------------------------------------------------------------------ */
 /* Pântano: dois ruídos independentes. O RELEVO diz a altura; o CLIMA */
@@ -166,15 +156,15 @@ float umidadeEm(int x, int z)
 
 float fatorPantano(int x, int z)
 {
-    float dx, dz, d, clima;
-
 #if DEMO_PCG_RAND || DEMO_PCG_LOCAL
     /* As demonstrações de erro mostram o relevo defeituoso; o pântano
        em cima delas só atrapalharia (e, com a posição local, o clima
        seria o mesmo em todo pedaço). Sem bioma, o defeito fica à vista. */
-    (void)x; (void)z; (void)dx; (void)dz; (void)d; (void)clima;
+    (void)x; (void)z;
     return 0.0f;
 #else
+    float dx, dz, d, clima;
+
     dx = x + 0.5f - INICIO_X;
     dz = z + 0.5f - INICIO_Z;
     d  = sqrtf(dx * dx + dz * dz);
@@ -251,11 +241,11 @@ int alturaDoTerreno(int x, int z)
 /*                                           PROB_DIAMANTE das vezes, */
 /*                                           MINERIO_DIAMANTE         */
 /*                                                                    */
-/* No pântano (fatorPantano >= FATOR_BIOMA) o topo é GRAMA_PANTANO se  */
-/* h >= NIVEL_AGUA e ARGILA debaixo d'água, com TERRA por baixo; nunca  */
-/* areia. Na faixa de transição (FATOR_SEM_AREIA <= f < FATOR_BIOMA)    */
-/* não há areia: grama em terra, terra no fundo.                        */
-/*                                                                      */
+/* No pântano (fatorPantano >= FATOR_BIOMA) o topo é GRAMA_PANTANO se */
+/* h >= NIVEL_AGUA e ARGILA debaixo d'água, com TERRA por baixo; sem  */
+/* areia. Na faixa de transição (FATOR_SEM_AREIA <= f < FATOR_BIOMA)  */
+/* não há areia: grama em terra, terra no fundo.                      */
+/*                                                                    */
 /* A ordem dos if importa: o primeiro que for verdadeiro decide. Por  */
 /* isso a NEVE vem antes da GRAMA; se viesse depois, nunca seria      */
 /* escolhida, porque o topo já teria virado grama.                    */
@@ -298,15 +288,30 @@ void colunaEm(int x, int z)
 
 /* ------------------------------------------------------------------ */
 /* Vegetação: decide, só pela posição e pela semente, o que nasce na  */
-/* coluna (x, z). Só na grama: nem na areia, nem na neve. Usa o canal */
-/* da vegetação, independente do relevo.                              */
+/* coluna (x, z). Usa o canal da vegetação, independente do relevo.   */
 /*                                                                    */
+/* Fora do pântano, só na grama (nem areia, nem neve):                */
 /*   r < PROB_ARVORE                  TRONCO  uma árvore (arvoreEm)   */
 /*   r < PROB_ARVORE + PROB_FLOR      PLANTA  uma flor, em planos     */
 /*                                            cruzados (semana 8)     */
 /*   r < ... + PROB_COGUMELO          CAULE_COGUMELO  uma árvore de   */
 /*                                            cogumelo (cogumeloEm)   */
 /*   o resto                          VAZIO   nada                    */
+/*                                                                    */
+/* No pântano (ehPantano, fora da clareira), com r do                 */
+/* CANAL_VEG_PANTANO, decidido ANTES da conta por altura (a lagoa     */
+/* está abaixo da faixa de areia):                                    */
+/*   coluna com água (h < NIVEL_AGUA):                                */
+/*     r < PROB_ARVORE_PANTANO, fundo de 1   FOLHA_PANTANO  a árvore  */
+/*                                      do pântano (arvorePantanoEm); */
+/*                                      em fundo de 2 ou mais, nada   */
+/*     r < ... + PROB_VITORIA_REGIA     VITORIA_REGIA  sobre a água   */
+/*   coluna seca:                                                     */
+/*     r < PROB_ARVORE_PANTANO          FOLHA_PANTANO  a árvore       */
+/*     r < ... + PROB_COGUMELO_PANTANO  CAULE_COGUMELO                */
+/*     r < ... + PROB_TABOA e água num dos 4 vizinhos   TABOA         */
+/* A árvore do pântano é marcada por FOLHA_PANTANO (e não TRONCO) para */
+/* geraPedaco chamar arvorePantanoEm, não arvoreEm.                   */
 /* ------------------------------------------------------------------ */
 
 int vegetacaoEm(int x, int z)
@@ -314,10 +319,28 @@ int vegetacaoEm(int x, int z)
     int h = alturaDoTerreno(x, z);
     float r;
 
-    if (h <= NIVEL_AGUA + FAIXA_AREIA || h >= NIVEL_NEVE) return VAZIO;
     if (abs(x - (int)INICIO_X) <= RAIO_CLAREIRA &&
         abs(z - (int)INICIO_Z) <= RAIO_CLAREIRA)
         return VAZIO;   /* clareira no início: nada tapa a câmera de trás */
+
+    if (ehPantano(x, z)) {
+        r = espalha(x, z, CANAL_VEG_PANTANO);
+        if (h < NIVEL_AGUA) {
+            if (r < PROB_ARVORE_PANTANO)
+                return h == NIVEL_AGUA - 1 ? FOLHA_PANTANO : VAZIO;
+            if (r < PROB_ARVORE_PANTANO + PROB_VITORIA_REGIA) return VITORIA_REGIA;
+            return VAZIO;
+        }
+        if (r < PROB_ARVORE_PANTANO) return FOLHA_PANTANO;
+        if (r < PROB_ARVORE_PANTANO + PROB_COGUMELO_PANTANO) return CAULE_COGUMELO;
+        if (r < PROB_ARVORE_PANTANO + PROB_COGUMELO_PANTANO + PROB_TABOA &&
+            (alturaDoTerreno(x + 1, z) < NIVEL_AGUA || alturaDoTerreno(x - 1, z) < NIVEL_AGUA ||
+             alturaDoTerreno(x, z + 1) < NIVEL_AGUA || alturaDoTerreno(x, z - 1) < NIVEL_AGUA))
+            return TABOA;
+        return VAZIO;
+    }
+
+    if (h <= NIVEL_AGUA + FAIXA_AREIA || h >= NIVEL_NEVE) return VAZIO;
     r = espalha(x, z, CANAL_VEGETACAO);
     if (r < PROB_ARVORE)             return TRONCO;
     if (r < PROB_ARVORE + PROB_FLOR) return PLANTA;

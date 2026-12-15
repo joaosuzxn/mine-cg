@@ -7,6 +7,7 @@
 #include "mundo/tocha.h"
 #include "entidades/jogador.h"
 #include "render/camera.h"
+#include "render/bloco.h"
 #include "entidades/itens.h"
 #include "entidades/inimigos.h"
 #include "sistemas/audio.h"
@@ -310,8 +311,58 @@ void soltaTochasSemApoio(int x, int y, int z)
     }
 }
 
+/* A planta de tipo `tipo` poderia estar em (x, y, z), olhando o mundo como
+   está agora? A flor e a taboa pedem bloco sólido embaixo; a vitória-régia,
+   água; o cipó, folha (comum ou do pântano) ou outro cipó em cima. Serve ao
+   colocar (que recusa o que não tem apoio) e ao soltar (que tira o que
+   perdeu o apoio), para as duas regras nunca divergirem. */
+static int plantaTemApoio(int tipo, int x, int y, int z)
+{
+    int embaixo = dentroDoMundo(x, y - 1, z) ? blocoNoMundo(x, y - 1, z) : VAZIO;
+    int emCima  = dentroDoMundo(x, y + 1, z) ? blocoNoMundo(x, y + 1, z) : VAZIO;
+
+    switch (tipo) {
+        case VITORIA_REGIA: return embaixo == AGUA;
+        case CIPO:          return emCima == FOLHA || emCima == FOLHA_PANTANO || emCima == CIPO;
+        default:            return y > 0 && blocoSolido(x, y - 1, z);   /* flor e taboa */
+    }
+}
+
+/* Depois de mudar a célula (x, y, z), as plantas que se apoiavam nela
+   ficam no ar e somem, sem item: a flor ou a taboa em cima de um bloco que
+   deixou de ser sólido, a vitória-régia em cima de água que sumiu e a
+   corrente de cipós pendurada (de y - 1 para baixo) de uma folha ou cipó
+   que sumiu. Cada uma fica lembrada ao regerar. Antes de tirar, pergunta
+   alteracaoCabe; sem lugar no registro, para (uma planta flutuando é
+   melhor que uma que reaparece sozinha). A corrente sai de baixo para
+   cima, para o que ficar sempre ter apoio. */
+void soltaPlantasSemApoio(int x, int y, int z)
+{
+    int tipo, topo, baixo;
+
+    if (dentroDoMundo(x, y + 1, z)) {
+        tipo = blocoNoMundo(x, y + 1, z);
+        if ((tipo == PLANTA || tipo == TABOA || tipo == VITORIA_REGIA) &&
+            !plantaTemApoio(tipo, x, y + 1, z) && alteracaoCabe(x, y + 1, z)) {
+            colocaBloco(VAZIO, x, y + 1, z);
+            registraAlteracao(x, y + 1, z, VAZIO);
+        }
+    }
+
+    topo = y - 1;
+    if (!dentroDoMundo(x, topo, z) || blocoNoMundo(x, topo, z) != CIPO ||
+        plantaTemApoio(CIPO, x, topo, z)) return;
+    for (baixo = topo; dentroDoMundo(x, baixo - 1, z) && blocoNoMundo(x, baixo - 1, z) == CIPO; baixo--)
+        ;
+    for (; baixo <= topo; baixo++) {
+        if (!alteracaoCabe(x, baixo, z)) return;
+        colocaBloco(VAZIO, x, baixo, z);
+        registraAlteracao(x, baixo, z, VAZIO);
+    }
+}
+
 /* A célula (x, y, z) vira ar, lembrada ao regerar o pedaço, e as tochas
-   que se apoiavam nela caem. Com soltaItem, há som, fragmentos e um item
+   e plantas que se apoiavam nela caem. Com soltaItem, há som, fragmentos e um item
    do mesmo tipo no meio da célula (o quebrar do jogador); sem ele, a
    remoção é calada (a explosão faz o seu próprio som e fragmentos).
    Qualquer variante de tocha solta o item TOCHA. Quem chama atualiza a
@@ -333,6 +384,7 @@ int tiraBloco(int x, int y, int z, int soltaItem)
        colocaBlocoMirado, que a registra): só trocam o tipo, sem gastar
        lugar; a MARGEM_ALTERACOES é a folga caso isso um dia mude */
     soltaTochasSemApoio(x, y, z);
+    soltaPlantasSemApoio(x, y, z);
     return 1;
 }
 
@@ -372,6 +424,12 @@ void colocaBlocoMirado(void)
             Pedaco *dest = pedacoEm(pedacoDe(mira.alvo.ax), pedacoDe(mira.alvo.az));
             if (!dest || dest->numTochas >= MAX_TOCHAS_PEDACO) return;
         }
+    }
+    /* vitória-régia só sobre a água, cipó só sob folha ou cipó, taboa só sobre
+       bloco sólido: fora disso, recusa em silêncio (a flor segue como era) */
+    if (item == VITORIA_REGIA || item == CIPO || item == TABOA) {
+        if (anterior != VAZIO) return;
+        if (!plantaTemApoio(item, mira.alvo.ax, mira.alvo.ay, mira.alvo.az)) return;
     }
     /* registro de alterações cheio: o bloco sumiria ao regerar o pedaço */
     if (!alteracaoCabe(mira.alvo.ax, mira.alvo.ay, mira.alvo.az)) return;

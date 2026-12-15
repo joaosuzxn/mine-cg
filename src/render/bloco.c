@@ -47,6 +47,9 @@ int celulaDaFace(int tipo, int face)
             return CEL_GRAMA_PANTANO_LADO;
         case FOLHA_PANTANO: return CEL_FOLHA_PANTANO;
         case ARGILA: return CEL_ARGILA;
+        case VITORIA_REGIA: return CEL_VITORIA_REGIA;
+        case CIPO:   return CEL_CIPO;
+        case TABOA:  return CEL_TABOA;
         case TERRA: return CEL_TERRA;
         case PEDRA: return CEL_PEDRA;
         case FOLHA: return CEL_FOLHA;
@@ -86,8 +89,19 @@ void coordenadasDaCelula(int celula, float *s0, float *t0, float *lado)
 }
 
 /* ------------------------------------------------------------------ */
+/* Planta: o que é desenhado em planos (ou deitado, a vitória-régia), */
+/* atravessável, sem face de cubo e sem esconder nada. É tudo que     */
+/* antes se dizia "== PLANTA": a flor e as três do pântano.           */
+/* ------------------------------------------------------------------ */
+
+int ehPlanta(int tipo)
+{
+    return tipo == PLANTA || tipo == VITORIA_REGIA || tipo == CIPO || tipo == TABOA;
+}
+
+/* ------------------------------------------------------------------ */
 /* Transparência: dois casos distintos                                */
-/*   recorte            só as folhas (e a planta): cada texel é       */
+/*   recorte            só as folhas e as plantas: cada texel é       */
 /*                      totalmente opaco ou totalmente transparente   */
 /*   semitransparência  vidro e água: a cor do bloco é misturada à    */
 /*                      cor do que está atrás, na proporção do alfa   */
@@ -96,7 +110,7 @@ void coordenadasDaCelula(int celula, float *s0, float *t0, float *lado)
 
 int passadaDoBloco(int tipo)
 {
-    if (tipo == FOLHA || tipo == FOLHA_PANTANO || tipo == PLANTA)
+    if (tipo == FOLHA || tipo == FOLHA_PANTANO || ehPlanta(tipo))
         return PASSADA_RECORTE;
 
     if (tipo == VIDRO || tipo == AGUA)

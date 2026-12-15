@@ -36,7 +36,7 @@ typedef struct {
 void desenhaBillboard(float meiaLargura, float base, float topo,
                       int texturizado, float s0, float t0, float lado);
 void desenhaItem(int celula);
-void desenhaPlanta(int x, int y, int z);
+void desenhaPlanta(int tipo, int x, int y, int z);   /* flor, vitória-régia, cipó ou taboa */
 
 /* desenho por pedaço: a superfície da água e as três display lists */
 void superficieAguaDoPedaco(Pedaco *p);

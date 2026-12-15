@@ -2,7 +2,7 @@
 # Gera o atlas.ppm de 8 x 8 células (128 x 128 px) a partir do atlas original de 4 x 4
 # (tools/atlas/atlas-original-64.ppm): copia as 11 células antigas, sem alterar um pixel, para
 # a posição nova (linha i//8, coluna i%8) e desenha as células novas (11 a 17) em pixel art.
-# O resto fica preto (as células 18 a 21 são do pântano). Determinístico: todo ruído usa random.Random com semente fixa.
+# O resto fica preto (as células 18 a 24 são do pântano). Determinístico: todo ruído usa random.Random com semente fixa.
 # Roda da raiz do projeto:  python3 tools/atlas/gera-atlas.py
 import random
 
@@ -132,6 +132,52 @@ def argila():
     r = random.Random(21)
     return [[tom((150, 156, 170), r.randint(-5, 5)) for _ in range(T)] for _ in range(T)]
 
+def vitoria_regia():
+    # Folha redonda de verde vivo, com uma fenda do centro à borda e nervuras
+    # claras; fora do círculo é magenta (o teste de alfa recorta).
+    r = random.Random(22)
+    g = [[MAGENTA] * T for _ in range(T)]
+    for y in range(T):
+        for x in range(T):
+            dx, dy = x - 7.5, y - 7.5
+            if dx * dx + dy * dy <= 7.2 * 7.2:
+                g[y][x] = tom((60, 118, 54), r.randint(-9, 9))
+                if (x + y) % 7 == 0: g[y][x] = tom((92, 150, 72), r.randint(-4, 4))
+    for x in range(8, T):                                   # a fenda, de lado
+        for y in (7, 8):
+            g[y][x] = MAGENTA
+    return g
+
+def cipo():
+    # Quatro fios verdes pendentes, de altura variada, com pequenas folhas;
+    # o resto é magenta. Todo fio encosta no alto (a célula de cima continua).
+    r = random.Random(23)
+    g = [[MAGENTA] * T for _ in range(T)]
+    for x0, folga in ((2, 0), (6, 1), (9, 0), (13, 1)):
+        fim = 10 + r.randint(0, 5)
+        for y in range(fim):
+            x = x0 + (1 if (y // 4) % 2 else 0) * (1 if folga else 0)
+            g[y][x] = tom((52, 104, 44), r.randint(-8, 8))
+            if y % 5 == 3 and x + 1 < T: g[y][x + 1] = tom((70, 132, 56), r.randint(-6, 6))
+    return g
+
+def taboa():
+    # Haste verde de baixo até o alto, uma folha estreita de cada lado e a
+    # espiga marrom no topo; o resto é magenta.
+    r = random.Random(24)
+    g = [[MAGENTA] * T for _ in range(T)]
+    for y in range(5, T):
+        for x in (7, 8):
+            g[y][x] = tom((86, 128, 56), r.randint(-8, 8))
+    for k in range(7):                                      # folhas em leque
+        g[15 - k][5 - k // 3] = tom((72, 120, 50), r.randint(-6, 6))
+        g[15 - k][10 + k // 3] = tom((72, 120, 50), r.randint(-6, 6))
+    for y in range(1, 6):                                   # a espiga
+        for x in (7, 8):
+            g[y][x] = tom((110, 70, 36), r.randint(-10, 10))
+    g[0][7] = g[0][8] = tom((140, 98, 56), 0)
+    return g
+
 def main():
     l, a, orig = le_ppm('tools/atlas/atlas-original-64.ppm')
     assert (l, a) == (64, 64)
@@ -150,7 +196,7 @@ def main():
         poe(i, cel)
     topo = grama_pantano_topo()
     for i, cel in enumerate((topo, grama_pantano_lado(pega(orig, 64, ANTIGO, 2), topo),
-                             folha_pantano(), argila()), 18):
+                             folha_pantano(), argila(), vitoria_regia(), cipo(), taboa()), 18):
         poe(i, cel)
     with open('atlas.ppm', 'wb') as f:
         f.write(b'P6\n%d %d\n255\n' % (L, L))

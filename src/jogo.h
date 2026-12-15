@@ -252,7 +252,11 @@
 #define GRAMA_PANTANO 38 /* opaca; topo verde-oliva, lados e base como a grama */
 #define FOLHA_PANTANO 39 /* recorte, como a FOLHA */
 #define ARGILA        40 /* opaca, cinza-azulada */
-#define NUM_TIPOS    41 /* tamanho dos vetores indexados pelo tipo */
+/* Plantas do pântano, todas em recorte e atravessáveis como a PLANTA (render/bloco: ehPlanta) */
+#define VITORIA_REGIA 41 /* folha redonda deitada sobre a água */
+#define CIPO          42 /* fios pendurados sob a folha da árvore do pântano */
+#define TABOA         43 /* haste com espiga, na margem da água */
+#define NUM_TIPOS    44 /* tamanho dos vetores indexados pelo tipo */
 
 /* Luz: nível 0 a 14 por célula; a tocha emite LUZ_TOCHA. Com nível
    LUZ_SEM_ZUMBI ou mais, não nasce zumbi; LUZ_OPACO marca o bloco que barra a luz. */
@@ -359,6 +363,13 @@
 #define PROB_ARVORE     0.015f
 #define PROB_FLOR       0.04f
 #define PROB_COGUMELO  0.004f  /* árvore de cogumelo: mais rara que a árvore */
+/* pântano: chances por coluna do canal CANAL_VEG_PANTANO (somam em vegetacaoEm) */
+#define PROB_ARVORE_PANTANO    0.02f
+#define PROB_COGUMELO_PANTANO  0.008f
+#define PROB_VITORIA_REGIA     0.25f  /* só em coluna com água */
+#define PROB_TABOA             0.15f  /* só em coluna seca com água ao lado */
+#define PROB_CIPO              0.35f  /* por folha da borda de baixo da copa */
+#define ALTURA_VITORIA_REGIA   0.13f  /* acima da base da célula: sobre as ondas do shader (até ≈ 0,12) */
 #define RAIO_CLAREIRA   7     /* sem árvores nem flores perto do início */
 
 /* canais do espalhamento: usos independentes do mesmo hash */
@@ -366,6 +377,8 @@
 #define CANAL_VEGETACAO 1u
 #define CANAL_UMIDADE   2u    /* clima do pântano: independente do relevo */
 #define CANAL_POCAS     3u    /* relevo miúdo do pântano (poças e ilhotas) */
+#define CANAL_VEG_PANTANO 4u  /* árvores, taboa e vitória-régia do pântano */
+#define CANAL_CIPO      5u    /* altura do tronco e cipós da árvore do pântano */
 #define CANAL_DIAMANTE  16u   /* + y: cada andar sorteia sozinho; longe dos canais 0 e 1 */
 
 /* pântano: um segundo ruído, o da UMIDADE, decide onde ele fica; o relevo
@@ -419,6 +432,9 @@
 #define CEL_GRAMA_PANTANO_LADO 19  /* terra com faixa dessa grama no alto */
 #define CEL_FOLHA_PANTANO      20  /* verde-musgo com vazados em magenta */
 #define CEL_ARGILA             21  /* cinza-azulada lisa */
+#define CEL_VITORIA_REGIA      22  /* folha redonda verde com fenda, magenta em volta */
+#define CEL_CIPO               23  /* fios verdes pendentes, magenta entre eles */
+#define CEL_TABOA              24  /* haste verde com espiga marrom no alto */
 #define SEM_TEXTURA     (-1)    /* nuvem e personagem: cor sólida */
 /* As 6 faces de um bloco, uma por bit, para dizer quais desenhar:
    FACE_TOPO | FACE_BASE são só o topo e a base */

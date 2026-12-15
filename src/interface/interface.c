@@ -417,13 +417,13 @@ static void desenhaBarraItens(void)
 
 /* ------------------------------------------------------------------ */
 /* Catálogo de blocos (tecla C): o mundo congela ao fundo, escurecido  */
-/* como na pausa, e uma grade mostra os 16 blocos colocáveis. Clicar   */
+/* como na pausa, e uma grade mostra os 22 blocos colocáveis. Clicar   */
 /* num bloco o põe no espaço escolhido da barra; clicar num espaço da  */
 /* barra escolhe aquele espaço. Tudo é recalculado da janela a cada    */
 /* quadro, então centraliza sozinho ao redimensionar.                  */
 /* ------------------------------------------------------------------ */
 
-#define NUM_CATALOGO      19
+#define NUM_CATALOGO      22
 #define COLUNAS_CATALOGO  5
 #define LADO_CELULA       74.0f
 #define ESPACO_CELULA     10.0f
@@ -432,7 +432,8 @@ static const int tiposCatalogo[NUM_CATALOGO] = {
     GRAMA, TERRA, PEDRA, TRONCO, FOLHA,
     AREIA, AGUA, NEVE, VIDRO, MINERIO_DIAMANTE,
     TERRACOTA, OBSIDIANA, CHAPEU_COGUMELO, CAULE_COGUMELO, CERCA,
-    TOCHA, GRAMA_PANTANO, FOLHA_PANTANO, ARGILA
+    TOCHA, GRAMA_PANTANO, FOLHA_PANTANO, ARGILA, VITORIA_REGIA,
+    CIPO, TABOA
 };
 
 /* última posição do mouse, como o GLUT deu (y do topo); -1: ainda não veio */
@@ -813,6 +814,9 @@ const char *nomeDoTipo(int tipo)
         case GRAMA_PANTANO:    return "Grama do pantano";
         case FOLHA_PANTANO:    return "Folha do pantano";
         case ARGILA:           return "Argila";
+        case VITORIA_REGIA:    return "Vitoria-regia";
+        case CIPO:             return "Cipo";
+        case TABOA:            return "Taboa";
         default:     return "?";
     }
 }
