@@ -82,16 +82,16 @@ float suave(float t)                     /* 0..1 com transição suave */
 /* 0, floorf dá -1. O ruído de Perlin trocaria só esta função.        */
 /* ------------------------------------------------------------------ */
 
-float ruidoValor(float x, float z)
+float ruidoValor(float x, float z, unsigned int canal)
 {
     float fx = floorf(x), fz = floorf(z);
     int   x0 = (int)fx, z0 = (int)fz;
     float tx = suave(x - fx), tz = suave(z - fz);
 
-    float v00 = espalha(x0,     z0,     CANAL_TERRENO);
-    float v10 = espalha(x0 + 1, z0,     CANAL_TERRENO);
-    float v01 = espalha(x0,     z0 + 1, CANAL_TERRENO);
-    float v11 = espalha(x0 + 1, z0 + 1, CANAL_TERRENO);
+    float v00 = espalha(x0,     z0,     canal);
+    float v10 = espalha(x0 + 1, z0,     canal);
+    float v01 = espalha(x0,     z0 + 1, canal);
+    float v11 = espalha(x0 + 1, z0 + 1, canal);
 
     float baixo = v00 + tx * (v10 - v00);
     float cima  = v01 + tx * (v11 - v01);
@@ -99,7 +99,7 @@ float ruidoValor(float x, float z)
 }
 
 /* ------------------------------------------------------------------ */
-/* Oitavas: soma de OITAVAS camadas de ruído de valor. Cada camada    */
+/* Oitavas: soma de `oitavas` camadas de ruído de valor. Cada camada    */
 /* multiplica a frequência por LACUNARIDADE e a amplitude por         */
 /* PERSISTENCIA. As primeiras fazem montanhas e vales; as últimas,    */
 /* as irregularidades. Com os valores padrão:                         */
@@ -112,18 +112,19 @@ float ruidoValor(float x, float z)
 /*                                                                    */
 /* O total é dividido pela soma das amplitudes para voltar a [0, 1].  */
 /* Cada oitava é deslocada um pouco, para que os vértices das grades  */
-/* não coincidam na origem.                                           */
+/* não coincidam na origem. O canal escolhe o sorteio: relevo e clima  */
+/* usam canais diferentes e não se correlacionam.                     */
 /* ------------------------------------------------------------------ */
 
-float ruidoOitavas(float x, float z)
+float ruidoOitavas(float x, float z, unsigned int canal, int oitavas)
 {
     float total = 0.0f, soma = 0.0f;
     float frequencia = 1.0f, amplitude = 1.0f;
     int o;
 
-    for (o = 0; o < OITAVAS; o++) {
+    for (o = 0; o < oitavas; o++) {
         total += amplitude * ruidoValor(x * frequencia + o * 31.7f,
-                                        z * frequencia + o * 47.3f);
+                                        z * frequencia + o * 47.3f, canal);
         soma  += amplitude;
         frequencia *= LACUNARIDADE;
         amplitude  *= PERSISTENCIA;
@@ -141,9 +142,69 @@ float ruidoOitavas(float x, float z)
 /* blocos. O resultado é limitado para caber a árvore mais alta.      */
 /* ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------ */
+/* Pântano: dois ruídos independentes. O RELEVO diz a altura; o CLIMA */
+/* (umidade, canal próprio, frequência baixa) diz onde há pântano.    */
+/*                                                                    */
+/*   fator = suave(rampa da umidade) * suave(rampa da distância)      */
+/*                                                                    */
+/* A rampa (de UMIDADE_INICIO a UMIDADE_PLENO) existe para o relevo   */
+/* mudar aos poucos: o terreno vira a mistura                         */
+/*   h = h_normal + fator * (h_poças - h_normal)                      */
+/* e, sem rampa, haveria um degrau de vários blocos na divisa. A      */
+/* segunda rampa deixa o início de fora: em volta de INICIO_X/Z       */
+/* (RAIO_SEM_PANTANO) o fator é 0 e a casinha e a clareira ficam como */
+/* sempre foram. Só vale o fator 0 exato fora do bioma, assim o mundo */
+/* antigo sai idêntico, bloco a bloco.                                */
+/* ------------------------------------------------------------------ */
+
+float umidadeEm(int x, int z)
+{
+    return ruidoOitavas(x * (float)(FREQ_UMIDADE), z * (float)(FREQ_UMIDADE),
+                        CANAL_UMIDADE, OITAVAS_UMIDADE);
+}
+
+float fatorPantano(int x, int z)
+{
+    float dx, dz, d, clima;
+
+#if DEMO_PCG_RAND || DEMO_PCG_LOCAL
+    /* As demonstrações de erro mostram o relevo defeituoso; o pântano
+       em cima delas só atrapalharia (e, com a posição local, o clima
+       seria o mesmo em todo pedaço). Sem bioma, o defeito fica à vista. */
+    (void)x; (void)z; (void)dx; (void)dz; (void)d; (void)clima;
+    return 0.0f;
+#else
+    dx = x + 0.5f - INICIO_X;
+    dz = z + 0.5f - INICIO_Z;
+    d  = sqrtf(dx * dx + dz * dz);
+    if (d <= RAIO_SEM_PANTANO) return 0.0f;      /* barato: sem ruído */
+    clima = suave((umidadeEm(x, z) - UMIDADE_INICIO) / (UMIDADE_PLENO - UMIDADE_INICIO));
+    return clima * suave((d - RAIO_SEM_PANTANO) / FAIXA_SEM_PANTANO);
+#endif
+}
+
+int ehPantano(int x, int z)
+{
+    return fatorPantano(x, z) >= FATOR_BIOMA;
+}
+
+/* ------------------------------------------------------------------ */
+/* Mapa de altura: a altura da coluna (x, z), em coordenadas de MUNDO.*/
+/*                                                                    */
+/*   altura = ALTURA_BASE + AMPLITUDE * ruido(x * FREQ, z * FREQ)     */
+/*                                                                    */
+/* com o ruído levado de [0, 1] para [-1, 1]. FREQUENCIA pequena      */
+/* "estica" o ruído: com 0,03, uma célula da grade vira cerca de 33   */
+/* blocos. O resultado é limitado para caber a árvore mais alta.      */
+/* No pântano a altura é misturada com a das poças: um relevo rente   */
+/* à água, de NIVEL_AGUA - 2 a NIVEL_AGUA + 1, onde cada poça vira    */
+/* lagoa e cada ilhota, chão.                                         */
+/* ------------------------------------------------------------------ */
+
 int alturaDoTerreno(int x, int z)
 {
-    float r;
+    float r, f;
     int h;
 
 #if DEMO_PCG_LOCAL
@@ -156,8 +217,16 @@ int alturaDoTerreno(int x, int z)
     /* (float): -DFREQUENCIA=0.06 chega como double; a conta fica em
        float, como no valor padrão. */
     r = ruidoOitavas(x * (float)(FREQUENCIA),
-                     z * (float)(FREQUENCIA));                 /* 0..1 */
+                     z * (float)(FREQUENCIA), CANAL_TERRENO, OITAVAS);   /* 0..1 */
     h = ALTURA_BASE + (int)floorf(AMPLITUDE * (r - 0.5f) * 2.0f + 0.5f);
+
+    f = fatorPantano(x, z);
+    if (f > 0.0f) {
+        int hp = NIVEL_AGUA - 2 +
+                 (int)floorf(ruidoValor(x * (float)(FREQ_POCAS),
+                                        z * (float)(FREQ_POCAS), CANAL_POCAS) * 4.0f);
+        h = (int)floorf(h + f * (hp - h) + 0.5f);
+    }
 
     if (h < 1) h = 1;
     if (h > ALTURA_MUNDO - 10) h = ALTURA_MUNDO - 10;   /* cabe a árvore */
@@ -182,6 +251,11 @@ int alturaDoTerreno(int x, int z)
 /*                                           PROB_DIAMANTE das vezes, */
 /*                                           MINERIO_DIAMANTE         */
 /*                                                                    */
+/* No pântano (fatorPantano >= FATOR_BIOMA) o topo é GRAMA_PANTANO se  */
+/* h >= NIVEL_AGUA e ARGILA debaixo d'água, com TERRA por baixo; nunca  */
+/* areia. Na faixa de transição (FATOR_SEM_AREIA <= f < FATOR_BIOMA)    */
+/* não há areia: grama em terra, terra no fundo.                        */
+/*                                                                      */
 /* A ordem dos if importa: o primeiro que for verdadeiro decide. Por  */
 /* isso a NEVE vem antes da GRAMA; se viesse depois, nunca seria      */
 /* escolhida, porque o topo já teria virado grama.                    */
@@ -198,14 +272,21 @@ void colunaEm(int x, int z)
     int h = alturaDoTerreno(x, z);
 #endif
     int y;
+    float f = fatorPantano(x, z);
+    int pantano = f >= FATOR_BIOMA;
 
     /* sobe até o topo da coluna, ou até o nível da água se ela for mais
        baixa, para preencher lagos e mar */
     for (y = 0; y <= h || y <= NIVEL_AGUA; y++) {
         if (y > h)                                colocaBloco(AGUA,  x, y, z);
-        else if (h <= NIVEL_AGUA + FAIXA_AREIA &&
+        else if (pantano && y == h)               colocaBloco(h >= NIVEL_AGUA ? GRAMA_PANTANO : ARGILA, x, y, z);
+        else if (pantano && y >= h - 3)           colocaBloco(TERRA, x, y, z);
+        else if (f < FATOR_SEM_AREIA &&
+                 h <= NIVEL_AGUA + FAIXA_AREIA &&
                  y >= h - 2)                      colocaBloco(AREIA, x, y, z);
         else if (y == h && h >= NIVEL_NEVE)       colocaBloco(NEVE,  x, y, z);
+        else if (y == h && h < NIVEL_AGUA &&
+                 f >= FATOR_SEM_AREIA)            colocaBloco(TERRA, x, y, z);   /* transição: fundo de terra, nunca grama sob a água */
         else if (y == h)                          colocaBloco(GRAMA, x, y, z);
         else if (y >= h - 3)                      colocaBloco(TERRA, x, y, z);
         else if (y >= 1 && y <= ALTURA_DIAMANTE &&

@@ -364,7 +364,21 @@
 /* canais do espalhamento: usos independentes do mesmo hash */
 #define CANAL_TERRENO   0u
 #define CANAL_VEGETACAO 1u
+#define CANAL_UMIDADE   2u    /* clima do pântano: independente do relevo */
+#define CANAL_POCAS     3u    /* relevo miúdo do pântano (poças e ilhotas) */
 #define CANAL_DIAMANTE  16u   /* + y: cada andar sorteia sozinho; longe dos canais 0 e 1 */
+
+/* pântano: um segundo ruído, o da UMIDADE, decide onde ele fica; o relevo
+   e o clima são independentes. Do início ao pântano pleno há uma rampa. */
+#define FREQ_UMIDADE      0.008f /* campo grande: manchas de uns 125 blocos */
+#define OITAVAS_UMIDADE   2
+#define UMIDADE_INICIO    0.58f  /* abaixo disso, fator 0 (mundo de sempre) */
+#define UMIDADE_PLENO     0.66f  /* daqui para cima, fator 1 */
+#define FREQ_POCAS        0.12f  /* poças pequenas: uma célula = uns 8 blocos */
+#define FATOR_BIOMA       0.5f   /* a partir daqui a coluna é pântano de verdade */
+#define FATOR_SEM_AREIA   0.25f  /* a partir daqui a margem não vira areia */
+#define RAIO_SEM_PANTANO  40.0f  /* em volta do início não há pântano... */
+#define FAIXA_SEM_PANTANO 24.0f  /* ...e ele surge em rampa nesta faixa */
 
 /* minério de diamante: blocos isolados no lugar da pedra, só nos andares de baixo */
 #define ALTURA_DIAMANTE 4     /* y de 1 até aqui */
