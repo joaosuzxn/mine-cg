@@ -33,6 +33,8 @@ Todo `.c` de `src/` começa incluindo `jogo.h`. Cada módulo mora na pasta do se
 | `entidades/itens.c` | `Itens itens`: lista de itens soltos. Itens soltos que caem e são recolhidos | 9 |
 | `entidades/inimigos.c` | `Inimigos inimigos`: lista de zumbis e temporizadores. Zumbis: surgir, perseguir, dano e combate | 9 |
 | `entidades/explosivos.c` | `Explosivos explosivos`: o barril que persegue, acende o pavio a 2 blocos e explode em 1,5 s; desenho articulado | 9 |
+| `entidades/arqueiros.c` | `Arqueiros arqueiros`: o esqueleto que mantém distância (aproxima-se além de 12 blocos, recua perto de 7), só atira com linha de visada e recarga de 2 s; desenho articulado com arco | 9 |
+| `entidades/flechas.c` | `Flechas flechas`: vetor fixo de flechas. Voo em arco com gravidade, acerto no jogador pelo segmento percorrido, cravar no bloco e sumir, desenho | 9 |
 | `sistemas/audio.c` | `Audio`, `static` no próprio arquivo (só ele o lê). Sons dos eventos, passos e sons contínuos posicionais; a fachada `s11_*` | 11 |
 | `sistemas/particulas.c` | `Particulas particulas`: vetor fixo e sorteio. Partículas: fragmentos, fumaça, faíscas, respingos e poeira, em vetor fixo | 11 |
 | `sistemas/entrada.c` | `Entrada entrada`: teclas e relógio do quadro. Teclado, mouse, cursor e atualização de cada quadro | 1 a 5 |
@@ -54,8 +56,9 @@ Para acrescentar algo novo: um módulo novo é um `.c` e um `.h` na pasta do seu
 - Um catálogo de 16 blocos (tecla C) para montar a barra de itens, com os blocos novos: minério de diamante, terracota, obsidiana, chapéu e caule de cogumelo, cerca (poste e travessas que se ligam aos blocos vizinhos; barra como um bloco e meio e não se pula) e tocha.
 - Tocha que emite luz: clique com o botão direito no topo de um bloco e ela fica em pé; na lateral, fica presa na parede, inclinada; no teto não cabe. A luz se espalha pelo ar até uns 14 blocos de distância e para em parede, sem atravessá-la. Zumbi não nasce onde a luz da tocha chega ao nível 8 (uns 6 blocos da tocha). Vidro e água não recebem a luz da tocha.
 - Ciclo de dia e noite com céu em domo, sol, lua, neblina e iluminação com materiais.
-- Zumbis que surgem à noite, perseguem e causam dano.
-- Explosivos (barris cinza com pavio) que surgem à noite: chegam perto, acendem o pavio e explodem em 1,5 s, abrindo um buraco no terreno e ferindo quem está perto; afastar-se além de 5 blocos apaga o pavio. Matá-los deixa pólvora.
+- Três inimigos que surgem à noite, sorteados (zumbi 50 %, explosivo 25 %, arqueiro 25 %), nunca perto de tocha, e somem de dia. Zumbi: persegue e fere por contato; deixa carne.
+- Explosivos (barris cinza com pavio) que surgem à noite: chegam perto, acendem o pavio e explodem em 1,5 s, abrindo um buraco no terreno e ferindo quem está perto; afastar-se além de 5 blocos apaga o pavio. Todos no raio levam dano (jogador, zumbis, arqueiros e outros explosivos) e são empurrados; água, obsidiana e o fundo do mundo resistem, e o buraco continua lá se o pedaço for regerado. Morto na espada antes de explodir, não explode e deixa "Polvora".
+- Arqueiros (esqueletos com arco) que ficam longe, recuam se você chega perto e atiram flechas em arco quando o veem; andar de lado desvia, a flecha cravada em bloco some depois de uns segundos, e ela só fere o jogador. Deixam "Osso".
 - Sons de quebrar, colocar, pular, recolher, atacar e levar dano; passos conforme o material; fogo e água que soam da posição deles; ambiente de dia e de noite.
 - Partículas: fragmentos de bloco, fumaça e faíscas da fogueira, respingos e poeira.
 - Menu principal, pausa com instruções, mira, barra de nove blocos, dez corações de vida e informações em tela.
@@ -141,7 +144,7 @@ Rode o jogo **de dentro da pasta do projeto**: ele lê da pasta atual o `atlas.p
 | W / A / S / D | Andar (R, segurando, corre) |
 | Espaço | Pular |
 | Mouse ou ← / → | Olhar |
-| Botão esquerdo | Quebrar o bloco sob a mira, ou atacar um zumbi |
+| Botão esquerdo | Quebrar o bloco sob a mira, ou atacar qualquer inimigo (zumbi, explosivo ou arqueiro) |
 | Botão direito | Colocar o bloco escolhido na barra |
 | 1 a 9 ou roda | Escolher o espaço da barra |
 | C | Abrir / fechar o catálogo de blocos (clique num bloco para pô-lo no espaço escolhido; ESC também fecha) |
@@ -190,4 +193,4 @@ make DEFS="-DDEMO_PCG_RAND=1" BUILD=build/espetos
 
 ## Sons
 
-Os 72 sons em `sons/` (WAV mono, 44,1 kHz) vieram do PR da semana 11. A maior parte foi sintetizada pelo grupo. Oito foram adaptados de terceiros e continuam com os direitos dos seus titulares: fogo, quebrar madeira, colocar bloco, pular, atingir e coletar, a partir de vídeos do YouTube; o dano ("Steve OOF", do Minecraft) e a morte ("Mario falling"), a partir de arquivos fornecidos pelo grupo.
+Os 82 sons em `sons/` (WAV mono, 44,1 kHz): 72 vieram do PR da semana 11 e 10 são do explosivo e do arqueiro (`explosao`, `explosao_2`, `explosao_3`, `pavio`, `arco`, `arco_2`, `arco_3`, `flecha_crava`, `flecha_crava_2`, `flecha_crava_3`). Estes dez são gerados por `tools/sons/gera-sons.py` (só biblioteca padrão do Python, semente fixa: rodar de novo dá os mesmos arquivos), sem direitos de terceiros; para regerar, rode `python3 tools/sons/gera-sons.py` da raiz. Dos 72, a maior parte foi sintetizada pelo grupo e oito foram adaptados de terceiros e continuam com os direitos dos seus titulares: fogo, quebrar madeira, colocar bloco, pular, atingir e coletar, a partir de vídeos do YouTube; o dano ("Steve OOF", do Minecraft) e a morte ("Mario falling"), a partir de arquivos fornecidos pelo grupo.
