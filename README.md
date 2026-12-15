@@ -32,7 +32,7 @@ Todo `.c` de `src/` começa incluindo `jogo.h`. Cada módulo mora na pasta do se
 | `mundo/mira.c` | `Mira mira`: alvo do quadro e inimigo mirado. Raio da mira por percurso em grade, contorno, quebrar e colocar blocos | 9 |
 | `mundo/explosao.c` | A explosão: abre uma esfera de 3 blocos no terreno (poupa água, obsidiana e o fundo) e fere e empurra quem está a até 5 blocos | 9 |
 | `entidades/itens.c` | `Itens itens`: lista de itens soltos. Itens soltos que caem e são recolhidos | 9 |
-| `entidades/inimigos.c` | `Inimigos inimigos`: lista de zumbis e temporizadores. Zumbis: surgir, perseguir, dano e combate; também o coordenador dos três tipos de inimigo (surgimento, funções comuns, alvo da mira) | 9 |
+| `entidades/inimigos.c` | `Inimigos inimigos`: lista de zumbis e temporizadores. Zumbis: surgir, perseguir, dano e combate; também o coordenador dos quatro tipos de inimigo (surgimento, funções comuns, alvo da mira) | 9 |
 | `entidades/explosivos.c` | `Explosivos explosivos`: o barril que persegue, acende o pavio a 2 blocos e explode em 1,5 s; desenho articulado | 9 |
 | `entidades/arqueiros.c` | `Arqueiros arqueiros`: o esqueleto que mantém distância (aproxima-se além de 12 blocos, recua perto de 7), só atira com linha de visada e recarga de 2 s; desenho articulado com arco | 9 |
 | `entidades/jacares.c` | `Jacares jacares`: o jacaré do pântano; espreita na água só com os olhos de fora, dá o bote perto da margem, sai atrás do jogador por 2 s e volta; máquina de estados pura (`proximoEstadoJacare`) e desenho em caixas | 9 |

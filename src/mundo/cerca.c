@@ -22,7 +22,7 @@
 #include "mundo/tocha.h"
 #include "render/bloco.h"
 
-/* Lista de exclusão explícita (não depende de blocoOpaco, que é do render):
+/* Lista de exclusão explícita (não depende de blocoOpaco; só de ehPlanta, do render):
    a cerca se liga a tudo que é sólido e a outras cercas (a tocha é palito fino:
    não segura a travessa).
    Os tipos 10 a 16 e 19 a 23 (cores do personagem e do zumbi, maçã) nunca
