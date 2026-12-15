@@ -18,10 +18,11 @@
 /* ================================================================== */
 /* INIMIGOS                                                           */
 /*                                                                    */
-/* Caixas articuladas (tronco, cabeça, braços e pernas), com a mesma  */
-/* física do personagem. Perseguem o jogador, ferem por contato,      */
-/* recuam quando atingidos e, sem vida, somem deixando um item. Só    */
-/* surgem à noite.                                                    */
+/* Os zumbis (caixas articuladas, mesma física do personagem: perse-  */
+/* guem, ferem por contato, recuam quando atingidos e, sem vida,      */
+/* somem deixando um item) e o coordenador dos três tipos (zumbi,     */
+/* explosivo e arqueiro): surgimento à noite, funções comuns de       */
+/* movimento e golpe, alvo da mira e desenho. Só surgem à noite.      */
 /* ================================================================== */
 
 
@@ -308,7 +309,7 @@ void atualizaInimigos(float dt)
     }
 
     if (atualizaExplosivos(dt)) return;     /* uma explosão matou o jogador */
-    if (atualizaArqueiros(dt)) return;      /* 1 se o jogador morreu */
+    atualizaArqueiros(dt);
     if (atualizaFlechas(dt)) return;        /* uma flecha matou o jogador */
 }
 
@@ -376,8 +377,8 @@ void atacaInimigo(int i)
 
 /* ------------------------------------------------------------------ */
 /* Coordenador: o resto do jogo (mira, desenho, reaparecer) fala com  */
-/* "os inimigos" por estas funções, que olham cada tipo. O zumbi */
-/* o explosivo e o arqueiro têm corpo, cada um no seu vetor.        */
+/* "os inimigos" por estas funções, que olham cada tipo. O zumbi,    */
+/* o explosivo e o arqueiro têm corpo, cada um no seu vetor.          */
 /* ------------------------------------------------------------------ */
 
 int numInimigosDoTipo(int tipo)
@@ -432,7 +433,7 @@ AlvoInimigo inimigoSobORaio(float ox, float oy, float oz, float dx, float dy, fl
 /* O clique esquerdo sobre um alvo */
 void atacaAlvo(AlvoInimigo a)
 {
-    if (a.indice < 0) return;
+    if (a.indice < 0 || a.indice >= numInimigosDoTipo(a.tipo)) return;
     switch (a.tipo) {
     case INIMIGO_ZUMBI:     atacaInimigo(a.indice);   break;
     case INIMIGO_EXPLOSIVO: atacaExplosivo(a.indice); break;

@@ -22,7 +22,7 @@ extern Arqueiros arqueiros;
 
 int  criaArqueiro(float x, float y, float z);
 void removeArqueiro(int i);
-int  atualizaArqueiros(float dt);            /* 1 se o jogador morreu */
+void atualizaArqueiros(float dt);
 void atacaArqueiro(int i);
 void fereArqueiro(int i, int dano, float ex, float ez);
 void desenhaArqueiro(const Arqueiro *a);

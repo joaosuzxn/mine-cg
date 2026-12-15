@@ -65,9 +65,9 @@ static int temVisada(float ox, float oy, float oz, float ax, float ay, float az)
     return !segmentoContraBlocos(ox, oy, oz, dx / dist, dy / dist, dz / dist, dist, &t);
 }
 
-/* Todos os arqueiros, a cada atualização. Devolve 1 se o jogador morreu
-   (as flechas é que o ferem, e elas têm seu próprio laço: aqui é sempre 0) */
-int atualizaArqueiros(float dt)
+/* Todos os arqueiros, a cada atualização. Quem fere o jogador são as
+   flechas, que têm seu próprio laço; aqui nada devolve. */
+void atualizaArqueiros(float dt)
 {
     int i;
 
@@ -98,10 +98,11 @@ int atualizaArqueiros(float dt)
         }
 
         if (a->recarga > 0.0f) a->recarga -= dt;
-        if (a->veJogador && a->recarga <= 0.0f) {
+        /* só atira entre 7 e 12 blocos e recuando; aproximando-se, não */
+        if (a->veJogador && a->recarga <= 0.0f && distancia <= ALCANCE_ARQUEIRO) {
             float v[3];
 
-            /* o rand() do desvio é o aceito: pontaria não precisa se repetir */
+            /* o desvio (s11rand em direcaoDaFlecha) é o aceito: pontaria não precisa se repetir */
             direcaoDaFlecha(c->x, c->y + ALTURA_ARCO, c->z,
                             jogador.corpo.x, jogador.corpo.y + ALTURA_PEITO, jogador.corpo.z,
                             DESVIO_FLECHA, v);
@@ -110,7 +111,6 @@ int atualizaArqueiros(float dt)
             a->recarga = RECARGA_ARCO;
         }
     }
-    return 0;
 }
 
 /* Golpe com dano, empurrão (ex, ez) e, sem vida, o item "osso". Quem
@@ -151,14 +151,14 @@ void desenhaArqueiro(const Arqueiro *a)
     float quadril = COMPRIMENTO_MEMBRO;
     float ombro   = 2.0f * COMPRIMENTO_MEMBRO;
     float angulo  = BALANCO_MAXIMO * a->base.amplitude * sinf(a->base.fase);
-    float mira = 20.0f;             /* ângulo do braço do arco */
+    float anguloArco = 20.0f;       /* ângulo do braço do arco */
 
     if (a->veJogador) {
         float f = (a->recarga - 0.5f) / (RECARGA_ARCO - 0.5f);   /* 0 = pronto, 1 = acabou de atirar */
 
         if (f < 0.0f) f = 0.0f;
         if (f > 1.0f) f = 1.0f;
-        mira = 90.0f - 70.0f * f;
+        anguloArco = 90.0f - 70.0f * f;
     }
 
     glPushMatrix();
@@ -170,8 +170,8 @@ void desenhaArqueiro(const Arqueiro *a)
 
     caixa(osso, -0.15f, quadril, -0.07f, 0.3f, COMPRIMENTO_MEMBRO, 0.14f);   /* tronco fino */
 
-    membro(-0.25f, ombro, mira, 0.1f, osso, osso, 0.3f);           /* esquerdo: o do arco */
-    membro( 0.25f, ombro, 90.0f - 0.3f * mira + 0.3f * angulo, 0.1f, osso, osso, 0.3f);
+    membro(-0.25f, ombro, anguloArco, 0.1f, osso, osso, 0.3f);           /* esquerdo: o do arco */
+    membro( 0.25f, ombro, 90.0f - 0.3f * anguloArco + 0.3f * angulo, 0.1f, osso, osso, 0.3f);
 
     caixa(osso, -0.2f, ombro, -0.2f, 0.4f, 0.4f, 0.4f);            /* cabeça */
     caixa(ZUMBI_CALCA, -0.15f, ombro + 0.2f, -0.205f, 0.1f, 0.1f, 0.01f);   /* órbitas escuras */
@@ -182,7 +182,7 @@ void desenhaArqueiro(const Arqueiro *a)
        o arco fica de pé, com as pontas curvadas para o ombro */
     glPushMatrix();
     glTranslatef(-0.25f, ombro, 0.0f);
-    glRotatef(mira, 1.0f, 0.0f, 0.0f);
+    glRotatef(anguloArco, 1.0f, 0.0f, 0.0f);
     caixa(TRONCO, -0.03f, -0.74f, -0.08f, 0.06f, 0.1f, 0.16f);        /* o punho */
     caixa(TRONCO, -0.03f, -0.68f, -0.40f, 0.06f, 0.1f, 0.34f);        /* a ponta de cima */
     caixa(TRONCO, -0.03f, -0.68f,  0.06f, 0.06f, 0.1f, 0.34f);        /* a de baixo */

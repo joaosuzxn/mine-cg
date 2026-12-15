@@ -69,7 +69,7 @@ void reapareceJogador(void)
 }
 
 /* Todo dano ao personagem passa por aqui. Invulnerável, não faz nada,
-   a menos que ignora seja 1 (a explosão e a flecha ignoram). Devolve 1
+   a menos que ignora seja 1 (a explosão ignora). Devolve 1
    se a vida acabou: o personagem já reapareceu e os vetores de inimigos
    foram esvaziados, então quem chamou deve sair do laço. */
 int feriJogador(int dano, int ignoraInvulnerabilidade)

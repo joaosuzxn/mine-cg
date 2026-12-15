@@ -1,5 +1,5 @@
-/* Inimigos (zumbis): estrutura, surgimento à noite, perseguição, desenho
-   articulado e combate. */
+/* Inimigos: os zumbis (estrutura, perseguição, desenho articulado e combate)
+   e o coordenador dos três tipos (surgimento à noite, funções comuns, alvo). */
 #ifndef INIMIGOS_H
 #define INIMIGOS_H
 

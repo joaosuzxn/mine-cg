@@ -1,5 +1,5 @@
 /* A explosão: abre uma esfera no terreno, fere e empurra todos os que estão
-   no raio de dano (zumbis, explosivos e o jogador) e deixa fumaça e som. */
+   no raio de dano (zumbis, explosivos, arqueiros e o jogador) e deixa fumaça e som. */
 #ifndef EXPLOSAO_H
 #define EXPLOSAO_H
 

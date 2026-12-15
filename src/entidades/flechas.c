@@ -172,7 +172,7 @@ void desenhaFlechas(void)
         glRotatef(pitch, 1.0f, 0.0f, 0.0f);
         /* o ponto (f->x, f->y, f->z) é a ponta: a haste e as penas ficam atrás dela (+z local) */
         caixa(EXPLOSIVO_CORPO, -0.025f, -0.025f, -0.06f, 0.05f, 0.05f, 0.06f); /* a ponta */
-        caixa(ZUMBI_CALCA, -0.015f, -0.015f, 0.0f, 0.03f, 0.03f, 0.5f);         /* a haste */
+        caixa(CABELO, -0.015f, -0.015f, 0.0f, 0.03f, 0.03f, 0.5f);         /* a haste */
         caixa(OLHO_BRANCO, -0.05f, -0.005f, 0.38f, 0.1f, 0.01f, 0.12f);         /* as penas, em cruz */
         caixa(OLHO_BRANCO, -0.005f, -0.05f, 0.38f, 0.01f, 0.1f, 0.12f);
         glPopMatrix();
