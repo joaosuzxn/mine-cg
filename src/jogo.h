@@ -526,4 +526,14 @@
 #define MAX_FRAGMENTOS_EXPLOSAO 40  /* emissões de fragmentos por explosão */
 #define FUMACA_EXPLOSAO      60
 
+/* flechas do arqueiro */
+#define MAX_FLECHAS          32
+#define VELOCIDADE_FLECHA    18.0f  /* blocos por segundo na saída do arco */
+#define GRAVIDADE_FLECHA     10.0f  /* a flecha cai menos que o corpo (GRAVIDADE) */
+#define DESVIO_FLECHA        3.0f   /* graus de erro de pontaria, em yaw e pitch */
+#define DANO_FLECHA          3
+#define TEMPO_CRAVADA        3.0f   /* s que a flecha fica espetada no bloco */
+#define TEMPO_VOO_FLECHA     5.0f   /* s de voo antes de sumir */
+#define EMPURRAO_FLECHA      2.0f   /* blocos/s dados ao jogador atingido */
+
 #endif /* JOGO_H */

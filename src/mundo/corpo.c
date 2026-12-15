@@ -34,6 +34,58 @@ int blocoSolido(int x, int y, int z)
 }
 
 /* ------------------------------------------------------------------ */
+/* Segmento contra os blocos: percurso em grade (Amanatides e Woo).   */
+/* Do ponto o, na direção unitária d, até a distância fim, visita as  */
+/* células na ordem em que o segmento as cruza, sem pular nenhuma:    */
+/* em cada eixo guarda a distância até a próxima fronteira (tMax) e   */
+/* a distância entre fronteiras (tDelta), e avança no eixo cuja       */
+/* fronteira vem antes. Serve ao que anda rápido (a flecha), que num  */
+/* quadro lento daria um passo maior que uma parede fina.             */
+/* Devolve 1 e a distância de entrada na primeira célula sólida. Se a */
+/* célula de partida for sólida, o acerto é em t = 0; se não for, ela */
+/* não conta.                                                         */
+/* ------------------------------------------------------------------ */
+
+int segmentoContraBlocos(float ox, float oy, float oz, float dx, float dy, float dz,
+                         float fim, float *t)
+{
+    const float o[3] = { ox, oy, oz };
+    const float d[3] = { dx, dy, dz };
+    int   cel[3], passo[3], eixo, n;
+    float tMax[3], tDelta[3], atual = 0.0f;
+
+    for (eixo = 0; eixo < 3; eixo++) {
+        cel[eixo] = (int)floorf(o[eixo]);
+        if (fabsf(d[eixo]) < 1e-8f) {
+            passo[eixo] = 0;
+            tMax[eixo] = tDelta[eixo] = 1.0e30f;        /* nunca cruza */
+        } else if (d[eixo] > 0.0f) {
+            passo[eixo] = 1;
+            tDelta[eixo] = 1.0f / d[eixo];
+            tMax[eixo] = ((float)(cel[eixo] + 1) - o[eixo]) * tDelta[eixo];
+        } else {
+            passo[eixo] = -1;
+            tDelta[eixo] = -1.0f / d[eixo];
+            tMax[eixo] = (o[eixo] - (float)cel[eixo]) * tDelta[eixo];
+        }
+    }
+
+    if (blocoSolido(cel[0], cel[1], cel[2])) { *t = 0.0f; return 1; }
+
+    /* cada passo cruza uma fronteira; o teto evita laço sem fim */
+    for (n = 0; n < 4096; n++) {
+        eixo = (tMax[0] < tMax[1]) ? (tMax[0] < tMax[2] ? 0 : 2)
+                                   : (tMax[1] < tMax[2] ? 1 : 2);
+        atual = tMax[eixo];
+        if (atual > fim) return 0;
+        cel[eixo] += passo[eixo];
+        tMax[eixo] += tDelta[eixo];
+        if (blocoSolido(cel[0], cel[1], cel[2])) { *t = atual; return 1; }
+    }
+    return 0;
+}
+
+/* ------------------------------------------------------------------ */
 /* Detecção de colisão: a caixa do personagem (AABB, alinhada aos     */
 /* eixos, sem girar) com os pés em (x, y, z) toca algum bloco sólido? */
 /* Em cada eixo a caixa cobre as células de floor(min) a floor(max),  */

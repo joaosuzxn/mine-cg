@@ -1,6 +1,7 @@
 #include "jogo.h"
 #include "entidades/inimigos.h"
 #include "entidades/explosivos.h"
+#include "entidades/flechas.h"
 #include "mundo/mundo.h"
 #include "mundo/luz.h"
 #include "mundo/tocha.h"
@@ -303,6 +304,7 @@ void atualizaInimigos(float dt)
     }
 
     if (atualizaExplosivos(dt)) return;     /* uma explosão matou o jogador */
+    if (atualizaFlechas(dt)) return;        /* uma flecha matou o jogador */
 }
 
 /* Golpe em qualquer inimigo: som e fragmentos, vida, vermelho e empurrão
@@ -442,6 +444,7 @@ void desenhaInimigos(void)
         desenhaInimigo(&inimigos.lista[i]);
     for (i = 0; i < explosivos.num; i++)
         desenhaExplosivo(&explosivos.lista[i]);
+    desenhaFlechas();
 }
 
 /* Reaparecer: todos os vetores esvaziam de uma vez */
@@ -449,6 +452,7 @@ void esvaziaInimigos(void)
 {
     inimigos.num = 0;
     explosivos.num = 0;
+    flechas.num = 0;
 }
 
 /* ------------------------------------------------------------------ */

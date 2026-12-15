@@ -25,6 +25,8 @@ int  blocoSolido(int x, int y, int z);
 int  caixaLivre(float x, float y, float z, float largura, float altura);
 int  moveCaixa(float *x, float *y, float *z, float largura, float altura,
                float dx, float dy, float dz);
+int  segmentoContraBlocos(float ox, float oy, float oz, float dx, float dy, float dz,
+                          float fim, float *t);    /* d unitário; 1 e a distância até o 1º bloco sólido */
 int  moveCorpo(Corpo *c, float dx, float dy, float dz); /* moveCaixa nos campos de c; devolve BLOQ_* */
 
 #endif /* CORPO_H */
