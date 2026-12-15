@@ -247,7 +247,8 @@
    também é o item que ele deixa ao morrer ("polvora") */
 #define EXPLOSIVO_CORPO 35 /* o barril cinza-chumbo */
 #define EXPLOSIVO_FAIXA 36 /* a faixa vermelha do barril */
-#define NUM_TIPOS    37 /* tamanho dos vetores indexados pelo tipo */
+#define ARQUEIRO_OSSO 37 /* o branco-osso do esqueleto; também o item "osso" */
+#define NUM_TIPOS    38 /* tamanho dos vetores indexados pelo tipo */
 
 /* Luz: nível 0 a 14 por célula; a tocha emite LUZ_TOCHA. Com nível
    LUZ_SEM_ZUMBI ou mais, não nasce zumbi; LUZ_OPACO marca o bloco que barra a luz. */
@@ -518,6 +519,14 @@
 #define DISTANCIA_APAGA      5.0f   /* além desta, o pavio se apaga aos poucos */
 #define TEMPO_PAVIO          1.5f   /* s de pavio aceso até explodir */
 #define INCHACO_EXPLOSIVO    0.15f  /* o barril incha até +15 % */
+
+/* arqueiro: mantém distância, recua se o jogador chega perto e atira com linha de visada */
+#define MAX_ARQUEIROS        3
+#define VIDA_ARQUEIRO        4
+#define ALCANCE_ARQUEIRO     12.0f  /* além disto ele se aproxima */
+#define DISTANCIA_RECUO_ARQUEIRO 7.0f /* mais perto que isto ele recua */
+#define RECARGA_ARCO         2.0f   /* s entre duas flechas */
+#define OLHAR_ARQUEIRO       0.25f  /* s entre dois testes de linha de visada */
 
 /* a explosão: abre uma esfera no terreno e fere em um raio maior */
 #define RAIO_EXPLOSAO        3.0f   /* blocos removidos */

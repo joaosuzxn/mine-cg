@@ -40,7 +40,8 @@ int criaExplosivo(float x, float y, float z)
     return 1;
 }
 
-static void removeExplosivo(int i)
+/* Tira o i-ésimo (troca pelo último); também usada ao sumirem de dia */
+void removeExplosivo(int i)
 {
     explosivos.lista[i] = explosivos.lista[--explosivos.num];
 }

@@ -6,6 +6,7 @@
 #include "entidades/jogador.h"
 #include "entidades/inimigos.h"
 #include "entidades/explosivos.h"
+#include "entidades/arqueiros.h"
 #include "sistemas/audio.h"
 #include "sistemas/particulas.h"
 
@@ -129,6 +130,14 @@ int explode(float cx, float cy, float cz)
                                e->corpo.z, &ex, &ez);
         dano = danoDaExplosao(d);
         if (dano > 0) fereExplosivo(i, dano, ex, ez);
+    }
+    for (i = arqueiros.num - 1; i >= 0; i--) {
+        const Inimigo *e = &arqueiros.lista[i].base;
+
+        d = distanciaEEmpurrao(cx, cy, cz, e->corpo.x, e->corpo.y + e->corpo.altura / 2.0f,
+                               e->corpo.z, &ex, &ez);
+        dano = danoDaExplosao(d);
+        if (dano > 0) fereArqueiro(i, dano, ex, ez);
     }
 
     /* (c) fumaça espalhada pela bola de fogo, e o som */

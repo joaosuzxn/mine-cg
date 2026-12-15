@@ -21,6 +21,7 @@ extern Explosivos explosivos;
 
 int   criaExplosivo(float x, float y, float z);
 int   atualizaExplosivos(float dt);          /* 1 se o jogador morreu */
+void  removeExplosivo(int i);
 void  atacaExplosivo(int i);
 void  fereExplosivo(int i, int dano, float ex, float ez);
 void  desenhaExplosivo(const Explosivo *e);

@@ -179,6 +179,7 @@ void corDaFace(int tipo, float brilho, float tom)
         case ZUMBI_DANO:   r = 0.90f; g = 0.15f; b = 0.15f; break;
         case EXPLOSIVO_CORPO: r = 0.28f; g = 0.29f; b = 0.32f; break;  /* explosivo: cinza-chumbo */
         case EXPLOSIVO_FAIXA: r = 0.70f; g = 0.12f; b = 0.12f; break;  /* e faixa vermelha */
+        case ARQUEIRO_OSSO:   r = 0.88f; g = 0.86f; b = 0.78f; break;  /* arqueiro: branco-osso */
         default:     r = 1.00f; g = 0.00f; b = 1.00f; break;   /* rosa = tipo desconhecido */
     }
 

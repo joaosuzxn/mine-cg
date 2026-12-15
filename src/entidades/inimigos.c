@@ -1,6 +1,7 @@
 #include "jogo.h"
 #include "entidades/inimigos.h"
 #include "entidades/explosivos.h"
+#include "entidades/arqueiros.h"
 #include "entidades/flechas.h"
 #include "mundo/mundo.h"
 #include "mundo/luz.h"
@@ -218,6 +219,7 @@ static int criaDoTipo(int tipo, float x, float y, float z)
     switch (tipo) {
     case INIMIGO_ZUMBI:    return criaInimigo(x, y, z);
     case INIMIGO_EXPLOSIVO: return criaExplosivo(x, y, z);
+    case INIMIGO_ARQUEIRO: return criaArqueiro(x, y, z);
     default:               return 0;
     }
 }
@@ -235,8 +237,8 @@ static void surgeEDesaparece(float dt)
                 for (t = 0; t < NUM_TIPOS_INIMIGO; t++)
                     if (numInimigosDoTipo(t) > 0) {
                         if (t == INIMIGO_ZUMBI) removeInimigo(0);
-                        else if (t == INIMIGO_EXPLOSIVO)
-                            explosivos.lista[0] = explosivos.lista[--explosivos.num];
+                        else if (t == INIMIGO_EXPLOSIVO) removeExplosivo(0);
+                        else if (t == INIMIGO_ARQUEIRO) removeArqueiro(0);
                         break;
                     }
                 inimigos.tempoSumir = 1.0f;
@@ -248,12 +250,11 @@ static void surgeEDesaparece(float dt)
     inimigos.tempoSurgir -= dt;
     if (inimigos.tempoSurgir > 0.0f) return;
 
-    /* só o vetor do zumbi e o do explosivo existem por enquanto: o do
-       arqueiro conta como cheio. Com tudo cheio, não se espera: a próxima
-       vaga abre e o próximo quadro já tenta. */
+    /* com tudo cheio, não se espera: a próxima vaga abre e o próximo
+       quadro já tenta. */
     cheio[INIMIGO_ZUMBI]     = inimigos.num >= MAX_INIMIGOS;
     cheio[INIMIGO_EXPLOSIVO] = explosivos.num >= MAX_EXPLOSIVOS;
-    cheio[INIMIGO_ARQUEIRO]  = 1;
+    cheio[INIMIGO_ARQUEIRO]  = arqueiros.num >= MAX_ARQUEIROS;
     tipo = tipoParaSurgir(rand() % 100, cheio);
     if (tipo < 0) return;
     inimigos.tempoSurgir = INTERVALO_SPAWN;
@@ -304,6 +305,7 @@ void atualizaInimigos(float dt)
     }
 
     if (atualizaExplosivos(dt)) return;     /* uma explosão matou o jogador */
+    if (atualizaArqueiros(dt)) return;      /* 1 se o jogador morreu */
     if (atualizaFlechas(dt)) return;        /* uma flecha matou o jogador */
 }
 
@@ -359,8 +361,8 @@ void atacaInimigo(int i)
 
 /* ------------------------------------------------------------------ */
 /* Coordenador: o resto do jogo (mira, desenho, reaparecer) fala com  */
-/* "os inimigos" por estas funções, que olham cada tipo. Hoje o zumbi */
-/* e o explosivo têm corpo; o arqueiro entra nos mesmos casos.        */
+/* "os inimigos" por estas funções, que olham cada tipo. O zumbi */
+/* o explosivo e o arqueiro têm corpo, cada um no seu vetor.        */
 /* ------------------------------------------------------------------ */
 
 int numInimigosDoTipo(int tipo)
@@ -368,6 +370,7 @@ int numInimigosDoTipo(int tipo)
     switch (tipo) {
     case INIMIGO_ZUMBI:     return inimigos.num;
     case INIMIGO_EXPLOSIVO: return explosivos.num;
+    case INIMIGO_ARQUEIRO:  return arqueiros.num;
     default:                return 0;
     }
 }
@@ -379,6 +382,7 @@ Inimigo *inimigoDoTipo(int tipo, int i)
     switch (tipo) {
     case INIMIGO_ZUMBI:     return &inimigos.lista[i];
     case INIMIGO_EXPLOSIVO: return &explosivos.lista[i].base;
+    case INIMIGO_ARQUEIRO:  return &arqueiros.lista[i].base;
     default:                return NULL;
     }
 }
@@ -417,6 +421,7 @@ void atacaAlvo(AlvoInimigo a)
     switch (a.tipo) {
     case INIMIGO_ZUMBI:     atacaInimigo(a.indice);   break;
     case INIMIGO_EXPLOSIVO: atacaExplosivo(a.indice); break;
+    case INIMIGO_ARQUEIRO:  atacaArqueiro(a.indice);  break;
     default: break;
     }
 }
@@ -444,6 +449,8 @@ void desenhaInimigos(void)
         desenhaInimigo(&inimigos.lista[i]);
     for (i = 0; i < explosivos.num; i++)
         desenhaExplosivo(&explosivos.lista[i]);
+    for (i = 0; i < arqueiros.num; i++)
+        desenhaArqueiro(&arqueiros.lista[i]);
     desenhaFlechas();
 }
 
@@ -452,6 +459,7 @@ void esvaziaInimigos(void)
 {
     inimigos.num = 0;
     explosivos.num = 0;
+    arqueiros.num = 0;
     flechas.num = 0;
 }
 
