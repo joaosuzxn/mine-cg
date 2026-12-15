@@ -2,6 +2,7 @@
 #include "render/bloco.h"
 #include "render/texturas.h"
 #include "mundo/mundo.h"
+#include "mundo/geracao.h"
 #include "mundo/cerca.h"
 #include "mundo/tocha.h"
 #include "render/render.h"
@@ -254,6 +255,17 @@ static const float verticesDaFace[6][4][3] = {
     { {0,0,0}, {1,0,0}, {1,0,1}, {0,0,1} },     /* base (y = 0) */
 };
 
+/* Água sem shader (ou sem listas): no pântano a cor do bloco puxa para o verde
+   turvo e escurece, pelo fator da coluna. Com GL_MODULATE o alfa final é o do
+   texel (ALFA_AGUA) vezes o do vértice, então ele não passa de 0,6: o ganho de
+   opacidade vem do tom mais escuro. Fora do pântano, branco e alfa 1, como antes. */
+static void corDaAguaTurva(int x, int z)
+{
+    float f = fatorPantano(x, z);
+
+    glColor4f(1.0f - 0.55f * f, 1.0f - 0.30f * f, 1.0f - 0.75f * f, 1.0f);
+}
+
 /* O tipo se desenha com textura (e não com cor sólida)? É o que decide se ele
    entra no modo de luz das tochas, que só serve a quem tem textura. */
 int tipoTexturizado(int tipo)
@@ -339,7 +351,11 @@ void facesDoBloco(int tipo, float tom, int faces,
                 s[0]=s0; s[1]=s0+lado; s[2]=s0+lado; s[3]=s0;
                 t[0]=t0+lado; t[1]=t0+lado; t[2]=t0; t[3]=t0;
             }
-            if (!luz.ativa) glColor3f(1.0f, 1.0f, 1.0f);
+            if (!luz.ativa) {
+                if (tipo == AGUA) corDaAguaTurva(luz.origem[0] + (int)floorf(ox),
+                                                 luz.origem[2] + (int)floorf(oz));
+                else glColor3f(1.0f, 1.0f, 1.0f);
+            }
             for (v = 0; v < 4; v++) {
                 if (luz.ativa) {            /* a cor é a emissão: luz por vértice */
                     float rgb[3];

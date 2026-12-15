@@ -440,6 +440,9 @@ static void atualizaJogo(void)
 
     if (dt <= 0.0f) return;                 /* sem tempo, nada a simular */
     entrada.dtDoQuadro = dt;
+    /* o ar do pântano chega aos poucos: o alvo é o fator da coluna do jogador */
+    ceu.pantano = aproximaPantano(ceu.pantano,
+                                  fatorPantano((int)floorf(jogador.corpo.x), (int)floorf(jogador.corpo.z)), dt);
     ceu.anguloSol += (360.0f / ceu.duracaoCiclo) * dt;
     if (ceu.anguloSol >= 360.0f) ceu.anguloSol -= 360.0f;
 

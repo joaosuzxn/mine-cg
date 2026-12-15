@@ -393,6 +393,12 @@
 #define RAIO_SEM_PANTANO  40.0f  /* em volta do início não há pântano... */
 #define FAIXA_SEM_PANTANO 24.0f  /* ...e ele surge em rampa nesta faixa */
 
+/* o ar do pântano: o céu, a neblina e a luz mudam aos poucos conforme o jogador entra */
+#define TEMPO_NEBLINA_PANTANO  2.0f   /* constante de tempo da transição, em s */
+#define NEBLINA_PANTANO_INICIO 3.0f   /* a neblina começa a esta distância... */
+#define NEBLINA_PANTANO_FIM    14.0f  /* ...e fecha por completo nesta (no pleno) */
+#define LUZ_PANTANO            0.75f  /* a luz difusa e a ambiente caem a este fator */
+
 /* minério de diamante: blocos isolados no lugar da pedra, só nos andares de baixo */
 #define ALTURA_DIAMANTE 4     /* y de 1 até aqui */
 #define PROB_DIAMANTE   0.03f /* chance por bloco de pedra */

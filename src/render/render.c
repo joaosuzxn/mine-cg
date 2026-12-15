@@ -254,6 +254,9 @@ void superficieAguaDoPedaco(Pedaco *p)
                     int x = p->px * LADO_PEDACO + lx;   /* local -> mundo */
                     int z = p->pz * LADO_PEDACO + lz;
 
+                    /* o fator do pântano da coluna vai no alfa da cor: o shader
+                       turva a água por ele (e o grava na lista) */
+                    glColor4f(1.0f, 1.0f, 1.0f, fatorPantano(x, z));
                     glBegin(GL_QUADS);
                     for (i = 0; i < 4; i++)
                         for (j = 0; j < 4; j++) {
