@@ -21,8 +21,8 @@
 /* ================================================================== */
 
 /* Estado da mira: o alvo é calculado a cada quadro, em atualiza();   */
-/* inimigoMirado é o índice do zumbi sob a mira, ou -1.               */
-Mira mira = { {0, 0, 0, 0, 0, 0, 0, 0.0f}, -1 };
+/* inimigoMirado é o tipo e o índice do inimigo sob a mira (-1: nenhum). */
+Mira mira = { {0, 0, 0, 0, 0, 0, 0, 0.0f}, {0, -1} };
 
 /* ------------------------------------------------------------------ */
 /* Percurso em grade (Amanatides e Woo)                               */
@@ -182,28 +182,12 @@ void atualizaMira(void)
 {
     float ox, oy, oz, dx, dy, dz, inicio, fim;
     float melhor;
-    int i;
 
     raioDaMira(&ox, &oy, &oz, &dx, &dy, &dz, &inicio, &fim);
     percursoEmGrade(ox, oy, oz, dx, dy, dz, inicio, fim, &mira.alvo);
 
-    mira.inimigoMirado = -1;
     melhor = mira.alvo.acertou ? mira.alvo.distancia : INFINITO;
-
-    for (i = 0; i < inimigos.num; i++) {
-        const Inimigo *e = &inimigos.lista[i];
-        float minimo[3] = { e->corpo.x - LARGURA_INIMIGO / 2.0f, e->corpo.y,
-                            e->corpo.z - LARGURA_INIMIGO / 2.0f };
-        float maximo[3] = { e->corpo.x + LARGURA_INIMIGO / 2.0f, e->corpo.y + ALTURA_INIMIGO,
-                            e->corpo.z + LARGURA_INIMIGO / 2.0f };
-        float t;
-
-        if (raioContraCaixa(ox, oy, oz, dx, dy, dz, minimo, maximo, &t) &&
-            t >= inicio && t <= fim && t < melhor) {
-            melhor = t;
-            mira.inimigoMirado = i;
-        }
-    }
+    mira.inimigoMirado = inimigoSobORaio(ox, oy, oz, dx, dy, dz, inicio, fim, &melhor);
 }
 
 /* ------------------------------------------------------------------ */
@@ -239,7 +223,7 @@ static void arestasDaCaixa(const float minimo[3], const float maximo[3])
 
 void desenhaContorno(void)
 {
-    if (!mira.alvo.acertou || mira.inimigoMirado >= 0) return;    /* nada a destacar */
+    if (!mira.alvo.acertou || mira.inimigoMirado.indice >= 0) return;    /* nada a destacar */
 
     glDisable(GL_TEXTURE_2D);
     glDisable(GL_LIGHTING);
@@ -351,7 +335,7 @@ void colocaBlocoMirado(void)
 {
     int item = jogador.barra[jogador.itemSelecionado];  /* o que a barra e a contagem veem */
     int tipo = item;                                    /* o que vai para a célula */
-    int anterior, ok, i;
+    int anterior, ok;
 
     if (!dentroDoMundo(mira.alvo.ax, mira.alvo.ay, mira.alvo.az)) return;
     anterior = blocoNoMundo(mira.alvo.ax, mira.alvo.ay, mira.alvo.az);
@@ -378,10 +362,7 @@ void colocaBlocoMirado(void)
     ok = 1;
     if (!ehTocha(tipo)) {
         ok = posicaoLivre(jogador.corpo.x, jogador.corpo.y, jogador.corpo.z);
-        for (i = 0; i < inimigos.num; i++)
-            if (!caixaLivre(inimigos.lista[i].corpo.x, inimigos.lista[i].corpo.y, inimigos.lista[i].corpo.z,
-                            LARGURA_INIMIGO, ALTURA_INIMIGO))
-                ok = 0;
+        if (algumInimigoPreso()) ok = 0;
     }
     if (!ok) {                              /* prenderia alguém: desfaz */
         colocaBloco(anterior, mira.alvo.ax, mira.alvo.ay, mira.alvo.az);
@@ -403,7 +384,7 @@ void colocaBlocoMirado(void)
 void cliqueEdicao(int botao)
 {
     if (botao == GLUT_LEFT_BUTTON) {
-        if (mira.inimigoMirado >= 0)  atacaInimigo(mira.inimigoMirado);
+        if (mira.inimigoMirado.indice >= 0)  atacaAlvo(mira.inimigoMirado);
         else if (mira.alvo.acertou)   quebraBloco();
     } else if (botao == GLUT_RIGHT_BUTTON && mira.alvo.acertou) {
         colocaBlocoMirado();

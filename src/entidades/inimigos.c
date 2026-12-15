@@ -103,24 +103,16 @@ static void removeInimigo(int i)
 /*                andada e a amplitude cai a zero quando ele para     */
 /* ------------------------------------------------------------------ */
 
-void atualizaInimigo(Inimigo *e, float dt)
+/* O passo comum a todo inimigo: (mx, mz) é a direção desejada no chão
+   (unitária, ou zero para ficar parado); velocidade é do tipo. */
+void passoDeInimigo(Inimigo *e, float mx, float mz, float velocidade, float dt)
 {
-    float dx = jogador.corpo.x - e->corpo.x, dz = jogador.corpo.z - e->corpo.z;
-    float distancia = sqrtf(dx * dx + dz * dz);
-    float mx = 0.0f, mz = 0.0f;
     float antesX = e->corpo.x, antesZ = e->corpo.z, andou;
     float vx, vz;
     int b;
 
-    if (distancia > 0.001f)
-        e->yaw = atan2f(dx, -dz) * 180.0f / PI;
-    if (distancia > PARADA_INIMIGO) {
-        mx = dx / distancia;                /* direção unitária no chão */
-        mz = dz / distancia;
-    }
-
-    vx = mx * VELOCIDADE_INIMIGO + e->kx;
-    vz = mz * VELOCIDADE_INIMIGO + e->kz;
+    vx = mx * velocidade + e->kx;
+    vz = mz * velocidade + e->kz;
     e->kx -= e->kx * fminf(1.0f, 8.0f * dt);    /* o recuo se esgota */
     e->kz -= e->kz * fminf(1.0f, 8.0f * dt);
 
@@ -143,6 +135,21 @@ void atualizaInimigo(Inimigo *e, float dt)
     if (e->ferido > 0.0f) e->ferido -= dt;
 }
 
+void atualizaInimigo(Inimigo *e, float dt)
+{
+    float dx = jogador.corpo.x - e->corpo.x, dz = jogador.corpo.z - e->corpo.z;
+    float distancia = sqrtf(dx * dx + dz * dz);
+    float mx = 0.0f, mz = 0.0f;
+
+    if (distancia > 0.001f)
+        e->yaw = atan2f(dx, -dz) * 180.0f / PI;
+    if (distancia > PARADA_INIMIGO) {
+        mx = dx / distancia;                /* direção unitária no chão */
+        mz = dz / distancia;
+    }
+    passoDeInimigo(e, mx, mz, VELOCIDADE_INIMIGO, dt);
+}
+
 /* ------------------------------------------------------------------ */
 /* Surgimento: sobre um bloco sólido de chão (nem água, nem folha, nem */
 /* vidro, nem nuvem) onde a caixa do inimigo caiba, a pelo menos      */
@@ -150,8 +157,8 @@ void atualizaInimigo(Inimigo *e, float dt)
 /* Sorteia colunas do mapa e olha de cima para baixo.                 */
 /* ------------------------------------------------------------------ */
 
-/* y dos pés de um inimigo que surja na coluna (x, z), ou -1 */
-static int chaoParaSurgir(int x, int z)
+/* y dos pés de um inimigo de largura x altura que surja na coluna (x, z), ou -1 */
+int chaoParaSurgir(int x, int z, float largura, float altura)
 {
     int y;
 
@@ -167,20 +174,62 @@ static int chaoParaSurgir(int x, int z)
            chão, nada nasce (nivelDeLuz é 0 onde não há tocha por perto) */
         if (nivelDeLuz(x, y + 1, z) >= LUZ_SEM_ZUMBI) return -1;
         return caixaLivre(x + 0.5f, (float)(y + 1), z + 0.5f,
-                          LARGURA_INIMIGO, ALTURA_INIMIGO) ? y + 1 : -1;
+                          largura, altura) ? y + 1 : -1;
     }
     return -1;
 }
 
+/* O tipo que surge, dado o sorteio de 0 a 99: 0-49 zumbi, 50-74 explosivo,
+   75-99 arqueiro. Se o sorteado está cheio, vale o próximo não cheio na
+   ordem zumbi, explosivo, arqueiro, zumbi; todos cheios, -1. */
+int tipoParaSurgir(int sorteio100, const int cheio[3])
+{
+    int tipo, k;
+
+    if (sorteio100 < SORTEIO_ATE_ZUMBI)          tipo = INIMIGO_ZUMBI;
+    else if (sorteio100 < SORTEIO_ATE_EXPLOSIVO) tipo = INIMIGO_EXPLOSIVO;
+    else                                         tipo = INIMIGO_ARQUEIRO;
+
+    for (k = 0; k < NUM_TIPOS_INIMIGO; k++) {
+        int t = (tipo + k) % NUM_TIPOS_INIMIGO;
+
+        if (!cheio[t]) return t;
+    }
+    return -1;
+}
+
+/* Largura e altura da caixa de cada tipo (as dos outros entram com eles) */
+static void caixaDoTipo(int tipo, float *largura, float *altura)
+{
+    (void)tipo;
+    *largura = LARGURA_INIMIGO;
+    *altura  = ALTURA_INIMIGO;
+}
+
+/* Cria um inimigo do tipo no lugar dado; 0 se o vetor do tipo está cheio */
+static int criaDoTipo(int tipo, float x, float y, float z)
+{
+    switch (tipo) {
+    case INIMIGO_ZUMBI: return criaInimigo(x, y, z);
+    default:            return 0;
+    }
+}
+
 static void surgeEDesaparece(float dt)
 {
-    int tentativa;
+    int tentativa, tipo, t;
+    int cheio[NUM_TIPOS_INIMIGO];
+    float largura, altura;
 
     if (!ehNoite()) {
-        if (DESAPARECEM_DE_DIA && inimigos.num > 0) {
+        if (DESAPARECEM_DE_DIA) {
             inimigos.tempoSumir -= dt;               /* um por segundo, sem item */
             if (inimigos.tempoSumir <= 0.0f) {
-                removeInimigo(0);
+                for (t = 0; t < NUM_TIPOS_INIMIGO; t++)
+                    if (numInimigosDoTipo(t) > 0) {
+                        if (t == INIMIGO_ZUMBI) removeInimigo(0);
+                        break;
+                    }
                 inimigos.tempoSumir = 1.0f;
             }
         }
@@ -188,21 +237,29 @@ static void surgeEDesaparece(float dt)
     }
 
     inimigos.tempoSurgir -= dt;
-    if (inimigos.tempoSurgir > 0.0f || inimigos.num >= MAX_INIMIGOS) return;
+    if (inimigos.tempoSurgir > 0.0f) return;
     inimigos.tempoSurgir = INTERVALO_SPAWN;
+
+    /* só o vetor do zumbi existe por enquanto: os outros contam como cheios */
+    cheio[INIMIGO_ZUMBI]    = inimigos.num >= MAX_INIMIGOS;
+    cheio[INIMIGO_EXPLOSIVO] = 1;
+    cheio[INIMIGO_ARQUEIRO]  = 1;
+    tipo = tipoParaSurgir(rand() % 100, cheio);
+    if (tipo < 0) return;
+    caixaDoTipo(tipo, &largura, &altura);
 
     for (tentativa = 0; tentativa < 20; tentativa++) {
         /* perto do personagem, até 16 colunas para cada lado; o rand()
-           serve aqui: o lugar em que o zumbi surge não precisa se repetir */
+           serve aqui: o lugar em que o inimigo surge não precisa se repetir */
         int x = (int)floorf(jogador.corpo.x) + rand() % 33 - 16;
         int z = (int)floorf(jogador.corpo.z) + rand() % 33 - 16;
         float dx = x + 0.5f - jogador.corpo.x, dz = z + 0.5f - jogador.corpo.z;
         int y;
 
         if (dx * dx + dz * dz < DISTANCIA_SPAWN * DISTANCIA_SPAWN) continue;
-        y = chaoParaSurgir(x, z);
+        y = chaoParaSurgir(x, z, largura, altura);
         if (y < 0) continue;
-        criaInimigo(x + 0.5f, (float)y, z + 0.5f);
+        criaDoTipo(tipo, x + 0.5f, (float)y, z + 0.5f);
         return;
     }
 }
@@ -230,20 +287,28 @@ void atualizaInimigos(float dt)
             fabsf(e->corpo.x - jogador.corpo.x) < LARGURA_INIMIGO / 2.0f + LARGURA_JOGADOR / 2.0f &&
             fabsf(e->corpo.z - jogador.corpo.z) < LARGURA_INIMIGO / 2.0f + LARGURA_JOGADOR / 2.0f &&
             e->corpo.y < jogador.corpo.y + ALTURA_JOGADOR && jogador.corpo.y < e->corpo.y + ALTURA_INIMIGO) {
-            jogador.vida -= DANO_CONTATO;
-            jogador.invulnerabilidade = INVULNERAVEL_TEMPO;
-            ui.tituloSujo = 1;
-            s11_dano_jogador(jogador.vida <= 0); /* um som por dano efetivo */
-            if (jogador.vida <= 0) {
-                reapareceJogador();
+            if (feriJogador(DANO_CONTATO, 0))
                 return;                     /* o vetor foi esvaziado */
-            }
         }
     }
 }
 
-/* Golpe do jogador: tira vida e empurra o inimigo para longe do jogador,
-   com um saltinho. Sem vida, ele sai do vetor e deixa um item. */
+/* Golpe em qualquer inimigo: som e fragmentos, vida, vermelho e empurrão
+   (dirX, dirZ) unitário vezes forca, com um saltinho proporcional (zero
+   em dir = sem empurrão). Devolve 1 se a vida acabou; quem chamou remove. */
+int golpeiaInimigo(Inimigo *e, int dano, float dirX, float dirZ, float forca)
+{
+    s11_hit(e->corpo.x, e->corpo.y + 1.0f, e->corpo.z);       /* som e fragmentos (semana 11) */
+    e->vida -= dano;
+    e->ferido = 0.3f;
+    e->kx = dirX * forca;
+    e->kz = dirZ * forca;
+    e->corpo.vy = RECUO_VERTICAL * forca / RECUO_HORIZONTAL;
+    return e->vida <= 0;
+}
+
+/* Golpe do jogador: empurra o inimigo para longe do jogador, com um
+   saltinho. Sem vida, ele sai do vetor e deixa um item. */
 void atacaInimigo(int i)
 {
     Inimigo *e = &inimigos.lista[i];
@@ -252,18 +317,101 @@ void atacaInimigo(int i)
 
     if (distancia < 0.001f) { dx = 0.0f; dz = -1.0f; distancia = 1.0f; }
 
-    s11_hit(e->corpo.x, e->corpo.y + 1.0f, e->corpo.z);       /* som e fragmentos (semana 11) */
-    e->vida -= DANO_ATAQUE;
-    e->ferido = 0.3f;
-    e->kx = dx / distancia * RECUO_HORIZONTAL;
-    e->kz = dz / distancia * RECUO_HORIZONTAL;
-    e->corpo.vy = RECUO_VERTICAL;
-
-    if (e->vida <= 0) {
+    if (golpeiaInimigo(e, DANO_ATAQUE, dx / distancia, dz / distancia, RECUO_HORIZONTAL)) {
         criaItem(ZUMBI_PELE, e->corpo.x, e->corpo.y, e->corpo.z);
         removeInimigo(i);
         atualizaMira();                     /* o índice mirado mudou */
     }
+}
+
+/* ------------------------------------------------------------------ */
+/* Coordenador: o resto do jogo (mira, desenho, reaparecer) fala com  */
+/* "os inimigos" por estas funções, que olham cada tipo. Hoje só o    */
+/* zumbi tem corpo; o explosivo e o arqueiro entram nos mesmos casos. */
+/* ------------------------------------------------------------------ */
+
+int numInimigosDoTipo(int tipo)
+{
+    switch (tipo) {
+    case INIMIGO_ZUMBI: return inimigos.num;
+    default:            return 0;
+    }
+}
+
+/* A base do i-ésimo inimigo do tipo, ou NULL */
+Inimigo *inimigoDoTipo(int tipo, int i)
+{
+    if (i < 0 || i >= numInimigosDoTipo(tipo)) return NULL;
+    switch (tipo) {
+    case INIMIGO_ZUMBI: return &inimigos.lista[i];
+    default:            return NULL;
+    }
+}
+
+/* O inimigo mais perto sobre o raio, mais perto que *melhor (que entra com
+   a distância do bloco, ou INFINITO, e sai com a do inimigo achado).
+   Sem acerto, indice = -1. */
+AlvoInimigo inimigoSobORaio(float ox, float oy, float oz, float dx, float dy, float dz,
+                            float inicio, float fim, float *melhor)
+{
+    AlvoInimigo alvo = { 0, -1 };
+    int tipo, i;
+
+    for (tipo = 0; tipo < NUM_TIPOS_INIMIGO; tipo++)
+        for (i = 0; i < numInimigosDoTipo(tipo); i++) {
+            const Inimigo *e = inimigoDoTipo(tipo, i);
+            float meia = e->corpo.largura / 2.0f;
+            float minimo[3] = { e->corpo.x - meia, e->corpo.y, e->corpo.z - meia };
+            float maximo[3] = { e->corpo.x + meia, e->corpo.y + e->corpo.altura, e->corpo.z + meia };
+            float t;
+
+            if (raioContraCaixa(ox, oy, oz, dx, dy, dz, minimo, maximo, &t) &&
+                t >= inicio && t <= fim && t < *melhor) {
+                *melhor = t;
+                alvo.tipo = tipo;
+                alvo.indice = i;
+            }
+        }
+    return alvo;
+}
+
+/* O clique esquerdo sobre um alvo */
+void atacaAlvo(AlvoInimigo a)
+{
+    if (a.indice < 0) return;
+    switch (a.tipo) {
+    case INIMIGO_ZUMBI: atacaInimigo(a.indice); break;
+    default: break;
+    }
+}
+
+/* 1 se a caixa de algum inimigo deixou de caber (um bloco colocado a prenderia) */
+int algumInimigoPreso(void)
+{
+    int tipo, i;
+
+    for (tipo = 0; tipo < NUM_TIPOS_INIMIGO; tipo++)
+        for (i = 0; i < numInimigosDoTipo(tipo); i++) {
+            const Inimigo *e = inimigoDoTipo(tipo, i);
+
+            if (!caixaLivre(e->corpo.x, e->corpo.y, e->corpo.z, e->corpo.largura, e->corpo.altura))
+                return 1;
+        }
+    return 0;
+}
+
+void desenhaInimigos(void)
+{
+    int i;
+
+    for (i = 0; i < inimigos.num; i++)
+        desenhaInimigo(&inimigos.lista[i]);
+}
+
+/* Reaparecer: todos os vetores esvaziam de uma vez */
+void esvaziaInimigos(void)
+{
+    inimigos.num = 0;
 }
 
 /* ------------------------------------------------------------------ */

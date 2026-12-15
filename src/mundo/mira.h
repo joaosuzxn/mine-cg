@@ -4,6 +4,7 @@
 #define MIRA_H
 
 #include "jogo.h"
+#include "entidades/inimigos.h"
 
 typedef struct {
     int   acertou;                  /* 1 se há bloco dentro do alcance */
@@ -15,7 +16,7 @@ typedef struct {
 /* Estado da mira: o resultado do quadro corrente e o inimigo sob a mira. */
 typedef struct {
     Alvo alvo;                      /* resultado do quadro corrente */
-    int  inimigoMirado;             /* índice do inimigo sob a mira, ou -1 */
+    AlvoInimigo inimigoMirado;      /* tipo e índice do inimigo sob a mira (indice -1 = nenhum) */
 } Mira;
 
 extern Mira mira;

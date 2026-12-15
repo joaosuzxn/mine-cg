@@ -482,7 +482,10 @@ static void atualizaJogo(void)
     /* o impacto é lido ANTES de moveJogador zerar a velocidade vertical */
     int estavaNoChao = jogador.corpo.noChao;
     float velocidadeImpacto = jogador.corpo.vy;
-    moveJogador(mx * passo, jogador.corpo.vy * dt, mz * passo);
+    /* o empurrão (de explosão ou flecha) soma ao passo e decai como o dos inimigos */
+    moveJogador(mx * passo + jogador.kx * dt, jogador.corpo.vy * dt, mz * passo + jogador.kz * dt);
+    jogador.kx -= jogador.kx * fminf(1.0f, 8.0f * dt);
+    jogador.kz -= jogador.kz * fminf(1.0f, 8.0f * dt);
     if (!estavaNoChao && jogador.corpo.noChao && velocidadeImpacto < -2.0f) {
         int solo = materialDeApoio();       /* poeira e passo ao aterrissar */
         if (solo != AGUA && solo != VAZIO) s11_land(jogador.corpo.x, jogador.corpo.y, jogador.corpo.z, solo);

@@ -6,6 +6,7 @@
 #include "render/render.h"
 #include "entidades/inimigos.h"
 #include "interface/interface.h"
+#include "sistemas/audio.h"
 
 /* ================================================================== */
 /* JOGADOR                                                            */
@@ -62,8 +63,27 @@ void reapareceJogador(void)
     posicaoInicial();                       /* gera o início e põe no chão */
     jogador.vida = VIDA_JOGADOR;
     jogador.invulnerabilidade = 2.0f;
-    inimigos.num = 0;
+    jogador.kx = 0.0f;  jogador.kz = 0.0f;
+    esvaziaInimigos();                      /* e as flechas, quando houver */
     ui.tituloSujo = 1;
+}
+
+/* Todo dano ao personagem passa por aqui. Invulnerável, não faz nada,
+   a menos que ignora seja 1 (a explosão e a flecha ignoram). Devolve 1
+   se a vida acabou: o personagem já reapareceu e os vetores de inimigos
+   foram esvaziados, então quem chamou deve sair do laço. */
+int feriJogador(int dano, int ignoraInvulnerabilidade)
+{
+    if (jogador.invulnerabilidade > 0.0f && !ignoraInvulnerabilidade) return 0;
+    jogador.vida -= dano;
+    jogador.invulnerabilidade = INVULNERAVEL_TEMPO;
+    ui.tituloSujo = 1;
+    s11_dano_jogador(jogador.vida <= 0);    /* um som por dano efetivo */
+    if (jogador.vida <= 0) {
+        reapareceJogador();
+        return 1;
+    }
+    return 0;
 }
 
 /* ------------------------------------------------------------------ */

@@ -74,8 +74,7 @@ void desenha(void)
            está atrás já no buffer, e isso inclui o personagem */
         desenhaOpacos();
         desenhaItens();
-        for (int i = 0; i < inimigos.num; i++)
-            desenhaInimigo(&inimigos.lista[i]);
+        desenhaInimigos();
         if (camera.modo == TERCEIRA_PESSOA)
             desenhaJogador();
         s11_draw_opacas();                  /* fragmentos, antes da transparência */

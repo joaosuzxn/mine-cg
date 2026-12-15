@@ -18,6 +18,7 @@ typedef struct {
        velocidade vertical em blocos/s; .noChao, 1 se está apoiado em um bloco */
     Corpo corpo;
     int   vida;
+    float kx, kz;                   /* empurrão (blocos/s) que decai; somado ao passo em atualizaJogo */
     float invulnerabilidade;        /* s restantes sem levar dano */
     int   itemSelecionado;          /* espaço escolhido na barra */
     int   barra[NUM_ITENS];         /* o tipo de bloco de cada espaço */
@@ -33,6 +34,7 @@ extern Jogador jogador;
 int  posicaoLivre(float x, float y, float z);   /* a caixa do personagem */
 void moveJogador(float dx, float dy, float dz);
 void reapareceJogador(void);
+int  feriJogador(int dano, int ignoraInvulnerabilidade);
 void desenhaJogador(void);
 
 #endif /* JOGADOR_H */

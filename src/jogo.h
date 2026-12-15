@@ -494,4 +494,14 @@
 #define DISTANCIA_SPAWN    6.0f     /* surgem a pelo menos isto do jogador */
 #define DESAPARECEM_DE_DIA 1        /* 1: somem ao amanhecer, sem deixar item */
 
+/* os tipos de inimigo: cada um tem seu vetor e seu módulo; o número
+   serve de índice nas tabelas do coordenador (inimigos.c) */
+#define INIMIGO_ZUMBI      0
+#define INIMIGO_EXPLOSIVO  1
+#define INIMIGO_ARQUEIRO   2
+#define NUM_TIPOS_INIMIGO  3
+/* sorteio do tipo que surge, em 0..99: zumbi 50 %, explosivo 25 %, arqueiro 25 % */
+#define SORTEIO_ATE_ZUMBI     50
+#define SORTEIO_ATE_EXPLOSIVO 75
+
 #endif /* JOGO_H */
