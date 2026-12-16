@@ -38,7 +38,8 @@ Jogador jogador = {
     .vida = VIDA_JOGADOR,
     .invulnerabilidade = 0.0f,
     .itemSelecionado = 0,
-    .barra = { ESPADA, PICARETA, GRAMA, PEDRA, TRONCO, TOCHA, AGUA, VIDRO, PAPOULA },
+    .balas = BALAS_PENTE,
+    .barra = { PISTOLA, PICARETA, GRAMA, PEDRA, TRONCO, TOCHA, AGUA, VIDRO, PAPOULA },
     .faseCaminhada = 0.0f,
     .amplitudeCaminhada = 0.0f
 };
@@ -137,8 +138,9 @@ int atualizaQueda(int estavaNoChao)
 /* quadril.                                                           */
 /*                                                                    */
 /* O balanço é BALANCO_MAXIMO x amplitude x sen(fase); a fase avança  */
-/* com a distância andada (ver atualiza). Tudo fica a menos de 0.3 do */
-/* eixo vertical, dentro da caixa de colisão em qualquer giro.        */
+/* com a distância andada (ver atualiza). De mãos vazias, tudo fica a  */
+/* menos de 0.3 do eixo vertical, dentro da caixa de colisão em        */
+/* qualquer giro; a mão com ferramenta passa disso, só no desenho.     */
 /* ------------------------------------------------------------------ */
 
 void desenhaJogador(void)
@@ -151,7 +153,12 @@ void desenhaJogador(void)
     float xBraco = (LARGURA_TRONCO + LARGURA_BRACO) / 2.0f;
     float angulo = BALANCO_MAXIMO * jogador.amplitudeCaminhada * sinf(jogador.faseCaminhada);
     /* o braço direito soma o golpe ao balanço e, com ferramenta, vai erguido */
-    float direito = angulo + ANGULO_GOLPE * forcaDoGolpe() + (ferramentaNaMao() != VAZIO ? 20.0f : 0.0f);
+    float direito = angulo + ANGULO_GOLPE * forcaDoGolpe();
+    int ferramenta = ferramentaNaMao();
+
+    if (ferramenta == PICARETA) direito += ANGULO_BRACO_FERRAMENTA;
+    else if (ferramenta == PISTOLA)         /* aponta para onde se olha; o tiro dá um tranco */
+        direito = 90.0f + camera.pitch + ANGULO_RECUO * forcaDoGolpe() - 50.0f * quantoFaltaRecarregar();
 
     glPushMatrix();
     glTranslatef(jogador.corpo.x, jogador.corpo.y, jogador.corpo.z);         /* pés, centro da caixa */
@@ -171,16 +178,22 @@ void desenhaJogador(void)
 
     /* braços: manga curta e mão, em sentido oposto à perna do mesmo lado */
     membro(-xBraco, ombro, -angulo, LARGURA_BRACO, CAMISA, PELE, 0.45f);
-    membro( xBraco, ombro, direito, LARGURA_BRACO, CAMISA, PELE, 0.45f);
-    if (ferramentaNaMao() != VAZIO) {       /* filha do braço: gira com ele, no ombro */
-        glPushMatrix();
-        glTranslatef(xBraco, ombro, 0.0f);
+    glPushMatrix();
+    glTranslatef(xBraco, ombro, 0.0f);      /* o ombro direito: origem do braço e da ferramenta */
+    if (ferramenta != VAZIO) glRotatef(-ABERTURA_BRACO, 0.0f, 1.0f, 0.0f);
+    membro(0.0f, 0.0f, direito, LARGURA_BRACO, CAMISA, PELE, 0.45f);
+    if (ferramenta != VAZIO) {              /* filha do braço: gira com ele */
         glRotatef(direito, 1.0f, 0.0f, 0.0f);
         glTranslatef(0.0f, 0.05f - COMPRIMENTO_MEMBRO, 0.0f);   /* até a mão */
-        glRotatef(-70.0f, 1.0f, 0.0f, 0.0f);                    /* a ponta para a frente */
-        desenhaFerramenta(ferramentaNaMao());
-        glPopMatrix();
+        /* picareta: a ponta para cima; glock: o cano (-z) segue o braço (-y) */
+        glRotatef(ferramenta == PICARETA ? -70.0f : -90.0f, 1.0f, 0.0f, 0.0f);
+        if (ferramenta == PISTOLA)          /* o braço abre, mas o cano segue reto */
+            glRotatef(ABERTURA_BRACO, 0.0f, 1.0f, 0.0f);
+        glScalef(1.25f, 1.25f, 1.25f);                          /* para se ver de trás */
+        desenhaFerramenta(ferramenta);
+        if (ferramenta == PISTOLA) desenhaClarao();
     }
+    glPopMatrix();
 
     /* cabeça, de ombro até ombro + LADO_CABECA (perto de ALTURA_JOGADOR) */
     caixa(PELE, -meiaCabeca, ombro, -meiaCabeca,

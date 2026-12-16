@@ -24,6 +24,9 @@ typedef struct {
     int   quedaProtegida;           /* 1 depois de um salto de posição: a próxima queda não fere */
     const char *causaMorte;         /* o texto da tela de morte */
     float golpe;                    /* s que faltam do balanço do braço (ferramentas.c) */
+    int   balas;                    /* no pente da glock */
+    float recarga;                  /* s que faltam da troca do pente; 0: pronta */
+    float cadencia;                 /* s até poder atirar de novo */
     int   itemSelecionado;          /* espaço escolhido na barra */
     int   barra[NUM_ITENS];         /* o tipo de bloco de cada espaço */
     int   contagem[NUM_TIPOS];      /* itens recolhidos, por tipo */

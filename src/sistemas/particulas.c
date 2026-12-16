@@ -53,7 +53,7 @@ void emitir(int tipo, float x, float y, float z, int n, float r, float g, float 
                                     q->vy = s11entre(1.7f, 3.5f); q->alpha = .8f; }
         if (tipo == S11_POEIRA)   { q->total = q->vida = s11entre(.3f, .7f); q->tamanho = .075f;
                                     q->vy = s11entre(.15f, .5f); q->alpha = .8f; q->vx *= .75f; q->vz *= .75f; }
-        if (tipo == S11_BOLHA)    { q->total = q->vida = s11entre(1.2f, 2.6f); q->tamanho = s11entre(.015f, .045f);
+        if (tipo == S11_BOLHA)    { q->total = q->vida = s11entre(1.2f, 2.6f); q->tamanho = s11entre(.012f, .035f);
                                     q->vx *= .12f; q->vz *= .12f; q->vy = s11entre(.7f, 1.3f); q->alpha = .7f; }
         if (tipo == S11_CONFETE)  { q->total = q->vida = s11entre(2.0f, 3.5f); q->tamanho = s11entre(.035f, .07f);
                                     q->vx *= .4f; q->vz *= .4f; q->vy = s11entre(-.6f, .6f); }

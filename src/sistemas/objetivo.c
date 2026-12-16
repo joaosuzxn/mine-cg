@@ -9,7 +9,7 @@
 /* ================================================================== */
 /* OBJETIVO                                                           */
 /*                                                                    */
-/* A caça no pântano: derrotar META_JACARES jacarés a golpes. Eles só */
+/* A caça no pântano: derrotar META_JACARES jacarés. Eles só          */
 /* vivem na água do pântano, que nunca fica perto do início; por isso  */
 /* a tela mostra uma seta e a distância até o mais próximo. Ao cumprir */
 /* há TEMPO_FESTA segundos de confete, e então a tela de vitória.     */

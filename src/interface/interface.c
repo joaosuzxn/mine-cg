@@ -134,6 +134,16 @@ static void escreve(void *fonte, float x, float y, const char *texto)
         glutBitmapCharacter(fonte, proximoCaractere(&texto));
 }
 
+/* o mesmo, com uma sombra preta de 1 pixel: lê-se até sobre céu claro e areia */
+static void escreveComSombra(void *fonte, float x, float y, const char *texto,
+                             float r, float g, float b)
+{
+    glColor3f(0.0f, 0.0f, 0.0f);
+    escreve(fonte, x + 1.0f, y - 1.0f, texto);
+    glColor3f(r, g, b);
+    escreve(fonte, x, y, texto);
+}
+
 /* um retângulo preenchido, em pixels */
 static void retangulo(float x0, float y0, float x1, float y1)
 {
@@ -419,10 +429,17 @@ static void desenhaIconeFerramenta(int tipo, float x, float y, float lado)
     glClear(GL_DEPTH_BUFFER_BIT);
     glPushMatrix();
     glTranslatef(x + lado / 2.0f, y + lado / 2.0f, 0.0f);
-    glRotatef(-42.0f, 0.0f, 0.0f, 1.0f);
-    glRotatef(65.0f, 0.0f, 1.0f, 0.0f);     /* o plano y-z dela fica quase de frente */
-    glScalef(lado * 1.1f, lado * 1.1f, lado * 1.1f);
-    glTranslatef(0.0f, tipo == ESPADA ? -0.29f : -0.22f, 0.0f);
+    if (tipo == PISTOLA) {
+        glRotatef(8.0f, 0.0f, 0.0f, 1.0f);
+        glRotatef(70.0f, 0.0f, 1.0f, 0.0f);     /* de perfil, com o cano para a esquerda */
+        glScalef(lado * 1.9f, lado * 1.9f, lado * 1.9f);
+        glTranslatef(0.0f, 0.02f, 0.08f);
+    } else {
+        glRotatef(-42.0f, 0.0f, 0.0f, 1.0f);
+        glRotatef(65.0f, 0.0f, 1.0f, 0.0f);     /* o plano y-z dela fica quase de frente */
+        glScalef(lado * 1.1f, lado * 1.1f, lado * 1.1f);
+        glTranslatef(0.0f, -0.22f, 0.0f);
+    }
     glEnable(GL_CULL_FACE);
     glEnable(GL_DEPTH_TEST);
     desenhaFerramenta(tipo);
@@ -476,9 +493,11 @@ static void desenhaBarraItens(void)
         retangulo(x - 2.0f, y0 + 10.0f, x + lado + 2.0f, y0 + lado + 14.0f);
         desenhaIconeBloco3D(jogador.barra[i], x, y0 + 12.0f, lado);
         glDisable(GL_TEXTURE_2D);
-        if (ehFerramenta(jogador.barra[i])) continue;   /* não se conta ferramenta */
+        if (jogador.barra[i] == PICARETA) continue;     /* não se conta */
         { char quantidade[16];
-          sprintf(quantidade, "%d", jogador.contagem[jogador.barra[i]]);
+          /* na glock, o número é o de balas no pente */
+          sprintf(quantidade, "%d", jogador.barra[i] == PISTOLA ? jogador.balas
+                                                              : jogador.contagem[jogador.barra[i]]);
           float textoX = x + lado - larguraTexto(FONTE, quantidade) - 3.0f;
           float textoY = y0 + 15.0f;
           /* sombra preta deslocada para destacar o numero */
@@ -507,7 +526,7 @@ static const int tiposCatalogo[NUM_CATALOGO] = {
     AREIA, AGUA, NEVE, VIDRO, MINERIO_DIAMANTE,
     TERRACOTA, OBSIDIANA, CHAPEU_COGUMELO, CAULE_COGUMELO, CERCA,
     TOCHA, GRAMA_PANTANO, FOLHA_PANTANO, ARGILA, VITORIA_REGIA,
-    CIPO, TABOA, PAPOULA, MARGARIDA, CAPIM, PICARETA, ESPADA
+    CIPO, TABOA, PAPOULA, MARGARIDA, CAPIM, PICARETA, PISTOLA
 };
 
 /* última posição do mouse, como o GLUT deu (y do topo); -1: ainda não veio */
@@ -709,7 +728,7 @@ static void desenhaInstrucoes(void)
         { "R (segurando)",          "correr" },
         { "Espaco",                 "pular" },
         { "Mouse / setas",          "olhar ao redor" },
-        { "Botao esquerdo",         "segurar: quebrar bloco / atacar" },
+        { "Botao esquerdo",         "segurar: quebrar / atacar / atirar (glock)" },
         { "Botao direito",          "colocar o bloco da barra" },
         { "1 a 9 / roda",           "escolher o espaco da barra" },
         { "Tab",                    "liberar ou capturar o cursor" },
@@ -765,7 +784,7 @@ static void desenhaInformacoes(void)
             mundo.semente);
     glDisable(GL_TEXTURE_2D);
     glColor3f(1.0f, 1.0f, 1.0f);
-    escreve(FONTE, 14.0f, janela.altura - 28.0f, texto);
+    escreveComSombra(FONTE, 14.0f, janela.altura - 28.0f, texto, 1.0f, 1.0f, 1.0f);
 }
 
 /* O placar do objetivo, sob a linha de informações, e a bússola: uma seta
@@ -777,28 +796,25 @@ static void desenhaObjetivo(void)
 
     glDisable(GL_TEXTURE_2D);
     if (objetivo.cumprido) {
-        glColor3f(0.45f, 1.0f, 0.45f);
-        escreve(FONTE, 14.0f, y, "Objetivo cumprido!");
-        if (objetivo.festa > 0.0f) {
-            glColor3f(1.0f, 0.86f, 0.30f);
-            desenhaTextoCentralizado(FONTE_TITULO, janela.largura / 2.0f, janela.altura * 0.70f,
-                                     "OBJETIVO CUMPRIDO!");
-        }
+        escreveComSombra(FONTE, 14.0f, y, "Objetivo cumprido!", 0.45f, 1.0f, 0.45f);
+        if (objetivo.festa > 0.0f)
+            escreveComSombra(FONTE_TITULO,
+                             (janela.largura - larguraTexto(FONTE_TITULO, "OBJETIVO CUMPRIDO!")) / 2.0f,
+                             janela.altura * 0.70f, "OBJETIVO CUMPRIDO!", 1.0f, 0.86f, 0.30f);
         return;
     }
 
-    glColor3f(1.0f, 0.86f, 0.30f);
     sprintf(texto, "Objetivo: derrotar jacarés no pântano  %d / %d", objetivo.jacares, META_JACARES);
-    escreve(FONTE, 14.0f, y, texto);
+    escreveComSombra(FONTE, 14.0f, y, texto, 1.0f, 0.86f, 0.30f);
 
-    glColor3f(0.92f, 0.92f, 0.92f);
     if (objetivo.noPantano) {
-        escreve(FONTE, 14.0f, y - 26.0f, "Você está no pântano: procure olhos amarelos na água");
+        escreveComSombra(FONTE, 14.0f, y - 26.0f, "Você está no pântano: procure olhos amarelos na água",
+                         1.0f, 1.0f, 1.0f);
     } else if (objetivo.achouPantano) {
         float dx = objetivo.alvoX - jogador.corpo.x, dz = objetivo.alvoZ - jogador.corpo.z;
 
         sprintf(texto, "Pântano a %d blocos", (int)sqrtf(dx * dx + dz * dz));
-        escreve(FONTE, 46.0f, y - 26.0f, texto);
+        escreveComSombra(FONTE, 46.0f, y - 26.0f, texto, 1.0f, 1.0f, 1.0f);
         glPushMatrix();
         glTranslatef(27.0f, y - 20.0f, 0.0f);
         glRotatef(-rumoDoAlvo(dx, dz, camera.yaw), 0.0f, 0.0f, 1.0f);   /* 0 = para cima = em frente */
@@ -940,6 +956,9 @@ void desenhaMira(void)
     retangulo(cx - 9, cy - 1, cx + 9, cy + 1);
     retangulo(cx - 1, cy - 9, cx + 1, cy + 9);
 
+    if (jogador.recarga > 0.0f && ferramentaNaMao() == PISTOLA)
+        escreveComSombra(FONTE, cx - larguraTexto(FONTE, "Recarregando") / 2.0f, cy - 40.0f,
+                         "Recarregando", 1.0f, 0.85f, 0.20f);
     if (mira.progresso > 0.0f) {            /* quanto falta para o bloco quebrar */
         glColor3f(0.0f, 0.0f, 0.0f);
         retangulo(cx - 26, cy - 26, cx + 26, cy - 18);
@@ -983,7 +1002,7 @@ const char *nomeDoTipo(int tipo)
         case MARGARIDA:        return "Margarida";
         case CAPIM:            return "Capim";
         case PICARETA:         return "Picareta";
-        case ESPADA:           return "Espada";
+        case PISTOLA:          return "Glock";
         default:     return "?";
     }
 }

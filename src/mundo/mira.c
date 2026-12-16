@@ -413,7 +413,8 @@ void atualizaQuebra(float dt)
     float tempo;
 
     if (mira.pausa > 0.0f) mira.pausa -= dt;
-    if (!mira.quebrando || !a->acertou || mira.inimigoMirado.indice >= 0) {
+    /* trocar para a glock com o botão apertado também para a quebra */
+    if (!mira.quebrando || ferramentaNaMao() == PISTOLA || !a->acertou || mira.inimigoMirado.indice >= 0) {
         mira.progresso = 0.0f;
         return;
     }
@@ -588,7 +589,7 @@ void colocaBlocoMirado(void)
     atualizaMira();
 }
 
-/* Um clique, por evento (glutMouseFunc): o esquerdo ataca o inimigo sob
+/* Um clique, por evento (glutMouseFunc): com a glock, o esquerdo atira; sem ela, ataca o inimigo sob
    a mira, se houver (ele só é alvo se estiver mais perto que o bloco), e
    senão começa a quebrar o bloco, o que atualizaQuebra continua enquanto o
    botão estiver apertado; o direito coloca. Usa o resultado do quadro. O que
@@ -597,8 +598,11 @@ void colocaBlocoMirado(void)
 void cliqueEdicao(int botao)
 {
     if (botao == GLUT_LEFT_BUTTON) {
+        if (ferramentaNaMao() == PISTOLA) {     /* a glock atira, não quebra nem golpeia */
+            atira();
+            return;
+        }
         iniciaGolpe();
-        if (ferramentaNaMao() == ESPADA) s11_espada();
         if (mira.inimigoMirado.indice >= 0) {
             atacaAlvo(mira.inimigoMirado);
             return;

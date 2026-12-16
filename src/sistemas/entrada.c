@@ -533,6 +533,7 @@ static void atualizaJogo(void)
     atualizaItens(dt);
     atualizaMira();
     avancaGolpe(dt);
+    avancaPistola(dt);
     if (ui.estado == ESTADO_JOGANDO) {      /* um inimigo pode ter matado agora há pouco */
         atualizaQuebra(dt);
         atualizaObjetivo(dt);

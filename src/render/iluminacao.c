@@ -89,7 +89,7 @@ void aplicaMaterial(int tipo)
     } else if (tipo == AGUA) {
         especular[0] = 0.65f; especular[1] = 0.75f; especular[2] = 0.85f;
         brilho = 64.0f;
-    } else if (tipo == COR_METAL) {
+    } else if (tipo == COR_METAL || tipo == COR_FERROLHO) {
         especular[0] = especular[1] = especular[2] = 0.60f;
         brilho = 40.0f;
     } else if (tipo == PEDRA) {

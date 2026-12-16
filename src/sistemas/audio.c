@@ -280,7 +280,8 @@ void s11_lasca(int tipo, int metal, float x, float y, float z)
     else       tocarMaterial("passo", tipo);
     emitir(S11_FRAGMENTO, x, y, z, 3, r, g, b);
 }
-void s11_espada(void)  { tocarVar("espada"); }
+void s11_tiro(void)    { tocarVar("tiro"); }
+void s11_recarga(void) { tocar("sons/recarga.wav"); }
 void s11_queda(void)   { tocar("sons/queda.wav"); }
 void s11_vitoria(void) { tocar("sons/vitoria.wav"); }
 void s11_jump(float x, float y, float z)    { (void)x; (void)y; (void)z; tocarVar("pular"); }
@@ -379,7 +380,7 @@ void s11_update(float dt, float x, float y, float z, float cx, float cy, float c
        bolhas que saem logo à frente do rosto (em primeira pessoa, à vista) */
     {
         int submersa = blocoNoMundo((int)floorf(x), (int)floorf(y + ALTURA_OLHOS), (int)floorf(z)) == AGUA;
-        float bx = x + .7f * dx, by = y + ALTURA_OLHOS - .25f + .5f * dy, bz = z + .7f * dz;
+        float bx = x + 1.2f * dx, by = y + ALTURA_OLHOS - .4f + dy, bz = z + 1.2f * dz;
 
         if (submersa && !audio.cabecaNaAgua) {
             tocar("sons/mergulho.wav");

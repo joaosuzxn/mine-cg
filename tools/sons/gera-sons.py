@@ -8,7 +8,7 @@ Cada arquivo tem semente fixa, então rodar duas vezes dá arquivos idênticos.
 
 Arquivos: explosao(.wav,_2,_3), pavio, arco(.wav,_2,_3), flecha_crava(.wav,_2,_3),
 pantano (laço de 8 s), jacare_bote(.wav,_2), jacare_mordida(.wav,_2),
-queda, mergulho, vitoria, espada(.wav,_2,_3), picareta(.wav,_2,_3).
+queda, mergulho, vitoria, tiro(.wav,_2,_3), recarga, picareta(.wav,_2,_3).
 """
 import math
 import os
@@ -214,17 +214,32 @@ def vitoria():
     return normaliza(saida, -3.0)
 
 
-def espada(semente, brilho):
-    """Corte no ar: ruído que fica agudo no meio do golpe, com volume em sino."""
+def tiro(semente, coef):
+    """Disparo: estalo agudo de poucos ms, um corpo grave que desce de tom e a cauda abafada."""
     rng = random.Random(semente)
-    n = int(TAXA * 0.22)
-    y, saida = 0.0, []
+    n = int(TAXA * 0.45)
+    r = ruido(rng, n)
+    cauda = passa_baixa(r, coef)
+    saida, fase = [], 0.0
     for i in range(n):
-        sino = math.sin(math.pi * i / n) ** 2
-        x = rng.uniform(-1.0, 1.0)
-        y += (0.08 + brilho * sino) * (x - y)
-        saida.append((x - y) * 0.35 * sino + y * sino)
-    return normaliza(saida, -5.0)
+        t = i / TAXA
+        fase += 2 * math.pi * (60.0 + 190.0 * math.exp(-t * 45.0)) / TAXA
+        saida.append(r[i] * math.exp(-t * 130.0) + 0.9 * math.sin(fase) * math.exp(-t * 26.0)
+                     + 1.3 * cauda[i] * math.exp(-t * 13.0))
+    return normaliza(saida, -3.0)
+
+
+def recarga(semente):
+    """Troca do pente: três cliques de metal (sai, entra, ferrolho), o último mais forte."""
+    rng = random.Random(semente)
+    n = int(TAXA * 1.3)
+    saida = [0.0] * n
+    for inicio, freq, vol in ((0.10, 1500.0, 0.5), (0.75, 1150.0, 0.7), (1.02, 1900.0, 0.8), (1.10, 1300.0, 1.0)):
+        for k in range(int(TAXA * 0.07)):
+            t = k / TAXA
+            saida[int(TAXA * inicio) + k] += vol * math.exp(-t * 75.0) * (
+                rng.uniform(-1.0, 1.0) * 0.8 + 0.5 * math.sin(2 * math.pi * freq * t))
+    return normaliza(saida, -6.0)
 
 
 def picareta(semente, freq):
@@ -260,9 +275,10 @@ def main():
     grava("queda.wav",      queda(1801))
     grava("mergulho.wav",   mergulho(1901))
     grava("vitoria.wav",    vitoria())
-    grava("espada.wav",     espada(2001, 0.45))
-    grava("espada_2.wav",   espada(2002, 0.35))
-    grava("espada_3.wav",   espada(2003, 0.55))
+    grava("tiro.wav",       tiro(2001, 0.10))
+    grava("tiro_2.wav",     tiro(2002, 0.08))
+    grava("tiro_3.wav",     tiro(2003, 0.12))
+    grava("recarga.wav",    recarga(2051))
     grava("picareta.wav",   picareta(2101, 920.0))
     grava("picareta_2.wav", picareta(2102, 860.0))
     grava("picareta_3.wav", picareta(2103, 990.0))

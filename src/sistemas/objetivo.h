@@ -6,7 +6,7 @@
 #include "jogo.h"
 
 typedef struct {
-    int   jacares;                  /* derrotados a golpes, até META_JACARES */
+    int   jacares;                  /* derrotados pelo jogador, até META_JACARES */
     float tempo;                    /* s de jogo até cumprir */
     int   cumprido;
     float festa;                    /* s de confete que faltam até a tela de vitória */
@@ -20,7 +20,7 @@ typedef struct {
 extern Objetivo objetivo;
 
 int   objetivoCumprido(int jacares);                    /* a condição de vitória */
-void  contaInimigoDerrotado(int tipo);                  /* golpe do jogador que matou */
+void  contaInimigoDerrotado(int tipo);                  /* golpe ou tiro do jogador que matou */
 void  atualizaObjetivo(float dt);
 void  reiniciaObjetivo(void);
 int   procuraPantano(float x, float z, float *px, float *pz);

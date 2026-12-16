@@ -73,7 +73,8 @@
  *   Setas < >    girar o olhar
  *   Espaço       pular (só apoiado no chão)
  *   Mouse        direção do olhar
- *   Botão esq.   segurar quebra o bloco sob a mira; num inimigo, ataca
+ *   Botão esq.   segurar quebra o bloco sob a mira; num inimigo, ataca;
+ *                com a glock, atira
  *   Botão dir.   colocar o bloco da barra, encostado na face mirada
  *   1 a 9, roda  escolher o espaço da barra de itens
  *   + -          aproximar / afastar (campo de visão)
@@ -266,10 +267,12 @@
 #define CAPIM          49
 /* Ferramentas (entidades/ferramentas): ficam na barra, mas não se colocam no mundo */
 #define PICARETA       50
-#define ESPADA         51
+#define PISTOLA        51 /* a glock */
 #define COR_METAL      52 /* as cores delas, como as do personagem */
 #define COR_CABO       53
-#define NUM_TIPOS    54 /* tamanho dos vetores indexados pelo tipo */
+#define COR_FERROLHO   54 /* a glock: o ferrolho, quase preto... */
+#define COR_POLIMERO   55 /* ...e o corpo, grafite */
+#define NUM_TIPOS    56 /* tamanho dos vetores indexados pelo tipo */
 
 /* Luz: nível 0 a 14 por célula; a tocha emite LUZ_TOCHA. Com nível
    LUZ_SEM_ZUMBI ou mais, não nasce zumbi; LUZ_OPACO marca o bloco que barra a luz. */
@@ -561,7 +564,15 @@
 
 /* ferramentas e quebra: quebrar leva tempo, segurando o botão (tempoDeQuebra) */
 #define FATOR_PICARETA    5.0f  /* a picareta quebra pedra tantas vezes mais rápido */
-#define DANO_ESPADA       5     /* a mão tira DANO_ATAQUE */
+#define DANO_PISTOLA      4     /* por tiro; a mão e a picareta tiram DANO_ATAQUE */
+#define ALCANCE_PISTOLA   40.0f /* blocos; a mão alcança ALCANCE */
+#define BALAS_PENTE       17
+#define CADENCIA_PISTOLA  0.18f /* s no mínimo entre dois tiros */
+#define TEMPO_RECARGA     1.3f  /* s para trocar o pente vazio */
+#define TEMPO_CLARAO      0.05f /* s de clarão na boca do cano */
+#define ANGULO_RECUO      16.0f /* graus que a arma sobe no tiro */
+#define ANGULO_BRACO_FERRAMENTA 45.0f /* o braço do boneco erguido com a picareta */
+#define ABERTURA_BRACO    32.0f /* e aberto para o lado: senão o tronco esconde a mão de quem olha de trás */
 #define TEMPO_GOLPE       0.3f  /* s de um balanço do braço */
 #define ANGULO_GOLPE      70.0f /* graus que o braço do boneco sobe no golpe */
 #define INTERVALO_LASCA   0.25f /* s entre os sons e lascas de um bloco sendo quebrado */
