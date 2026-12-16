@@ -165,7 +165,7 @@ Rode o jogo **de dentro da pasta do projeto**: ele lê da pasta atual o `atlas.p
 | C | Abrir / fechar o catálogo de blocos (clique num bloco para pô-lo no espaço escolhido; ESC também fecha) |
 | + / - | Aproximar / afastar |
 | Tab | Liberar / capturar o cursor |
-| F5 ou V | Primeira / terceira pessoa |
+| F5 ou V | Primeira / terceira pessoa (também no botão VISÃO do menu principal e da pausa) |
 | P | Perspectiva / ortográfica |
 | N / T | Pular para a noite ou o dia / ciclo rápido |
 | O | Sol / lâmpada pontual |

@@ -29,5 +29,6 @@ void redimensiona(int largura, int altura);
 void direcaoDoOlhar(float *dx, float *dy, float *dz);
 void posicaoDoOlho(float *x, float *y, float *z);
 void posicionaCamera(void);
+void alternaCamera(void);          /* primeira <-> terceira pessoa: V, F5 e o botão dos menus */
 
 #endif /* CAMERA_H */

@@ -154,6 +154,11 @@ void posicaoDoOlho(float *x, float *y, float *z)
 }
 
 
+void alternaCamera(void)
+{
+    camera.modo = camera.modo == PRIMEIRA_PESSOA ? TERCEIRA_PESSOA : PRIMEIRA_PESSOA;
+}
+
 /* ------------------------------------------------------------------ */
 /* Câmera: gluLookAt(olho, alvo, cima) com a mesma conta nos dois     */
 /* modos: o alvo fica logo à frente do olho, na direção do olhar. Em  */

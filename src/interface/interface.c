@@ -271,8 +271,8 @@ static void desenhaIdentidadeMenuPrincipal(void)
 
 int numeroBotoesTela(void)
 {
-    if (ui.estado == ESTADO_MENU_PRINCIPAL) return 2;
-    if (ui.estado == ESTADO_PAUSADO) return 3;
+    if (ui.estado == ESTADO_MENU_PRINCIPAL) return 3;
+    if (ui.estado == ESTADO_PAUSADO) return 4;
     if (ui.estado == ESTADO_MORTO)   return 2;
     if (ui.estado == ESTADO_VITORIA) return 3;
     return 0; /* instrucoes: retorno pelo teclado */
@@ -282,10 +282,12 @@ void acionaBotaoTela(int indice)
 {
     if (ui.estado == ESTADO_MENU_PRINCIPAL) {
         if (indice == 0) fechaMenu();
+        else if (indice == 1) alternaCamera();      /* fica no menu: o texto do botão muda */
         else exit(0);
     } else if (ui.estado == ESTADO_PAUSADO) {
         if (indice == 0) fechaMenu();
-        else if (indice == 1) {
+        else if (indice == 1) alternaCamera();
+        else if (indice == 2) {
             ui.estado = ESTADO_INSTRUCOES;
             ui.botaoSelecionado = 0;
         } else exit(0);
@@ -311,7 +313,9 @@ static void limitesBotao(int indice, float *x0, float *y0,
 {
     float centroY;
 
-    if (numeroBotoesTela() == 3)
+    if (numeroBotoesTela() == 4)
+        centroY = janela.altura * (0.52f - 0.13f * indice);
+    else if (numeroBotoesTela() == 3)
         centroY = janela.altura * (indice == 0 ? 0.42f :
                                   indice == 1 ? 0.29f : 0.16f);
     else if (numeroBotoesTela() == 1)
@@ -919,11 +923,12 @@ void desenhaInterface(void)
                                  janela.altura * 0.72f, "PAUSADO");
     }
     desenhaBotao(0, ui.estado == ESTADO_MENU_PRINCIPAL ? "JOGAR" : "CONTINUAR");
+    desenhaBotao(1, camera.modo == PRIMEIRA_PESSOA ? "VISÃO: 1ª PESSOA" : "VISÃO: 3ª PESSOA");
     if (ui.estado == ESTADO_MENU_PRINCIPAL) {
-        desenhaBotao(1, "SAIR");
-    } else {
-        desenhaBotao(1, "INSTRUÇÕES");
         desenhaBotao(2, "SAIR");
+    } else {
+        desenhaBotao(2, "INSTRUÇÕES");
+        desenhaBotao(3, "SAIR");
     }
 
     glColor3f(0.82f, 0.82f, 0.86f);

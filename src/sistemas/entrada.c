@@ -103,10 +103,9 @@ void teclado(unsigned char tecla, int x, int y)
     if (ui.estado == ESTADO_MENU_PRINCIPAL) {
         if (tecla == 27 || tolower(tecla) == 'q') exit(0);
         if (tecla == 9) {
-            ui.botaoSelecionado = (ui.botaoSelecionado + 1) % 2;
+            ui.botaoSelecionado = (ui.botaoSelecionado + 1) % numeroBotoesTela();
         } else if (tecla == 13 || tecla == ' ') {
-            if (ui.botaoSelecionado == 0) fechaMenu();
-            else exit(0);
+            acionaBotaoTela(ui.botaoSelecionado);
         }
         glutPostRedisplay();
         return;
@@ -115,12 +114,8 @@ void teclado(unsigned char tecla, int x, int y)
     if (ui.estado == ESTADO_PAUSADO) {
         if (tecla == 27) fechaMenu();
         else if (tolower(tecla) == 'q') exit(0);
-        else if (tecla == 9) ui.botaoSelecionado = (ui.botaoSelecionado + 1) % 3;
-        else if (tecla == 13 || tecla == ' ') {
-            if (ui.botaoSelecionado == 0) fechaMenu();
-            else if (ui.botaoSelecionado == 1) ui.estado = ESTADO_INSTRUCOES;
-            else exit(0);
-        }
+        else if (tecla == 9) ui.botaoSelecionado = (ui.botaoSelecionado + 1) % numeroBotoesTela();
+        else if (tecla == 13 || tecla == ' ') acionaBotaoTela(ui.botaoSelecionado);
         glutPostRedisplay();
         return;
     }
@@ -195,8 +190,7 @@ void teclado(unsigned char tecla, int x, int y)
             glShadeModel(demo.sombreamento);
             break;
         case 'v':
-            camera.modo = (camera.modo == PRIMEIRA_PESSOA) ? TERCEIRA_PESSOA
-                                                         : PRIMEIRA_PESSOA;
+            alternaCamera();
             break;
         case '+': case '=': mudaZoom(+1); break;    /* '=' é o + sem Shift */
         case '-': case '_': mudaZoom(-1); break;
@@ -232,8 +226,7 @@ void especial(int tecla, int x, int y)
     if (tecla >= 0 && tecla < 256) entrada.especiais[tecla] = 1;
 
     if (tecla == GLUT_KEY_F5 && ui.estado == ESTADO_JOGANDO)
-        camera.modo = (camera.modo == PRIMEIRA_PESSOA) ? TERCEIRA_PESSOA
-                                                     : PRIMEIRA_PESSOA;
+        alternaCamera();
 }
 
 void especialSolto(int tecla, int x, int y)
