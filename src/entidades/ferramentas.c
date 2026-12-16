@@ -35,7 +35,8 @@ int ferramentaNaMao(void)
 
 int ehDePedra(int tipo)
 {
-    return tipo == PEDRA || tipo == MINERIO_DIAMANTE || tipo == TERRACOTA || tipo == OBSIDIANA;
+    return tipo == PEDRA || tipo == MINERIO_DIAMANTE || tipo == TERRACOTA || tipo == OBSIDIANA ||
+           tipo == MOEDOR || tipo == DOURADO;        /* metal: a picareta também serve */
 }
 
 /* Quantos segundos de botão apertado o bloco aguenta. Cada material tem a
@@ -48,7 +49,7 @@ float tempoDeQuebra(int tipo, int ferramenta)
     switch (tipo) {
         case TOCHA: case TOCHA_NORTE: case TOCHA_SUL: case TOCHA_LESTE: case TOCHA_OESTE:
             return 0.0f;
-        case FOLHA: case FOLHA_PANTANO:
+        case FOLHA: case FOLHA_ROSA:
             t = 0.2f; break;
         case VIDRO: case NUVEM:
             t = 0.3f; break;
@@ -60,7 +61,13 @@ float tempoDeQuebra(int tipo, int ferramenta)
             t = 2.5f; break;
         case OBSIDIANA:
             t = 6.0f; break;
-        default:                            /* terra, grama, areia, neve, argila */
+        case MOEDOR:                        /* 15 s na mão, 3 s com a picareta: dá tempo de os guardas virem */
+            t = 15.0f; break;
+        case DOURADO:
+            t = 2.0f; break;
+        case PLASTICO_ROSA: case BASTAO: case ESTEIRA:
+            t = 0.8f; break;
+        default:                            /* terra, grama, areia, neve, areia rosa */
             t = 0.4f; break;
     }
     if (ferramenta == PICARETA && ehDePedra(tipo)) t /= FATOR_PICARETA;

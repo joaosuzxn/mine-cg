@@ -64,7 +64,7 @@ static void ma_sound_uninit(ma_sound *m) { (void)m; }
    e nenhum outro módulo precisa enxergá-la. */
 typedef struct {
     ma_engine motor;
-    ma_sound fogo, agua, dia, noite, pantano;
+    ma_sound fogo, agua, dia, noite, wepinky;
     int ok, loopsOK;
     float passoAntigoX, passoAntigoZ, passosAcumulados;
     int primeiroPasso, estavaNaAgua, cabecaNaAgua;
@@ -74,7 +74,7 @@ typedef struct {
     ma_sound piscina[PISCINA_SONS];         /* sons de evento com volume próprio (explosão, arco...) */
     int piscinaOK;                          /* bits: quais posições da piscina estão iniciadas */
     int piscinaProxima;                     /* próxima a reusar: a mais antiga */
-    float intensidadePantano;               /* 0 a 1, de s11_pantano: o quanto se está dentro do bioma */
+    float intensidadeWepinky;               /* 0 a 1, de s11_wepinky: o quanto se está dentro do bioma */
 } Audio;
 
 static Audio audio = { .primeiroPasso = 1, .rng = 0x71A0D11u, .ultimaVariante = -1 };
@@ -144,7 +144,7 @@ static void tocaNaPiscina(const char *arq, float x, float y, float z)
     ma_sound_start(&audio.piscina[i]);
 }
 
-/* Dois sons do jacaré (x.wav e x_2.wav), sorteados com o mesmo gerador das variantes */
+/* Dois sons do batom (x.wav e x_2.wav), sorteados com o mesmo gerador das variantes */
 static void tocaDuasNaPiscina(const char *prefixo, float x, float y, float z)
 {
     char caminho[96];
@@ -168,11 +168,12 @@ static const char *materialSom(int tipo)
 {
     switch (tipo) {
         case PEDRA: case MINERIO_DIAMANTE: case TERRACOTA: case OBSIDIANA:
+        case MOEDOR: case DOURADO: case PLASTICO_ROSA: case ESTEIRA:
             return "pedra";
         case TRONCO: case CAULE_COGUMELO: case CHAPEU_COGUMELO: case CERCA:
         case TOCHA: case TOCHA_NORTE: case TOCHA_SUL: case TOCHA_LESTE: case TOCHA_OESTE:
             return "madeira";
-        case AREIA:  return "areia";
+        case AREIA: case AREIA_ROSA: return "areia";
         case NEVE:   return "neve";
         case VIDRO:  return "vidro";
         default:     return "grama";    /* terra, folhas e plantas: solo e vegetação */
@@ -201,7 +202,7 @@ void s11_audio_pause(void)
     if (audio.loopsOK & 2) ma_sound_set_volume(&audio.agua, 0);
     if (audio.loopsOK & 4) ma_sound_set_volume(&audio.dia, 0);
     if (audio.loopsOK & 8) ma_sound_set_volume(&audio.noite, 0);
-    if (audio.loopsOK & 16) ma_sound_set_volume(&audio.pantano, 0);
+    if (audio.loopsOK & 16) ma_sound_set_volume(&audio.wepinky, 0);
     audio.primeiroPasso = 1;
     audio.passosAcumulados = 0;
 }
@@ -229,7 +230,7 @@ int s11_init(void)
     particulas.rng = 0xA11CE11u; audio.rng = 0x71A0D11u; audio.ultimaVariante = -1;
     audio.ok = 0; audio.loopsOK = 0; audio.piscinaOK = 0; audio.piscinaProxima = 0;
     audio.primeiroPasso = 1; audio.passosAcumulados = 0; audio.estavaNaAgua = 0; audio.cabecaNaAgua = 0;
-    audio.acumuladorFogo = 0; audio.acumuladorBolha = 0; audio.intensidadePantano = 0;
+    audio.acumuladorFogo = 0; audio.acumuladorBolha = 0; audio.intensidadeWepinky = 0;
     memset(particulas.lista, 0, sizeof particulas.lista);
     if (ma_engine_init(NULL, &audio.motor) != MA_SUCCESS) {
         fprintf(stderr, "[Semana11] Sem dispositivo de audio; particulas continuam ativas.\n");
@@ -240,7 +241,7 @@ int s11_init(void)
     if (iniciaLoop(&audio.agua,  "sons/agua.wav",  1)) audio.loopsOK |= 2;
     if (iniciaLoop(&audio.dia,   "sons/dia.wav",   0)) audio.loopsOK |= 4;
     if (iniciaLoop(&audio.noite, "sons/noite.wav", 0)) audio.loopsOK |= 8;
-    if (iniciaLoop(&audio.pantano, "sons/pantano.wav", 0)) audio.loopsOK |= 16;
+    if (iniciaLoop(&audio.wepinky, "sons/wepinky.wav", 0)) audio.loopsOK |= 16;
     return 1;
 }
 
@@ -251,7 +252,7 @@ void s11_shutdown(void)
     if (audio.loopsOK & 2) ma_sound_uninit(&audio.agua);
     if (audio.loopsOK & 4) ma_sound_uninit(&audio.dia);
     if (audio.loopsOK & 8) ma_sound_uninit(&audio.noite);
-    if (audio.loopsOK & 16) ma_sound_uninit(&audio.pantano);
+    if (audio.loopsOK & 16) ma_sound_uninit(&audio.wepinky);
     for (int i = 0; i < PISCINA_SONS; i++)
         if (audio.piscinaOK & (1 << i)) ma_sound_uninit(&audio.piscina[i]);
     ma_engine_uninit(&audio.motor);
@@ -315,15 +316,18 @@ void s11_pavio(float x, float y, float z)        { tocaNaPiscina("sons/pavio.wav
 void s11_arco(float x, float y, float z)         { tocaVarNaPiscina("arco", x, y, z); }
 void s11_flecha_crava(float x, float y, float z) { tocaVarNaPiscina("flecha_crava", x, y, z); }
 
-/* Sons do jacaré: o sibilo com respingo do bote e o estalo da mordida */
-void s11_jacare_bote(float x, float y, float z)    { tocaDuasNaPiscina("jacare_bote", x, y, z); }
-void s11_jacare_mordida(float x, float y, float z) { tocaDuasNaPiscina("jacare_mordida", x, y, z); }
+/* Sons do batom: o sibilo com respingo do bote e o estalo da investida */
+void s11_batom_bote(float x, float y, float z)    { tocaDuasNaPiscina("batom_bote", x, y, z); }
+void s11_batom_golpe(float x, float y, float z) { tocaDuasNaPiscina("batom_golpe", x, y, z); }
 
-/* Guarda o quanto se está no pântano (ceu.pantano, 0 a 1); s11_update põe o
-   laço do pântano com volume proporcional e abaixa o ambiente de dia e noite */
-void s11_pantano(float intensidade)
+void s11_moedor(float x, float y, float z)     { tocaNaPiscina("sons/moedor.wav", x, y, z); }
+void s11_perfuminho(float x, float y, float z) { tocaNaPiscina("sons/perfuminho.wav", x, y, z); }
+
+/* Guarda o quanto se está no WePinky (ceu.wepinky, 0 a 1); s11_update põe o
+   laço do WePinky com volume proporcional e abaixa o ambiente de dia e noite */
+void s11_wepinky(float intensidade)
 {
-    audio.intensidadePantano = intensidade < 0.0f ? 0.0f : (intensidade > 1.0f ? 1.0f : intensidade);
+    audio.intensidadeWepinky = intensidade < 0.0f ? 0.0f : (intensidade > 1.0f ? 1.0f : intensidade);
 }
 
 /* ------------------------------------------------------------------ */
@@ -353,11 +357,11 @@ void s11_update(float dt, float x, float y, float z, float cx, float cy, float c
             } else ma_sound_set_volume(&audio.agua, 0.0f);
         }
         {
-            float abafa = 1.0f - 0.4f * audio.intensidadePantano;   /* no pântano o ambiente comum abaixa */
+            float abafa = 1.0f - 0.4f * audio.intensidadeWepinky;   /* no WePinky o ambiente comum abaixa */
 
             if (audio.loopsOK & 4) ma_sound_set_volume(&audio.dia,   .20f * (1.0f - noiteMix) * abafa);
             if (audio.loopsOK & 8) ma_sound_set_volume(&audio.noite, .20f * noiteMix * abafa);
-            if (audio.loopsOK & 16) ma_sound_set_volume(&audio.pantano, .35f * audio.intensidadePantano);
+            if (audio.loopsOK & 16) ma_sound_set_volume(&audio.wepinky, .35f * audio.intensidadeWepinky);
         }
     }
 

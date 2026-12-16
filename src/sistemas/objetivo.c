@@ -2,73 +2,52 @@
 #include "sistemas/objetivo.h"
 #include "sistemas/particulas.h"
 #include "sistemas/audio.h"
-#include "mundo/geracao.h"
+#include "mundo/fabrica.h"
+#include "entidades/perfuminhos.h"
 #include "entidades/jogador.h"
 #include "interface/interface.h"
 
 /* ================================================================== */
 /* OBJETIVO                                                           */
 /*                                                                    */
-/* A caça no pântano: derrotar META_JACARES jacarés. Eles só          */
-/* vivem na água do pântano, que nunca fica perto do início; por isso  */
-/* a tela mostra uma seta e a distância até o mais próximo. Ao cumprir */
-/* há TEMPO_FESTA segundos de confete, e então a tela de vitória.     */
-/* Morrer não zera a contagem; NOVA PARTIDA zera.                     */
+/* Salvar META_RESGATES perfuminhos da fábrica do WePinky, quebrando  */
+/* os moedores das linhas (entidades/perfuminhos avisa cada um). O    */
+/* bioma nunca fica perto do início; por isso a tela mostra uma seta  */
+/* e a distância até a fábrica mais próxima que ainda tenha moedor.   */
+/* Ao cumprir há TEMPO_FESTA segundos de confete, e então a tela de   */
+/* vitória. Morrer não zera a contagem; NOVA PARTIDA zera e conserta  */
+/* os moedores.                                                       */
 /* ================================================================== */
 
-Objetivo objetivo = { .jacares = 0 };
+Objetivo objetivo = { .resgates = 0 };
 
-int objetivoCumprido(int jacares)
+int objetivoCumprido(int resgates)
 {
-    return jacares >= META_JACARES;
+    return resgates >= META_RESGATES;
 }
 
-void contaInimigoDerrotado(int tipo)
+void contaResgate(void)
 {
-    if (tipo != INIMIGO_JACARE || objetivo.cumprido) return;
-    objetivo.jacares++;
-    if (objetivoCumprido(objetivo.jacares)) {
+    objetivo.proximaBusca = 0.0f;           /* a fábrica pode ter ficado sem moedor */
+    if (objetivo.cumprido) return;
+    objetivo.resgates++;
+    if (objetivoCumprido(objetivo.resgates)) {
         objetivo.cumprido = 1;
         objetivo.festa = TEMPO_FESTA;
         s11_vitoria();
     }
 }
 
+void contaPerda(void)
+{
+    if (!objetivo.cumprido) objetivo.perdidos++;
+}
+
 void reiniciaObjetivo(void)
 {
     memset(&objetivo, 0, sizeof objetivo);
-}
-
-/* ------------------------------------------------------------------ */
-/* O pântano mais próximo de (x, z). Não é preciso ter o pedaço        */
-/* gerado: fatorPantano é uma função pura da posição e da semente,     */
-/* então dá para perguntar a qualquer distância. Olha quadrados cada   */
-/* vez maiores, de PASSO_BUSSOLA em PASSO_BUSSOLA colunas, e guarda a  */
-/* coluna de pântano mais próxima do primeiro quadrado que tiver uma.  */
-/* ------------------------------------------------------------------ */
-
-int procuraPantano(float x, float z, float *px, float *pz)
-{
-    int cx = (int)floorf(x), cz = (int)floorf(z), r, i, j;
-
-    for (r = 0; r <= RAIO_BUSSOLA; r++) {
-        float melhor = INFINITO;
-
-        for (i = -r; i <= r; i++)
-            for (j = -r; j <= r; j++) {
-                float dx = (float)(i * PASSO_BUSSOLA), dz = (float)(j * PASSO_BUSSOLA);
-
-                if (abs(i) != r && abs(j) != r) continue;       /* só a borda do quadrado */
-                if (dx * dx + dz * dz >= melhor) continue;
-                /* pleno, e não só a divisa: é onde há água e jacaré */
-                if (fatorPantano(cx + i * PASSO_BUSSOLA, cz + j * PASSO_BUSSOLA) < 0.95f) continue;
-                melhor = dx * dx + dz * dz;
-                *px = cx + dx;
-                *pz = cz + dz;
-            }
-        if (melhor < INFINITO) return 1;
-    }
-    return 0;
+    esvaziaPerfuminhos();
+    consertaMoedores();
 }
 
 /* Para que lado fica o deslocamento (dx, dz), visto por quem olha com esse
@@ -85,12 +64,17 @@ float rumoDoAlvo(float dx, float dz, float yaw)
 
 void atualizaObjetivo(float dt)
 {
+    Fabrica f;
+
     objetivo.proximaBusca -= dt;
     if (objetivo.proximaBusca <= 0.0f) {
         objetivo.proximaBusca = INTERVALO_BUSSOLA;
-        objetivo.noPantano = ehPantano((int)floorf(jogador.corpo.x), (int)floorf(jogador.corpo.z));
-        objetivo.achouPantano = procuraPantano(jogador.corpo.x, jogador.corpo.z,
-                                               &objetivo.alvoX, &objetivo.alvoZ);
+        objetivo.naFabrica = naAreaDaFabrica((int)floorf(jogador.corpo.x), (int)floorf(jogador.corpo.z), 0);
+        objetivo.achouFabrica = procuraFabrica(jogador.corpo.x, jogador.corpo.z, &f);
+        if (objetivo.achouFabrica) {        /* a porta do lado das máquinas */
+            objetivo.alvoX = f.x - 1.0f;
+            objetivo.alvoZ = f.z + LARGURA_FABRICA / 2.0f;
+        }
     }
 
     if (!objetivo.cumprido) {

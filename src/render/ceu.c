@@ -41,7 +41,7 @@ Ceu ceu = {
     .anguloSol    = 60.0f,                      /* graus: 0 nasce, 90 meio-dia, 180 se põe, 270 meia-noite */
     .duracaoCiclo = 180.0f,                     /* segundos por volta; a tecla T alterna com 20 */
     .brilho       = 1.0f,                       /* 0,25 noite a 1 dia; escurece a água */
-    .pantano      = 0.0f,                       /* fora do pântano */
+    .wepinky      = 0.0f,                       /* fora do WePinky */
     .horizonte    = { 0.53f, 0.81f, 0.92f },    /* a cada quadro, essas cores são atualizadas */
     .zenite       = { 0.25f, 0.50f, 0.90f },
     .texSol = 0, .texLua = 0     /* carregadas em main */
@@ -50,16 +50,16 @@ Ceu ceu = {
 static const Cor zenDia   = { 0.25f, 0.50f, 0.90f }, zenNoite = { 0.01f, 0.01f, 0.06f };
 static const Cor horDia   = { 0.53f, 0.81f, 0.92f }, horNoite = { 0.04f, 0.05f, 0.12f };
 static const Cor luzDia   = { 1.00f, 0.96f, 0.88f }, luzNoite = { 0.10f, 0.12f, 0.25f };
-/* o céu do pântano: verde-acinzentado turvo, que escurece com o mesmo t da noite */
-static const Cor panDia   = { 0.36f, 0.42f, 0.32f }, panNoite = { 0.02f, 0.03f, 0.03f };
+/* o céu do WePinky: rosa-claro, que escurece com o mesmo t da noite */
+static const Cor rosaDia  = { 0.98f, 0.72f, 0.84f }, rosaNoite = { 0.12f, 0.04f, 0.10f };
 
 static float lerpf(float a, float b, float t) { return a + (b - a) * t; }
 
 /* Anda de atual até o alvo na proporção 1 - e^(-dt/T): igual em qualquer taxa de
    quadros e nunca passa do alvo, por maior que seja o dt. */
-float aproximaPantano(float atual, float alvo, float dt)
+float aproximaWepinky(float atual, float alvo, float dt)
 {
-    return atual + (alvo - atual) * (1.0f - expf(-dt / TEMPO_NEBLINA_PANTANO));
+    return atual + (alvo - atual) * (1.0f - expf(-dt / TEMPO_NEBLINA_WEPINKY));
 }
 
 static const Cor ambDia   = { 0.35f, 0.35f, 0.40f }, ambNoite = { 0.07f, 0.07f, 0.14f };
@@ -130,7 +130,7 @@ void atualizaCeuELuz(void)
     float forca = suave(fabsf(altura) / 0.25f);         /* a luz direta some perto do horizonte */
     float sx, sy, sz, sinal = (altura >= 0.0f) ? 1.0f : -1.0f;
     Cor luz, amb;
-    float pantanoLuz;
+    float wepinkyLuz;
     GLfloat pos[4], dif[4], esp[4], am4[4], neb[4];
 
     direcaoDoSol(a, &sx, &sy, &sz);
@@ -140,20 +140,20 @@ void atualizaCeuELuz(void)
     luz = lerp(luzNoite, luzDia, t);
     amb = lerp(ambNoite, ambDia, t);
 
-    /* no pântano o céu e a neblina puxam para o verde turvo, e a luz cai;
-       com pantano = 0 nada disso muda um valor */
+    /* no WePinky o céu e a neblina puxam para o rosa;
+       com wepinky = 0 nada disso muda um valor */
     {
-        float p = ceu.pantano, fator = lerpf(1.0f, LUZ_PANTANO, p);
-        Cor turvo = lerp(panNoite, panDia, t);
+        float p = ceu.wepinky, fator = lerpf(1.0f, LUZ_WEPINKY, p);
+        Cor rosa = lerp(rosaNoite, rosaDia, t);
 
-        ceu.zenite    = lerp(ceu.zenite, turvo, p);
-        ceu.horizonte = lerp(ceu.horizonte, turvo, p);
+        ceu.zenite    = lerp(ceu.zenite, rosa, p);
+        ceu.horizonte = lerp(ceu.horizonte, rosa, p);
         luz.r *= fator; luz.g *= fator; luz.b *= fator;
         amb.r *= fator; amb.g *= fator; amb.b *= fator;
-        glFogf(GL_FOG_START, lerpf(12.0f, NEBLINA_PANTANO_INICIO, p));
+        glFogf(GL_FOG_START, lerpf(12.0f, NEBLINA_WEPINKY_INICIO, p));
         glFogf(GL_FOG_END, lerpf(RAIO_PEDACOS > 0 ? RAIO_PEDACOS * (float)LADO_PEDACO : 16.0f,
-                                 NEBLINA_PANTANO_FIM, p));
-        pantanoLuz = fator;
+                                 NEBLINA_WEPINKY_FIM, p));
+        wepinkyLuz = fator;
     }
 
     /* de dia a luz vem do sol; de noite, da lua (lado oposto) */
@@ -174,7 +174,7 @@ void atualizaCeuELuz(void)
     if (demo.componentesLuz < 2) dif[0] = dif[1] = dif[2] = 0.0f;
     glLightfv(GL_LIGHT0, GL_DIFFUSE, dif);
     glLightfv(GL_LIGHT0, GL_SPECULAR, esp);
-    ceu.brilho = (0.25f + 0.75f * t) * pantanoLuz;     /* para o shader da água */
+    ceu.brilho = (0.25f + 0.75f * t) * wepinkyLuz;     /* para o shader da água */
     glLightModelfv(GL_LIGHT_MODEL_AMBIENT, am4);
     glFogfv(GL_FOG_COLOR, neb);                         /* neblina = cor do horizonte */
     glClearColor(neb[0], neb[1], neb[2], 1.0f);

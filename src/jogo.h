@@ -249,18 +249,18 @@
 #define EXPLOSIVO_CORPO 35 /* o barril cinza-chumbo */
 #define EXPLOSIVO_FAIXA 36 /* a faixa vermelha do barril */
 #define ARQUEIRO_OSSO 37 /* o branco-osso do esqueleto; também o item "osso" */
-/* Pântano (bioma novo): três blocos cúbicos comuns */
-#define GRAMA_PANTANO 38 /* opaca; topo verde-oliva, lados e base como a grama */
-#define FOLHA_PANTANO 39 /* recorte, como a FOLHA */
-#define ARGILA        40 /* opaca, cinza-azulada */
-/* Plantas do pântano, todas em recorte e atravessáveis como a PLANTA (render/bloco: ehPlanta) */
-#define VITORIA_REGIA 41 /* folha redonda deitada sobre a água */
-#define CIPO          42 /* fios pendurados sob a folha da árvore do pântano */
-#define TABOA         43 /* haste com espiga, na margem da água */
-/* Cores do jacaré (não aparecem no mundo); JACARE_COURO também é o item "couro" que ele deixa */
-#define JACARE_COURO   44 /* o verde-escuro da pele */
-#define JACARE_BARRIGA 45 /* a barriga e a mandíbula, amareladas */
-#define JACARE_OLHO    46 /* os olhos amarelos, salientes */
+/* WePinky (o bioma rosa): três blocos cúbicos comuns */
+#define GRAMA_ROSA    38 /* opaca; topo rosa, lados e base como a grama */
+#define FOLHA_ROSA    39 /* recorte, como a FOLHA */
+#define AREIA_ROSA    40 /* opaca, rosa-clara com brilhos */
+/* Plantas do WePinky, todas em recorte e atravessáveis como a PLANTA (render/bloco: ehPlanta) */
+#define PETALAS       41 /* pétalas que boiam no lago de perfume */
+#define FITA          42 /* fitas de cetim penduradas sob a folha rosa */
+#define PINCEL        43 /* pincel de maquiagem espetado na margem */
+/* Cores do batom (não aparecem no mundo); BATOM_CERA também é o item "cera de batom" que ele deixa */
+#define BATOM_CERA   44 /* a ponta vermelha */
+#define BATOM_ESTOJO 45 /* o estojo preto */
+#define BATOM_OLHO    46 /* os olhos amarelos, salientes */
 /* Plantas da grama, em planos cruzados como a PLANTA (render/bloco: ehPlanta) */
 #define PAPOULA        47
 #define MARGARIDA      48
@@ -272,7 +272,17 @@
 #define COR_CABO       53
 #define COR_FERROLHO   54 /* a glock: o ferrolho, quase preto... */
 #define COR_POLIMERO   55 /* ...e o corpo, grafite */
-#define NUM_TIPOS    56 /* tamanho dos vetores indexados pelo tipo */
+/* A fábrica (mundo/fabrica) e os frascos e batons gigantes */
+#define PLASTICO_ROSA  56
+#define DOURADO        57
+#define BASTAO         58 /* a cera vermelha do batom gigante */
+#define MOEDOR         59 /* quebrá-lo solta um perfuminho; não vira item nem entra na barra */
+#define ESTEIRA        60
+#define FRASCO_ROSA    61 /* as cores do perfuminho: vidro, tampa e pernas, pupila */
+#define FRASCO_ESCURO  62
+#define FRASCO_PUPILA  63
+#define COR_DOURADA    64
+#define NUM_TIPOS    65 /* tamanho dos vetores indexados pelo tipo */
 
 /* Luz: nível 0 a 14 por célula; a tocha emite LUZ_TOCHA. Com nível
    LUZ_SEM_ZUMBI ou mais, não nasce zumbi; LUZ_OPACO marca o bloco que barra a luz. */
@@ -287,7 +297,7 @@
 #define COR_TOCHA_G       0.78f
 #define COR_TOCHA_B       0.45f
 /* Vento nas folhas e plantas (shader de render/texturas): quanto cada uma se
-   desloca, em blocos. A folha e o cipó andam inteiros; a planta, só a ponta */
+   desloca, em blocos. A folha e a fita andam inteiras; a planta, só a ponta */
 #define VENTO_FOLHA       0.05f
 #define VENTO_PLANTA      0.11f
 /* Fumaça das tochas: só as que estão a até RAIO_FUMACA_TOCHA do jogador, e
@@ -387,41 +397,43 @@
 #define PROB_PAPOULA   0.015f
 #define PROB_MARGARIDA 0.015f
 #define PROB_COGUMELO  0.004f  /* árvore de cogumelo: mais rara que a árvore */
-/* pântano: chances por coluna do canal CANAL_VEG_PANTANO (somam em vegetacaoEm) */
-#define PROB_ARVORE_PANTANO    0.02f
-#define PROB_COGUMELO_PANTANO  0.008f
-#define PROB_VITORIA_REGIA     0.25f  /* só em coluna com água */
-#define PROB_TABOA             0.15f  /* só em coluna seca com água ao lado */
-#define PROB_CIPO              0.35f  /* por folha da borda de baixo da copa */
-#define ALTURA_VITORIA_REGIA   0.13f  /* acima da base da célula: sobre as ondas do shader (até ≈ 0,12) */
+/* WePinky: chances por coluna do canal CANAL_VEG_WEPINKY (somam em vegetacaoEm) */
+#define PROB_ARVORE_WEPINKY    0.02f
+#define PROB_FRASCO_WEPINKY    0.005f  /* frasco de perfume gigante */
+#define PROB_BATOM_WEPINKY     0.005f  /* batom gigante */
+#define PROB_PETALAS     0.25f  /* só em coluna com água */
+#define PROB_PINCEL             0.15f  /* só em coluna seca com água ao lado */
+#define PROB_FITA              0.35f  /* por folha da borda de baixo da copa */
+#define ALTURA_PETALAS   0.13f  /* acima da base da célula: sobre as ondas do shader (até ≈ 0,12) */
 #define RAIO_CLAREIRA   7     /* sem árvores nem flores perto do início */
 
 /* canais do espalhamento: usos independentes do mesmo hash */
 #define CANAL_TERRENO   0u
 #define CANAL_VEGETACAO 1u
-#define CANAL_UMIDADE   2u    /* clima do pântano: independente do relevo */
-#define CANAL_POCAS     3u    /* relevo miúdo do pântano (poças e ilhotas) */
-#define CANAL_VEG_PANTANO 4u  /* árvores, taboa e vitória-régia do pântano */
-#define CANAL_CIPO      5u    /* altura do tronco e cipós da árvore do pântano */
+#define CANAL_UMIDADE   2u    /* clima do WePinky: independente do relevo */
+#define CANAL_POCAS     3u    /* relevo miúdo do WePinky (poças e ilhotas) */
+#define CANAL_VEG_WEPINKY 4u  /* árvores, pincel e pétala do WePinky */
+#define CANAL_FITA      5u    /* altura do tronco e fitas da árvore do WePinky */
+#define CANAL_FABRICA   6u    /* por REGIÃO, e não por coluna: onde a fábrica começa a procurar lugar */
 #define CANAL_DIAMANTE  16u   /* + y: cada andar sorteia sozinho; longe dos canais 0 e 1 */
 
-/* pântano: um segundo ruído, o da UMIDADE, decide onde ele fica; o relevo
-   e o clima são independentes. Do início ao pântano pleno há uma rampa. */
+/* WePinky: um segundo ruído, o da UMIDADE, decide onde ele fica; o relevo
+   e o clima são independentes. Do início ao WePinky pleno há uma rampa. */
 #define FREQ_UMIDADE      0.008f /* campo grande: manchas de uns 125 blocos */
 #define OITAVAS_UMIDADE   2
 #define UMIDADE_INICIO    0.58f  /* abaixo disso, fator 0 (mundo de sempre) */
 #define UMIDADE_PLENO     0.66f  /* daqui para cima, fator 1 */
 #define FREQ_POCAS        0.12f  /* poças pequenas: uma célula = uns 8 blocos */
-#define FATOR_BIOMA       0.5f   /* a partir daqui a coluna é pântano de verdade */
+#define FATOR_BIOMA       0.5f   /* a partir daqui a coluna é WePinky de verdade */
 #define FATOR_SEM_AREIA   0.25f  /* a partir daqui a margem não vira areia */
-#define RAIO_SEM_PANTANO  40.0f  /* em volta do início não há pântano... */
-#define FAIXA_SEM_PANTANO 24.0f  /* ...e ele surge em rampa nesta faixa */
+#define RAIO_SEM_WEPINKY  40.0f  /* em volta do início não há WePinky... */
+#define FAIXA_SEM_WEPINKY 24.0f  /* ...e ele surge em rampa nesta faixa */
 
-/* o ar do pântano: o céu, a neblina e a luz mudam aos poucos conforme o jogador entra */
-#define TEMPO_NEBLINA_PANTANO  2.0f   /* constante de tempo da transição, em s */
-#define NEBLINA_PANTANO_INICIO 3.0f   /* a neblina começa a esta distância... */
-#define NEBLINA_PANTANO_FIM    14.0f  /* ...e fecha por completo nesta (no pleno) */
-#define LUZ_PANTANO            0.75f  /* a luz difusa e a ambiente caem a este fator */
+/* o ar do WePinky: o céu, a neblina e a luz mudam aos poucos conforme o jogador entra */
+#define TEMPO_NEBLINA_WEPINKY  2.0f   /* constante de tempo da transição, em s */
+#define NEBLINA_WEPINKY_INICIO 8.0f   /* a neblina começa a esta distância... */
+#define NEBLINA_WEPINKY_FIM    28.0f  /* ...e fecha por completo nesta (no pleno) */
+#define LUZ_WEPINKY            0.95f  /* a luz difusa e a ambiente caem a este fator */
 
 /* minério de diamante: blocos isolados no lugar da pedra, só nos andares de baixo */
 #define ALTURA_DIAMANTE 4     /* y de 1 até aqui */
@@ -458,16 +470,22 @@
 #define CEL_CAULE       15
 #define CEL_CERCA       16      /* tábuas de madeira cheia (sem magenta); o formato vem da geometria */
 #define CEL_TOCHA       17      /* palito de madeira com a ponta acesa */
-#define CEL_GRAMA_PANTANO_TOPO 18  /* verde-oliva escuro com manchas */
-#define CEL_GRAMA_PANTANO_LADO 19  /* terra com faixa dessa grama no alto */
-#define CEL_FOLHA_PANTANO      20  /* verde-musgo com vazados em magenta */
-#define CEL_ARGILA             21  /* cinza-azulada lisa */
-#define CEL_VITORIA_REGIA      22  /* folha redonda verde com fenda, magenta em volta */
-#define CEL_CIPO               23  /* fios verdes pendentes, magenta entre eles */
-#define CEL_TABOA              24  /* haste verde com espiga marrom no alto */
+#define CEL_GRAMA_ROSA_TOPO 18  /* rosa com manchas */
+#define CEL_GRAMA_ROSA_LADO 19  /* terra com faixa dessa grama no alto */
+#define CEL_FOLHA_ROSA      20  /* rosa-clara com vazados em magenta */
+#define CEL_AREIA_ROSA             21  /* rosa-clara com pontos de brilho */
+#define CEL_PETALAS      22  /* quatro pétalas soltas, magenta em volta */
+#define CEL_FITA               23  /* fitas pendentes, magenta entre elas */
+#define CEL_PINCEL              24  /* pincel de pé, cerdas no alto */
 #define CEL_PAPOULA            25  /* as três plantas da grama, magenta em volta */
 #define CEL_MARGARIDA          26
 #define CEL_CAPIM              27
+#define CEL_PLASTICO           28  /* a fábrica e os gigantes */
+#define CEL_DOURADO            29
+#define CEL_BASTAO             30
+#define CEL_MOEDOR_LADO        31  /* aço com faixa de perigo */
+#define CEL_MOEDOR_TOPO        32  /* a boca escura */
+#define CEL_ESTEIRA            33
 #define SEM_TEXTURA     (-1)    /* nuvem e personagem: cor sólida */
 /* As 6 faces de um bloco, uma por bit, para dizer quais desenhar:
    FACE_TOPO | FACE_BASE são só o topo e a base */
@@ -499,7 +517,7 @@
 #define VELOCIDADE_GIRO  90.0f  /* graus por segundo (setas) */
 #define DT_MAXIMO        0.1f   /* maior tempo de quadro aceito, em s */
 #define FATOR_CORRIDA    2.0f   /* segurando R, a velocidade dobra */
-#define FATOR_AGUA       0.5f   /* na água (pântano ou lago), anda-se na metade da velocidade */
+#define FATOR_AGUA       0.5f   /* na água (WePinky ou lago), anda-se na metade da velocidade */
 #define PASSO_MAXIMO     0.5f   /* maior deslocamento testado de uma vez */
 
 #define SENSIBILIDADE 0.1f      /* graus de giro por pixel de mouse */
@@ -581,12 +599,35 @@
 /* queda: até QUEDA_LIVRE blocos não machuca; daí em diante, 1 de vida por bloco */
 #define QUEDA_LIVRE       3.0f
 
-/* objetivo (sistemas/objetivo): caça no pântano */
-#define META_JACARES      3
+/* objetivo (sistemas/objetivo): salvar os perfuminhos da fábrica do WePinky */
+#define META_RESGATES     3
 #define TEMPO_FESTA       4.0f  /* s de confete antes da tela de vitória */
-#define INTERVALO_BUSSOLA 1.0f  /* s entre duas buscas do pântano mais próximo */
-#define PASSO_BUSSOLA     8     /* colunas entre duas amostras da busca */
-#define RAIO_BUSSOLA      60    /* em passos: até 480 blocos */
+#define INTERVALO_BUSSOLA 1.0f  /* s entre duas buscas da fábrica mais próxima */
+#define RAIO_BUSSOLA      8     /* em regiões: até uns 500 blocos */
+
+/* fábrica (mundo/fabrica): medidas em blocos; x e z a partir do canto dela */
+#define LADO_REGIAO          64  /* no máximo uma fábrica por região; múltiplo de LADO_PEDACO */
+#define MARGEM_FABRICA       4   /* da divisa da região: cabe a calçada e a folga das copas */
+#define COMPRIMENTO_FABRICA  17
+#define LARGURA_FABRICA      13
+#define CALCADA_FABRICA      2
+#define PISO_FABRICA         (NIVEL_AGUA + 1)
+#define PE_DIREITO_FABRICA   5
+#define NUM_LINHAS           3
+#define X_ESTEIRA            3   /* a esteira vai daqui até o moedor */
+#define X_MOEDOR             12
+#define X_CANAL              14  /* o canal de perfume tem 2 de largura */
+
+/* perfuminhos (entidades/perfuminhos) */
+#define VELOCIDADE_ESTEIRA    0.8f  /* blocos/s: uns 12 s da máquina ao moedor */
+#define ESPERA_ESTEIRA        1.5f  /* s entre um perfuminho e o próximo */
+#define MAX_LIVRES            6
+#define LARGURA_PERFUMINHO    0.4f
+#define ALTURA_PERFUMINHO     0.65f
+#define VELOCIDADE_PERFUMINHO 3.5f
+#define DISTANCIA_SEGUE       2.5f  /* mais perto que isto do jogador, para e festeja */
+#define DISTANCIA_VE_PERDA    24.0f /* só conta (e só se ouve) o perdido com o jogador por perto */
+#define DISTANCIA_SOME_PERFUMINHO 30.0f
 
 /* bolhas: s entre duas com a cabeça debaixo d'água */
 #define INTERVALO_BOLHA   0.18f
@@ -616,9 +657,9 @@
 #define INIMIGO_ZUMBI      0
 #define INIMIGO_EXPLOSIVO  1
 #define INIMIGO_ARQUEIRO   2
-#define INIMIGO_JACARE     3
+#define INIMIGO_BATOM     3
 #define NUM_TIPOS_INIMIGO  4
-#define NUM_TIPOS_NOTURNOS 3        /* os três primeiros: só eles surgem à noite e somem de dia; o jacaré é do pântano */
+#define NUM_TIPOS_NOTURNOS 3        /* os três primeiros: só eles surgem à noite e somem de dia; o batom é do WePinky */
 /* sorteio do tipo que surge, em 0..99: zumbi 50 %, explosivo 25 %, arqueiro 25 % */
 #define SORTEIO_ATE_ZUMBI     50
 #define SORTEIO_ATE_EXPLOSIVO 75
@@ -642,29 +683,33 @@
 #define RECARGA_ARCO         2.0f   /* s entre duas flechas */
 #define OLHAR_ARQUEIRO       0.25f  /* s entre dois testes de linha de visada */
 
-/* jacaré: embosca na água do pântano, de dia e de noite; dá o bote perto da margem e desiste em terra */
-#define MAX_JACARES              4
-#define LARGURA_JACARE           0.9f
-#define ALTURA_JACARE            0.5f
-#define VIDA_JACARE              10
-#define DANO_MORDIDA             5
+/* batom gigante: embosca no lago de perfume e no canal da fábrica, de dia e de noite; dá o bote perto da margem e desiste em terra */
+#define MAX_BATONS              4
+#define LARGURA_BATOM           0.9f
+#define ALTURA_BATOM            0.5f
+#define VIDA_BATOM              10
+#define DANO_INVESTIDA             5
 #define DISTANCIA_BOTE           6.0f   /* o bote começa a menos disto do jogador */
 #define MARGEM_BOTE              2      /* e com o jogador na água ou a até isto (colunas) dela */
-#define VELOCIDADE_JACARE_AGUA   6.0f   /* blocos por segundo */
-#define VELOCIDADE_JACARE_TERRA  1.5f
+#define VELOCIDADE_BATOM_AGUA   6.0f   /* blocos por segundo */
+#define VELOCIDADE_BATOM_TERRA  1.5f
 #define VELOCIDADE_RETORNO       3.0f
 #define TEMPO_EM_TERRA           2.0f   /* s fora da água, no máximo, antes de voltar */
-#define DISTANCIA_TERRA_JACARE   3      /* mais longe que isto (colunas) da água, ele volta */
+#define DISTANCIA_TERRA_BATOM   3      /* mais longe que isto (colunas) da água, ele volta */
 #define RECARGA_BOTE             3.0f   /* s sem bote depois de voltar à espreita */
-#define INTERVALO_JACARE         4.0f   /* s entre tentativas de surgir um */
-#define DISTANCIA_SOME_JACARE    30.0f  /* mais longe que isto do jogador, some sem item */
-#define EMERSAO_JACARE           0.1f   /* quanto os olhos saem acima da caixa */
-#define PULO_JACARE              8.5f   /* velocidade do pulo para sair da água (altura 1,8) */
-#define SURGE_JACARE_MIN         12.0f  /* o jacaré surge entre estas duas distâncias do jogador */
-#define SURGE_JACARE_MAX         24.0f
-#define TENTATIVAS_JACARE        20     /* colunas sorteadas por tentativa de surgir */
-#define BOLHAS_JACARE_MIN        3.0f   /* s entre as bolhas da espreita: 3 a 6 */
-#define BOLHAS_JACARE_VARIACAO   3.0f
+#define INTERVALO_BATOM         4.0f   /* s entre tentativas de surgir um */
+#define DISTANCIA_SOME_BATOM    30.0f  /* mais longe que isto do jogador, some sem item */
+#define EMERSAO_BATOM           0.1f   /* quanto os olhos saem acima da caixa */
+#define PULO_BATOM              8.5f   /* velocidade do pulo para sair da água (altura 1,8) */
+#define SURGE_BATOM_MIN         12.0f  /* o batom surge entre estas duas distâncias do jogador */
+#define SURGE_BATOM_MAX         24.0f
+#define TENTATIVAS_BATOM        20     /* colunas sorteadas por tentativa de surgir */
+#define INTERVALO_GUARDA         7.0f   /* s entre guardas no canal da fábrica */
+#define GUARDAS_NO_CANAL         2      /* quantos ao mesmo tempo */
+#define DISTANCIA_GUARDA         1.5f   /* não surge mais perto que isto do jogador */
+#define AVISO_GUARDA             1.5f   /* s de bolhas antes do primeiro bote do guarda */
+#define BOLHAS_BATOM_MIN        3.0f   /* s entre as bolhas da espreita: 3 a 6 */
+#define BOLHAS_BATOM_VARIACAO   3.0f
 
 /* a explosão: abre uma esfera no terreno e fere em um raio maior */
 #define RAIO_EXPLOSAO        3.0f   /* blocos removidos */

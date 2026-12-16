@@ -37,7 +37,7 @@ void desenhaContorno(void);
 void atualizaQuebra(float dt);      /* depois de atualizaMira: o botão apertado gasta o bloco */
 void desenhaRachaduras(void);
 void soltaTochasSemApoio(int x, int y, int z);
-void soltaPlantasSemApoio(int x, int y, int z);   /* flor, taboa, vitória-régia e cipós sem apoio somem */
+void soltaPlantasSemApoio(int x, int y, int z);   /* flor, pincel, pétala e fitas sem apoio somem */
 int  tiraBloco(int x, int y, int z, int soltaItem);  /* 0 = registro cheio, nada mudou */
 void quebraBloco(void);
 void colocaBlocoMirado(void);

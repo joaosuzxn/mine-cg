@@ -69,12 +69,16 @@ void corBloco(int t, float *r, float *g, float *b)
         case TRONCO: *r = .53f; *g = .35f; *b = .21f; break;
         case AREIA:  *r = .85f; *g = .75f; *b = .46f; break;
         case FOLHA:  *r = .20f; *g = .53f; *b = .18f; break;
-        case GRAMA_PANTANO:   *r = .31f; *g = .38f; *b = .19f; break;
-        case FOLHA_PANTANO:   *r = .24f; *g = .33f; *b = .16f; break;
+        case GRAMA_ROSA:      *r = .94f; *g = .52f; *b = .70f; break;
+        case FOLHA_ROSA:      *r = .98f; *g = .66f; *b = .80f; break;
+        case PLASTICO_ROSA:   *r = .95f; *g = .40f; *b = .66f; break;
+        case DOURADO:         *r = .93f; *g = .73f; *b = .28f; break;
+        case BASTAO: case BATOM_CERA: *r = .86f; *g = .08f; *b = .24f; break;
+        case MOEDOR: case ESTEIRA:    *r = .42f; *g = .42f; *b = .46f; break;
         case PAPOULA:         *r = .80f; *g = .14f; *b = .12f; break;
         case MARGARIDA:       *r = .92f; *g = .92f; *b = .86f; break;
         case CAPIM:           *r = .28f; *g = .52f; *b = .18f; break;
-        case ARGILA:          *r = .59f; *g = .61f; *b = .67f; break;
+        case AREIA_ROSA:          *r = .97f; *g = .80f; *b = .86f; break;
         case NEVE:   *r = .88f; *g = .94f; *b = .98f; break;
         case VIDRO:  *r = .62f; *g = .84f; *b = .91f; break;
         case MINERIO_DIAMANTE: *r = .56f; *g = .57f; *b = .60f; break;  /* como a pedra */

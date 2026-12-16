@@ -40,7 +40,9 @@ int  blocoNoMundo(int x, int y, int z);
 /* construção de cada pedaço e do mundo em volta do personagem */
 void casinhaEm(int x, int z);       /* casinha de vidro com o canto em (x, z) */
 void arvoreEm(int x, int z);
-void arvorePantanoEm(int x, int z); /* tronco, copa de FOLHA_PANTANO e cipós */
+void frascoGiganteEm(int x, int z);            /* frasco de perfume de vidro, cheio */
+void batomGiganteEm(int x, int z, int chao);   /* em cima do bloco de altura chao */
+void arvoreRosaEm(int x, int z); /* tronco, copa de FOLHA_ROSA e fitas */
 void cogumeloEm(int x, int z);
 void nuvemEm(int x, int z, int largura, int fundo);
 void geraPedaco(Pedaco *p, int px, int pz);

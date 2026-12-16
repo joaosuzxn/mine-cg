@@ -12,6 +12,7 @@
 #include "mundo/mira.h"
 #include "entidades/itens.h"
 #include "entidades/inimigos.h"
+#include "entidades/perfuminhos.h"
 #include "sistemas/audio.h"
 #include "sistemas/particulas.h"
 #include "interface/interface.h"
@@ -76,6 +77,7 @@ void desenha(void)
         desenhaOpacos();
         desenhaItens();
         desenhaInimigos();
+        desenhaPerfuminhos();
         if (camera.modo == TERCEIRA_PESSOA)
             desenhaJogador();
         s11_draw_opacas();                  /* fragmentos, antes da transparência */

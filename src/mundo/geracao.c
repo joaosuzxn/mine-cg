@@ -1,6 +1,7 @@
 #include "jogo.h"
 #include "mundo/geracao.h"
 #include "mundo/mundo.h"
+#include "mundo/fabrica.h"
 
 /* ================================================================== */
 /* GERAÇÃO PROCEDURAL (semana 12)                                     */
@@ -133,8 +134,8 @@ float ruidoOitavas(float x, float z, unsigned int canal, int oitavas)
 }
 
 /* ------------------------------------------------------------------ */
-/* Pântano: dois ruídos independentes. O RELEVO diz a altura; o CLIMA */
-/* (umidade, canal próprio, frequência baixa) diz onde há pântano.    */
+/* WePinky: dois ruídos independentes. O RELEVO diz a altura; o CLIMA */
+/* (umidade, canal próprio, frequência baixa) diz onde há WePinky.    */
 /*                                                                    */
 /*   fator = suave(rampa da umidade) * suave(rampa da distância)      */
 /*                                                                    */
@@ -143,7 +144,7 @@ float ruidoOitavas(float x, float z, unsigned int canal, int oitavas)
 /*   h = h_normal + fator * (h_poças - h_normal)                      */
 /* e, sem rampa, haveria um degrau de vários blocos na divisa. A      */
 /* segunda rampa deixa o início de fora: em volta de INICIO_X/Z       */
-/* (RAIO_SEM_PANTANO) o fator é 0 e a casinha e a clareira ficam como */
+/* (RAIO_SEM_WEPINKY) o fator é 0 e a casinha e a clareira ficam como */
 /* sempre foram. Só vale o fator 0 exato fora do bioma, assim o mundo */
 /* antigo sai idêntico, bloco a bloco.                                */
 /* ------------------------------------------------------------------ */
@@ -154,10 +155,10 @@ float umidadeEm(int x, int z)
                         CANAL_UMIDADE, OITAVAS_UMIDADE);
 }
 
-float fatorPantano(int x, int z)
+float fatorWepinky(int x, int z)
 {
 #if DEMO_PCG_RAND || DEMO_PCG_LOCAL
-    /* As demonstrações de erro mostram o relevo defeituoso; o pântano
+    /* As demonstrações de erro mostram o relevo defeituoso; o WePinky
        em cima delas só atrapalharia (e, com a posição local, o clima
        seria o mesmo em todo pedaço). Sem bioma, o defeito fica à vista. */
     (void)x; (void)z;
@@ -168,15 +169,15 @@ float fatorPantano(int x, int z)
     dx = x + 0.5f - INICIO_X;
     dz = z + 0.5f - INICIO_Z;
     d  = sqrtf(dx * dx + dz * dz);
-    if (d <= RAIO_SEM_PANTANO) return 0.0f;      /* barato: sem ruído */
+    if (d <= RAIO_SEM_WEPINKY) return 0.0f;      /* barato: sem ruído */
     clima = suave((umidadeEm(x, z) - UMIDADE_INICIO) / (UMIDADE_PLENO - UMIDADE_INICIO));
-    return clima * suave((d - RAIO_SEM_PANTANO) / FAIXA_SEM_PANTANO);
+    return clima * suave((d - RAIO_SEM_WEPINKY) / FAIXA_SEM_WEPINKY);
 #endif
 }
 
-int ehPantano(int x, int z)
+int ehWepinky(int x, int z)
 {
-    return fatorPantano(x, z) >= FATOR_BIOMA;
+    return fatorWepinky(x, z) >= FATOR_BIOMA;
 }
 
 /* ------------------------------------------------------------------ */
@@ -187,7 +188,7 @@ int ehPantano(int x, int z)
 /* com o ruído levado de [0, 1] para [-1, 1]. FREQUENCIA pequena      */
 /* "estica" o ruído: com 0,03, uma célula da grade vira cerca de 33   */
 /* blocos. O resultado é limitado para caber a árvore mais alta.      */
-/* No pântano a altura é misturada com a das poças: um relevo rente   */
+/* No WePinky a altura é misturada com a das poças: um relevo rente   */
 /* à água, de NIVEL_AGUA - 2 a NIVEL_AGUA + 1, onde cada poça vira    */
 /* lagoa e cada ilhota, chão.                                         */
 /* ------------------------------------------------------------------ */
@@ -210,7 +211,7 @@ int alturaDoTerreno(int x, int z)
                      z * (float)(FREQUENCIA), CANAL_TERRENO, OITAVAS);   /* 0..1 */
     h = ALTURA_BASE + (int)floorf(AMPLITUDE * (r - 0.5f) * 2.0f + 0.5f);
 
-    f = fatorPantano(x, z);
+    f = fatorWepinky(x, z);
     if (f > 0.0f) {
         int hp = NIVEL_AGUA - 2 +
                  (int)floorf(ruidoValor(x * (float)(FREQ_POCAS),
@@ -241,8 +242,8 @@ int alturaDoTerreno(int x, int z)
 /*                                           PROB_DIAMANTE das vezes, */
 /*                                           MINERIO_DIAMANTE         */
 /*                                                                    */
-/* No pântano (fatorPantano >= FATOR_BIOMA) o topo é GRAMA_PANTANO se */
-/* h >= NIVEL_AGUA e ARGILA debaixo d'água, com TERRA por baixo; sem  */
+/* No WePinky (fatorWepinky >= FATOR_BIOMA) o topo é GRAMA_ROSA se    */
+/* h >= NIVEL_AGUA e AREIA_ROSA debaixo d'água, com TERRA por baixo; sem */
 /* areia. Na faixa de transição (FATOR_SEM_AREIA <= f < FATOR_BIOMA)  */
 /* não há areia: grama em terra, terra no fundo.                      */
 /*                                                                    */
@@ -262,15 +263,15 @@ void colunaEm(int x, int z)
     int h = alturaDoTerreno(x, z);
 #endif
     int y;
-    float f = fatorPantano(x, z);
-    int pantano = f >= FATOR_BIOMA;
+    float f = fatorWepinky(x, z);
+    int wepinky = f >= FATOR_BIOMA;
 
     /* sobe até o topo da coluna, ou até o nível da água se ela for mais
        baixa, para preencher lagos e mar */
     for (y = 0; y <= h || y <= NIVEL_AGUA; y++) {
         if (y > h)                                colocaBloco(AGUA,  x, y, z);
-        else if (pantano && y == h)               colocaBloco(h >= NIVEL_AGUA ? GRAMA_PANTANO : ARGILA, x, y, z);
-        else if (pantano && y >= h - 3)           colocaBloco(TERRA, x, y, z);
+        else if (wepinky && y == h)               colocaBloco(h >= NIVEL_AGUA ? GRAMA_ROSA : AREIA_ROSA, x, y, z);
+        else if (wepinky && y >= h - 3)           colocaBloco(TERRA, x, y, z);
         else if (f < FATOR_SEM_AREIA &&
                  h <= NIVEL_AGUA + FAIXA_AREIA &&
                  y >= h - 2)                      colocaBloco(AREIA, x, y, z);
@@ -290,7 +291,7 @@ void colunaEm(int x, int z)
 /* Vegetação: decide, só pela posição e pela semente, o que nasce na  */
 /* coluna (x, z). Usa o canal da vegetação, independente do relevo.   */
 /*                                                                    */
-/* Fora do pântano, só na grama (nem areia, nem neve):                */
+/* Fora do WePinky, só na grama (nem areia, nem neve):                */
 /*   r < PROB_ARVORE                  TRONCO  uma árvore (arvoreEm)   */
 /*   r < PROB_ARVORE + PROB_FLOR      PLANTA  uma flor, em planos     */
 /*                                            cruzados (semana 8)     */
@@ -300,20 +301,21 @@ void colunaEm(int x, int z)
 /*   PROB_PAPOULA e PROB_MARGARIDA            em planos cruzados      */
 /*   o resto                          VAZIO   nada                    */
 /*                                                                    */
-/* No pântano (ehPantano, fora da clareira), com r do                 */
-/* CANAL_VEG_PANTANO, decidido ANTES da conta por altura (a lagoa     */
+/* No WePinky (ehWepinky, fora da clareira), com r do                 */
+/* CANAL_VEG_WEPINKY, decidido ANTES da conta por altura (a lagoa     */
 /* está abaixo da faixa de areia):                                    */
 /*   coluna com água (h < NIVEL_AGUA):                                */
-/*     r < PROB_ARVORE_PANTANO, fundo de 1   FOLHA_PANTANO  a árvore  */
-/*                                      do pântano (arvorePantanoEm); */
+/*     r < PROB_ARVORE_WEPINKY, fundo de 1   FOLHA_ROSA  a árvore     */
+/*                                      do WePinky (arvoreRosaEm);    */
 /*                                      em fundo de 2 ou mais, nada   */
-/*     r < ... + PROB_VITORIA_REGIA     VITORIA_REGIA  sobre a água   */
+/*     r < ... + PROB_PETALAS     PETALAS  sobre a água               */
 /*   coluna seca:                                                     */
-/*     r < PROB_ARVORE_PANTANO          FOLHA_PANTANO  a árvore       */
-/*     r < ... + PROB_COGUMELO_PANTANO  CAULE_COGUMELO                */
-/*     r < ... + PROB_TABOA e água num dos 4 vizinhos   TABOA         */
-/* A árvore do pântano é marcada por FOLHA_PANTANO (e não TRONCO) para */
-/* geraPedaco chamar arvorePantanoEm, não arvoreEm.                   */
+/*     r < PROB_ARVORE_WEPINKY          FOLHA_ROSA  a árvore          */
+/*     r < ... + PROB_FRASCO_WEPINKY    VIDRO   um frasco gigante     */
+/*     r < ... + PROB_BATOM_WEPINKY     BASTAO  um batom gigante      */
+/*     r < ... + PROB_PINCEL e água num dos 4 vizinhos   PINCEL       */
+/* A árvore do WePinky é marcada por FOLHA_ROSA (e não TRONCO) para    */
+/* geraPedaco chamar arvoreRosaEm, não arvoreEm.                      */
 /* ------------------------------------------------------------------ */
 
 int vegetacaoEm(int x, int z)
@@ -325,20 +327,25 @@ int vegetacaoEm(int x, int z)
         abs(z - (int)INICIO_Z) <= RAIO_CLAREIRA)
         return VAZIO;   /* clareira no início: nada tapa a câmera de trás */
 
-    if (ehPantano(x, z)) {
-        r = espalha(x, z, CANAL_VEG_PANTANO);
+    if (ehWepinky(x, z)) {
+        if (naAreaDaFabrica(x, z, MARGEM_FABRICA)) return VAZIO;    /* nenhuma copa entra na fábrica */
+        r = espalha(x, z, CANAL_VEG_WEPINKY);
         if (h < NIVEL_AGUA) {
-            if (r < PROB_ARVORE_PANTANO)
-                return h == NIVEL_AGUA - 1 ? FOLHA_PANTANO : VAZIO;
-            if (r < PROB_ARVORE_PANTANO + PROB_VITORIA_REGIA) return VITORIA_REGIA;
+            if (r < PROB_ARVORE_WEPINKY)
+                return h == NIVEL_AGUA - 1 ? FOLHA_ROSA : VAZIO;
+            if (r < PROB_ARVORE_WEPINKY + PROB_PETALAS) return PETALAS;
             return VAZIO;
         }
-        if (r < PROB_ARVORE_PANTANO) return FOLHA_PANTANO;
-        if (r < PROB_ARVORE_PANTANO + PROB_COGUMELO_PANTANO) return CAULE_COGUMELO;
-        if (r < PROB_ARVORE_PANTANO + PROB_COGUMELO_PANTANO + PROB_TABOA &&
+        if (r < PROB_ARVORE_WEPINKY) return FOLHA_ROSA;
+        r -= PROB_ARVORE_WEPINKY;
+        if (r < PROB_FRASCO_WEPINKY) return VIDRO;
+        r -= PROB_FRASCO_WEPINKY;
+        if (r < PROB_BATOM_WEPINKY) return BASTAO;
+        r -= PROB_BATOM_WEPINKY;
+        if (r < PROB_PINCEL &&
             (alturaDoTerreno(x + 1, z) < NIVEL_AGUA || alturaDoTerreno(x - 1, z) < NIVEL_AGUA ||
              alturaDoTerreno(x, z + 1) < NIVEL_AGUA || alturaDoTerreno(x, z - 1) < NIVEL_AGUA))
-            return TABOA;
+            return PINCEL;
         return VAZIO;
     }
 

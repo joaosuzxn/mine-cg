@@ -13,7 +13,7 @@ typedef struct {
     GLuint texturasBlocos[NUM_TIPOS]; /* texturas procedurais, uma por tipo de bloco */
     int    usaTexturasProcedurais;  /* tecla X; 0: atlas */
     GLuint programaAgua, programaFogo;          /* 0 sem shaders */
-    GLint  tempoAguaLoc, tempoFogoLoc, luzAguaLoc, pantanoAguaLoc;  /* uniforms; -1 sem shaders */
+    GLint  tempoAguaLoc, tempoFogoLoc, luzAguaLoc, wepinkyAguaLoc;  /* uniforms; -1 sem shaders */
     GLuint programaFolhas;          /* vento nas folhas e plantas; 0: ficam paradas */
     GLint  tempoFolhasLoc, pontualFolhasLoc;
     int    shadersDisponiveis;      /* 1 se a água e o fogo compilaram */

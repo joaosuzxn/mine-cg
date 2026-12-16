@@ -2,7 +2,7 @@
 #include "entidades/inimigos.h"
 #include "entidades/explosivos.h"
 #include "entidades/arqueiros.h"
-#include "entidades/jacares.h"
+#include "entidades/batons.h"
 #include "entidades/flechas.h"
 #include "mundo/mundo.h"
 #include "mundo/luz.h"
@@ -16,7 +16,6 @@
 #include "render/render.h"
 #include "render/ceu.h"
 #include "sistemas/audio.h"
-#include "sistemas/objetivo.h"
 #include "interface/interface.h"
 
 /* ================================================================== */
@@ -25,10 +24,10 @@
 /* Os zumbis (caixas articuladas, mesma física do personagem: perse-  */
 /* guem, ferem por contato, recuam quando atingidos e, sem vida,      */
 /* somem deixando um item) e o coordenador dos quatro tipos (zumbi,  */
-/* explosivo, arqueiro e jacaré): surgimento, funções comuns de      */
+/* explosivo, arqueiro e batom): surgimento, funções comuns de       */
 /* movimento e golpe, alvo da mira e desenho. Zumbi, explosivo e      */
-/* arqueiro só surgem à noite; o jacaré surge de dia e de noite,      */
-/* na água do pântano (ver jacares.c).                                */
+/* arqueiro só surgem à noite; o batom surge de dia e de noite,       */
+/* na água do WePinky (ver batons.c).                                 */
 /* ================================================================== */
 
 
@@ -180,9 +179,9 @@ int chaoParaSurgir(int x, int z, float largura, float altura)
         int tipo = blocoNoMundo(x, y, z);
 
         if (tipo == VAZIO || tipo == NUVEM) continue;
-        if (ehPlanta(tipo)) continue;        /* vitória-régia, taboa, flor: o chão é o que está embaixo */
+        if (ehPlanta(tipo)) continue;        /* pétala, pincel, flor: o chão é o que está embaixo */
         if (ehTocha(tipo)) return -1;        /* tocha no topo: a coluna é dela */
-        if (tipo == AGUA || tipo == FOLHA || tipo == FOLHA_PANTANO || tipo == TRONCO || tipo == VIDRO ||
+        if (tipo == AGUA || tipo == FOLHA || tipo == FOLHA_ROSA || tipo == TRONCO || tipo == VIDRO ||
             tipo == CHAPEU_COGUMELO || tipo == CAULE_COGUMELO || tipo == CERCA)
             return -1;
         /* a luz da tocha espanta: com nível >= LUZ_SEM_ZUMBI no ar acima do
@@ -196,8 +195,8 @@ int chaoParaSurgir(int x, int z, float largura, float altura)
 
 /* O tipo que surge, dado o sorteio de 0 a 99: 0-49 zumbi, 50-74 explosivo,
    75-99 arqueiro. Se o sorteado está cheio, vale o próximo não cheio na
-   ordem zumbi, explosivo, arqueiro, zumbi; todos cheios, -1. O jacaré
-   fica de fora: só surge no pântano, por jacares.c (por isso cheio[3]). */
+   ordem zumbi, explosivo, arqueiro, zumbi; todos cheios, -1. O batom
+   fica de fora: só surge no WePinky, por batons.c (por isso cheio[3]). */
 int tipoParaSurgir(int sorteio100, const int cheio[3])
 {
     int tipo, k;
@@ -247,7 +246,7 @@ static void surgeEDesaparece(float dt)
         if (DESAPARECEM_DE_DIA) {
             inimigos.tempoSumir -= dt;               /* um por segundo, sem item */
             if (inimigos.tempoSumir <= 0.0f) {
-                for (t = 0; t < NUM_TIPOS_NOTURNOS; t++)    /* o jacaré fica: ele é de dia e de noite */
+                for (t = 0; t < NUM_TIPOS_NOTURNOS; t++)    /* o batom fica: ele é de dia e de noite */
                     if (numInimigosDoTipo(t) > 0) {
                         if (t == INIMIGO_ZUMBI) removeInimigo(0);
                         else if (t == INIMIGO_EXPLOSIVO) removeExplosivo(0);
@@ -319,7 +318,7 @@ void atualizaInimigos(float dt)
 
     if (atualizaExplosivos(dt)) return;     /* uma explosão matou o jogador */
     atualizaArqueiros(dt);
-    if (atualizaJacares(dt)) return;        /* uma mordida matou o jogador */
+    if (atualizaBatons(dt)) return;        /* uma investida matou o jogador */
     if (atualizaFlechas(dt)) return;        /* uma flecha matou o jogador */
 }
 
@@ -397,7 +396,7 @@ int numInimigosDoTipo(int tipo)
     case INIMIGO_ZUMBI:     return inimigos.num;
     case INIMIGO_EXPLOSIVO: return explosivos.num;
     case INIMIGO_ARQUEIRO:  return arqueiros.num;
-    case INIMIGO_JACARE:    return jacares.num;
+    case INIMIGO_BATOM:    return batons.num;
     default:                return 0;
     }
 }
@@ -410,7 +409,7 @@ Inimigo *inimigoDoTipo(int tipo, int i)
     case INIMIGO_ZUMBI:     return &inimigos.lista[i];
     case INIMIGO_EXPLOSIVO: return &explosivos.lista[i].base;
     case INIMIGO_ARQUEIRO:  return &arqueiros.lista[i].base;
-    case INIMIGO_JACARE:    return &jacares.lista[i].base;
+    case INIMIGO_BATOM:    return &batons.lista[i].base;
     default:                return NULL;
     }
 }
@@ -445,17 +444,14 @@ AlvoInimigo inimigoSobORaio(float ox, float oy, float oz, float dx, float dy, fl
 /* O clique esquerdo sobre um alvo */
 void atacaAlvo(AlvoInimigo a)
 {
-    int antes = numInimigosDoTipo(a.tipo);
-
-    if (a.indice < 0 || a.indice >= antes) return;
+    if (a.indice < 0 || a.indice >= numInimigosDoTipo(a.tipo)) return;
     switch (a.tipo) {
     case INIMIGO_ZUMBI:     atacaInimigo(a.indice);   break;
     case INIMIGO_EXPLOSIVO: atacaExplosivo(a.indice); break;
     case INIMIGO_ARQUEIRO:  atacaArqueiro(a.indice);  break;
-    case INIMIGO_JACARE:    atacaJacare(a.indice);    break;
+    case INIMIGO_BATOM:    atacaBatom(a.indice);    break;
     default: break;
     }
-    if (numInimigosDoTipo(a.tipo) < antes) contaInimigoDerrotado(a.tipo);   /* morreu deste golpe */
 }
 
 /* 1 se a caixa de algum inimigo deixou de caber (um bloco colocado a prenderia) */
@@ -483,8 +479,8 @@ void desenhaInimigos(void)
         desenhaExplosivo(&explosivos.lista[i]);
     for (i = 0; i < arqueiros.num; i++)
         desenhaArqueiro(&arqueiros.lista[i]);
-    for (i = 0; i < jacares.num; i++)
-        desenhaJacare(&jacares.lista[i]);
+    for (i = 0; i < batons.num; i++)
+        desenhaBatom(&batons.lista[i]);
     desenhaFlechas();
 }
 
@@ -494,7 +490,7 @@ void esvaziaInimigos(void)
     inimigos.num = 0;
     explosivos.num = 0;
     arqueiros.num = 0;
-    jacares.num = 0;
+    batons.num = 0;
     flechas.num = 0;
 }
 

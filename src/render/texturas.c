@@ -300,26 +300,26 @@ void inicializaShaders(void)
     const char *vertAgua=
         "#version 120\n"
         "uniform float uTempo; varying vec2 vUV; varying vec3 vNormal;"
-        " varying float vPantano; varying float vNeblina;\n"
+        " varying float vWepinky; varying float vNeblina;\n"
         "void main(){ vec4 p=gl_Vertex; float a=p.x*2.2+uTempo*1.5;"
         " float b=p.z*2.8-uTempo*1.1; float o=sin(a)*0.07+cos(b)*0.05;"
         " float dx=0.154*cos(a); float dz=-0.14*sin(b); p.y+=o;"
         " vNormal=normalize(vec3(-dx,1.0,-dz));"
-        " vPantano=gl_Color.a;"
+        " vWepinky=gl_Color.a;"
         " vNeblina=clamp((gl_Fog.end-length((gl_ModelViewMatrix*p).xyz))*gl_Fog.scale,0.0,1.0);"
         " gl_Position=gl_ModelViewProjectionMatrix*p; vUV=gl_MultiTexCoord0.st; }\n";
     const char *fragAgua=
         "#version 120\n"
-        "uniform float uTempo; uniform float uLuz; uniform float uPantano;"
-        " varying vec2 vUV; varying vec3 vNormal; varying float vPantano; varying float vNeblina;"
+        "uniform float uTempo; uniform float uLuz; uniform float uWepinky;"
+        " varying vec2 vUV; varying vec3 vNormal; varying float vWepinky; varying float vNeblina;"
         "void main(){ float b=0.5+0.5*sin(vUV.x*18.0+vUV.y*13.0+uTempo*2.0);"
         " vec3 c=mix(vec3(0.025,0.20,0.48),vec3(0.12,0.62,0.88),b);"
-        " vec3 turvo=mix(vec3(0.16,0.20,0.10),vec3(0.28,0.32,0.16),b);"
-        " c=mix(c,turvo,vPantano);"
+        " vec3 turvo=mix(vec3(0.86,0.30,0.56),vec3(1.0,0.64,0.82),b);"
+        " c=mix(c,turvo,vWepinky);"
         " float d=0.45+0.55*max(dot(normalize(vNormal),normalize(vec3(0.3,0.8,0.4))),0.0);"
         " c=c*d*uLuz;"
-        " float n=mix(1.0,vNeblina,max(vPantano,uPantano));"
-        " gl_FragColor=vec4(mix(gl_Fog.color.rgb,c,n),mix(0.62,0.85,vPantano)); }\n";
+        " float n=mix(1.0,vNeblina,max(vWepinky,uWepinky));"
+        " gl_FragColor=vec4(mix(gl_Fog.color.rgb,c,n),mix(0.62,0.85,vWepinky)); }\n";
     const char *vertFogo=
         "#version 120\n varying vec2 vUV; void main(){"
         " gl_Position=gl_ModelViewProjectionMatrix*gl_Vertex; vUV=gl_MultiTexCoord0.st; }\n";
@@ -337,7 +337,7 @@ void inicializaShaders(void)
     if (render.programaAgua && render.programaFogo) {
         render.tempoAguaLoc=glGetUniformLocation(render.programaAgua,"uTempo");
         render.luzAguaLoc=glGetUniformLocation(render.programaAgua,"uLuz");
-        render.pantanoAguaLoc=glGetUniformLocation(render.programaAgua,"uPantano");
+        render.wepinkyAguaLoc=glGetUniformLocation(render.programaAgua,"uWepinky");
         render.tempoFogoLoc=glGetUniformLocation(render.programaFogo,"uTempo");
         render.shadersDisponiveis=1;
         printf("Shaders de agua e fogo compilados com sucesso.\n");
@@ -444,7 +444,7 @@ void desenhaAgua(void)
     if (!render.shadersDisponiveis || !render.programaAgua) return;
     glUseProgram(render.programaAgua); glUniform1f(render.tempoAguaLoc,tempo);
     glUniform1f(render.luzAguaLoc,ceu.brilho);
-    glUniform1f(render.pantanoAguaLoc,ceu.pantano);
+    glUniform1f(render.wepinkyAguaLoc,ceu.wepinky);
     glDisable(GL_LIGHTING); glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA); glDepthMask(GL_FALSE);
     /* só a superfície, em cada pedaço ativo (ver superficieAguaDoPedaco) */

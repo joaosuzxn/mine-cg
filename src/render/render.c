@@ -50,7 +50,7 @@ Render render = {
 /*                                                                    */
 /* A função desenhaPlanta() utiliza a textura da planta (a da folha, na */
 /* flor) para construir dois planos diagonais cruzados, formando um   */
-/* modelo tridimensional simples (a vitória-régia é um quadrado       */
+/* modelo tridimensional simples (a pétala é um quadrado              */
 /* deitado). O descarte de faces traseiras é desativado               */
 /* temporariamente para que a planta seja visível de ambos os lados.  */
 /* Ao final, os estados gráficos utilizados são restaurados.          */
@@ -130,9 +130,9 @@ static void planosCruzados(float margem, float alto, float s0, float t0, float l
 }
 
 /* A flor (PLANTA) usa a célula da folha, como sempre; as outras, a
-   delas, em planos cruzados (o cipó vai de 0 a 1 de altura para a corrente
-   emendar de uma célula na outra); a vitória-régia é um quadrado deitado de
-   0,875 de lado, ALTURA_VITORIA_REGIA acima da base da célula: um pouco mais
+   delas, em planos cruzados (a fita vai de 0 a 1 de altura para a corrente
+   emendar de uma célula na outra); a pétala é um quadrado deitado de
+   0,875 de lado, ALTURA_PETALAS acima da base da célula: um pouco mais
    alto que o vértice da água sobe nas ondas do shader, para não afundar. */
 void desenhaPlanta(int tipo, int x, int y, int z)
 {
@@ -158,22 +158,22 @@ void desenhaPlanta(int tipo, int x, int y, int z)
     glTranslatef((float)x, (float)y, (float)z);
     origemDoVento((float)x, (float)y, (float)z);    /* o vértice é local: o vento precisa do lugar no mundo */
 
-    if (tipo == VITORIA_REGIA) {
+    if (tipo == PETALAS) {
         pesoDoVento(0.0f, 0);           /* boia: o vento não a leva */
         glNormal3f(0.0f, 1.0f, 0.0f);   /* deitada: iluminada de cima, sem herdar a normal da face anterior */
         glBegin(GL_QUADS);
-            glTexCoord2f(s0,        t0 + lado);  glVertex3f(0.0625f, ALTURA_VITORIA_REGIA, 0.9375f);
-            glTexCoord2f(s0 + lado, t0 + lado);  glVertex3f(0.9375f, ALTURA_VITORIA_REGIA, 0.9375f);
-            glTexCoord2f(s0 + lado, t0);         glVertex3f(0.9375f, ALTURA_VITORIA_REGIA, 0.0625f);
-            glTexCoord2f(s0,        t0);         glVertex3f(0.0625f, ALTURA_VITORIA_REGIA, 0.0625f);
+            glTexCoord2f(s0,        t0 + lado);  glVertex3f(0.0625f, ALTURA_PETALAS, 0.9375f);
+            glTexCoord2f(s0 + lado, t0 + lado);  glVertex3f(0.9375f, ALTURA_PETALAS, 0.9375f);
+            glTexCoord2f(s0 + lado, t0);         glVertex3f(0.9375f, ALTURA_PETALAS, 0.0625f);
+            glTexCoord2f(s0,        t0);         glVertex3f(0.0625f, ALTURA_PETALAS, 0.0625f);
         glEnd();
     } else if (tipo == PLANTA) {
         planosCruzados(0.15f, 0.9f, s0, t0, lado, 0.0f, VENTO_PLANTA);
     } else {
         glNormal3f(0.0f, 1.0f, 0.0f);   /* as outras: mesma luz de cima */
-        /* o cipó anda inteiro com a folha que o segura, para a corrente não
+        /* a fita anda inteira com a folha que o segura, para a corrente não
            se partir entre uma célula e outra; as outras têm o pé preso */
-        if (tipo == CIPO) planosCruzados(0.15f, 1.0f, s0, t0, lado, VENTO_FOLHA, VENTO_FOLHA);
+        if (tipo == FITA) planosCruzados(0.15f, 1.0f, s0, t0, lado, VENTO_FOLHA, VENTO_FOLHA);
         else              planosCruzados(0.15f, 1.0f, s0, t0, lado, 0.0f, VENTO_PLANTA);
     }
 
@@ -263,9 +263,9 @@ void superficieAguaDoPedaco(Pedaco *p)
                     int x = p->px * LADO_PEDACO + lx;   /* local -> mundo */
                     int z = p->pz * LADO_PEDACO + lz;
 
-                    /* o fator do pântano da coluna vai no alfa da cor: o shader
+                    /* o fator do WePinky da coluna vai no alfa da cor: o shader
                        turva a água por ele (e o grava na lista) */
-                    glColor4f(1.0f, 1.0f, 1.0f, fatorPantano(x, z));
+                    glColor4f(1.0f, 1.0f, 1.0f, fatorWepinky(x, z));
                     glBegin(GL_QUADS);
                     for (i = 0; i < 4; i++)
                         for (j = 0; j < 4; j++) {

@@ -32,9 +32,11 @@ void s11_explosao(float x, float y, float z);
 void s11_pavio(float x, float y, float z);
 void s11_arco(float x, float y, float z);
 void s11_flecha_crava(float x, float y, float z);
-/* pântano: sons do jacaré e a intensidade (0 a 1) do laço do bioma */
-void s11_jacare_bote(float x, float y, float z);
-void s11_jacare_mordida(float x, float y, float z);
-void s11_pantano(float intensidade);
+/* WePinky: sons do batom e a intensidade (0 a 1) do laço do bioma  */
+void s11_batom_bote(float x, float y, float z);
+void s11_batom_golpe(float x, float y, float z);
+void s11_moedor(float x, float y, float z);      /* triturou um perfuminho */
+void s11_perfuminho(float x, float y, float z);  /* um perfuminho salvo, contente */
+void s11_wepinky(float intensidade);
 
 #endif /* AUDIO_H */

@@ -1,5 +1,6 @@
 #include "jogo.h"
 #include "mundo/geracao.h"
+#include "mundo/fabrica.h"
 #include "mundo/mundo.h"
 #include "mundo/alteracoes.h"
 #include "mundo/luz.h"
@@ -226,32 +227,32 @@ void arvoreEm(int x, int z)
 }
 
 /* ------------------------------------------------------------------ */
-/* Árvore do pântano, plantada na coluna (x, z): tronco mais alto que a  */
-/* comum, copa larga de FOLHA_PANTANO e cipós pendurados sob a borda.   */
+/* Árvore do WePinky, plantada na coluna (x, z): tronco mais alto que a  */
+/* comum, copa larga de FOLHA_ROSA e fitas penduradas sob a borda.      */
 /*                                                                      */
 /*   topo+1        F F F          3 x 3                                 */
 /*   topo       F F F F F         5 x 5, o tronco no meio               */
 /*   topo-1  c  F F T F F  c     5 x 5; sob as folhas da borda, os      */
-/*           c               c   cipós (c), de 1 a 3 de comprimento     */
+/*           c               c   fitas (c), de 1 a 3 de comprimento     */
 /*   h+1..      T                tronco, de h + 1 a topo                */
 /*                                                                      */
-/* topo = max(h, NIVEL_AGUA) + 4 ou + 5 (sorteado no CANAL_CIPO). Em   */
+/* topo = max(h, NIVEL_AGUA) + 4 ou + 5 (sorteado no CANAL_FITA). Em   */
 /* água de 1 de fundo (h = NIVEL_AGUA - 1) o tronco sai do fundo e      */
 /* atravessa a água. A copa tem raio 2 como a da árvore comum: cabe na  */
 /* MARGEM_COPA que geraPedaco já olha além da borda do pedaço, e os     */
-/* cipós, que descem da borda dela, também.                             */
+/* fitas, que descem da borda dela, também.                             */
 /*                                                                      */
 /* Vizinho sem estar gerado: tudo aqui sai de alturaDoTerreno e espalha  */
-/* (o cipó de uma folha da borda decide sozinho, pela posição dela,    */
+/* (a fita de uma folha da borda decide sozinha, pela posição dela,    */
 /* até onde desce); nada lê blocoNoMundo. Assim o pedaço vizinho,      */
 /* gerado depois, completa a árvore igual, vindo de qualquer lado.      */
 /* ------------------------------------------------------------------ */
 
-void arvorePantanoEm(int x, int z)
+void arvoreRosaEm(int x, int z)
 {
     int h = alturaDoTerreno(x, z);
     int base = h > NIVEL_AGUA ? h : NIVEL_AGUA;
-    int topo = base + 4 + (espalha(x, z, CANAL_CIPO) < 0.5f ? 0 : 1);
+    int topo = base + 4 + (espalha(x, z, CANAL_FITA) < 0.5f ? 0 : 1);
     int y, dx, dz;
 
     for (y = h + 1; y <= topo; y++)
@@ -261,28 +262,28 @@ void arvorePantanoEm(int x, int z)
         for (dx = -2; dx <= 2; dx++)
             for (dz = -2; dz <= 2; dz++)
                 if (dx != 0 || dz != 0)
-                    colocaBloco(FOLHA_PANTANO, x + dx, y, z + dz);
+                    colocaBloco(FOLHA_ROSA, x + dx, y, z + dz);
 
     for (dx = -1; dx <= 1; dx++)                        /* e a menor, por cima */
         for (dz = -1; dz <= 1; dz++)
-            colocaBloco(FOLHA_PANTANO, x + dx, topo + 1, z + dz);
+            colocaBloco(FOLHA_ROSA, x + dx, topo + 1, z + dz);
 
-    /* cipós sob as folhas da borda da camada de baixo */
+    /* fitas sob as folhas da borda da camada de baixo */
     for (dx = -2; dx <= 2; dx++)
         for (dz = -2; dz <= 2; dz++) {
             int xf = x + dx, zf = z + dz, chao, comprimento, k;
             float r;
 
             if (abs(dx) != 2 && abs(dz) != 2) continue;  /* só a borda */
-            r = espalha(xf, zf, CANAL_CIPO);
-            if (r >= PROB_CIPO) continue;
-            comprimento = 1 + (int)(r / PROB_CIPO * 3.0f);   /* 1 a 3 */
+            r = espalha(xf, zf, CANAL_FITA);
+            if (r >= PROB_FITA) continue;
+            comprimento = 1 + (int)(r / PROB_FITA * 3.0f);   /* 1 a 3 */
             if (comprimento > 3) comprimento = 3;
             chao = alturaDoTerreno(xf, zf);
             if (chao < NIVEL_AGUA) chao = NIVEL_AGUA;
             for (k = 1; k <= comprimento; k++) {
                 if (topo - 1 - k <= chao + 1) break;    /* nem na água nem no chão: sobra uma célula livre */
-                colocaBloco(CIPO, xf, topo - 1 - k, zf);
+                colocaBloco(FITA, xf, topo - 1 - k, zf);
             }
         }
 }
@@ -324,6 +325,53 @@ void cogumeloEm(int x, int z)
     for (dx = -1; dx <= 1; dx++)
         for (dz = -1; dz <= 1; dz++)
             colocaBloco(CHAPEU_COGUMELO, x + dx, chao + 7, z + dz);
+}
+
+/* ------------------------------------------------------------------ */
+/* Os gigantes do WePinky, de raio 1, sobre o centro (x, z):          */
+/*                                                                    */
+/*   batom:   +7    v          frasco:  +7   p p p    tampa           */
+/*            +6    v v                 +6     o      gargalo         */
+/*            +5  v v v                 +5   p p p                    */
+/*            +4  o o o                 +4   V ~ V    vidro com       */
+/*            +3  o o o                 +3   V ~ V    perfume dentro  */
+/*            +2  p p p                 +2   V ~ V                    */
+/*            +1  p p p                 +1   p p p                    */
+/*                                                                    */
+/* (v bastão de cera, cortado em bisel; o dourado; p plástico rosa).  */
+/* O pé de cada coluna desce até o terreno dela, que pode ser mais    */
+/* baixo que o do centro.                                             */
+/* ------------------------------------------------------------------ */
+
+void batomGiganteEm(int x, int z, int chao)
+{
+    int dx, dz, y;
+
+    for (dx = -1; dx <= 1; dx++)
+        for (dz = -1; dz <= 1; dz++) {
+            for (y = alturaDoTerreno(x + dx, z + dz) + 1; y <= chao && chao < NIVEL_AGUA + 3; y++)
+                colocaBloco(PLASTICO_ROSA, x + dx, y, z + dz);
+            for (y = 1; y <= 2; y++) colocaBloco(PLASTICO_ROSA, x + dx, chao + y, z + dz);
+            for (y = 3; y <= 4; y++) colocaBloco(DOURADO, x + dx, chao + y, z + dz);
+            for (y = 5; y <= 6 - dx; y++)               /* o bisel: um lado mais alto que o outro */
+                if (dx == 0 || dz == 0) colocaBloco(BASTAO, x + dx, chao + y, z + dz);
+        }
+}
+
+void frascoGiganteEm(int x, int z)
+{
+    int chao = alturaDoTerreno(x, z), dx, dz, y;
+
+    for (dx = -1; dx <= 1; dx++)
+        for (dz = -1; dz <= 1; dz++) {
+            for (y = alturaDoTerreno(x + dx, z + dz) + 1; y <= chao + 1; y++)
+                colocaBloco(PLASTICO_ROSA, x + dx, y, z + dz);
+            for (y = chao + 2; y <= chao + 4; y++)
+                colocaBloco(dx == 0 && dz == 0 ? AGUA : VIDRO, x + dx, y, z + dz);
+            colocaBloco(PLASTICO_ROSA, x + dx, chao + 5, z + dz);
+            colocaBloco(PLASTICO_ROSA, x + dx, chao + 7, z + dz);
+        }
+    colocaBloco(DOURADO, x, chao + 6, z);
 }
 
 /* ------------------------------------------------------------------ */
@@ -432,11 +480,12 @@ static void cenarioFixo(void)
 /*      colunas ALÉM da borda: a copa e o chapéu têm raio 2, e uma    */
 /*      árvore plantada no vizinho pode ter folhas dentro deste       */
 /*      pedaço. colocaBloco grava só o que cai dentro;                */
-/*   4. o cenário fixo perto do início;                               */
+/*   4. a fábrica da região, se passar por aqui, e o cenário fixo     */
+/*      perto do início;                                              */
 /*   5. as alterações do jogador que caem neste pedaço.               */
 /* ------------------------------------------------------------------ */
 
-#define MARGEM_COPA 2               /* raio da copa da árvore (arvoreEm e arvorePantanoEm) */
+#define MARGEM_COPA 2               /* raio da copa da árvore (arvoreEm e arvoreRosaEm) */
 
 void geraPedaco(Pedaco *p, int px, int pz)
 {
@@ -465,13 +514,16 @@ void geraPedaco(Pedaco *p, int px, int pz)
             int v = vegetacaoEm(x, z);
             if (v == TRONCO)              arvoreEm(x, z);
             else if (v == CAULE_COGUMELO) cogumeloEm(x, z);
-            else if (v == FOLHA_PANTANO)  arvorePantanoEm(x, z);
-            else if (v == VITORIA_REGIA)  colocaBloco(VITORIA_REGIA, x, NIVEL_AGUA + 1, z);
-            else if (v != VAZIO)          colocaBloco(v, x, alturaDoTerreno(x, z) + 1, z);   /* flores, capim e taboa */
+            else if (v == FOLHA_ROSA)  arvoreRosaEm(x, z);
+            else if (v == VIDRO)          frascoGiganteEm(x, z);
+            else if (v == BASTAO)         batomGiganteEm(x, z, alturaDoTerreno(x, z));
+            else if (v == PETALAS)  colocaBloco(PETALAS, x, NIVEL_AGUA + 1, z);
+            else if (v != VAZIO)          colocaBloco(v, x, alturaDoTerreno(x, z) + 1, z);   /* flores, capim e pincel */
         }
 #endif
 
-    cenarioFixo();                                          /* 4 */
+    constroiFabrica(px, pz);                                /* 4 */
+    cenarioFixo();
 
     reaplicaAlteracoes(px, pz);                                    /* 5 */
 
@@ -555,7 +607,7 @@ void posicaoInicial(void)
                 y = topoDaColuna(x, z);
                 if (y < 0) continue;
                 tipo = blocoNoMundo(x, y, z);
-                if (tipo == AGUA || tipo == FOLHA || tipo == FOLHA_PANTANO || tipo == TRONCO || tipo == VIDRO ||
+                if (tipo == AGUA || tipo == FOLHA || tipo == FOLHA_ROSA || tipo == TRONCO || tipo == VIDRO ||
                     tipo == CHAPEU_COGUMELO || tipo == CAULE_COGUMELO || tipo == CERCA)
                     continue;
                 if (blocoSolido(x, y + 1, z) || blocoSolido(x, y + 2, z))

@@ -10,6 +10,7 @@
 #include "render/camera.h"
 #include "render/bloco.h"
 #include "entidades/itens.h"
+#include "entidades/perfuminhos.h"
 #include "entidades/inimigos.h"
 #include "sistemas/audio.h"
 #include "interface/interface.h"
@@ -313,8 +314,8 @@ void soltaTochasSemApoio(int x, int y, int z)
 }
 
 /* A planta de tipo `tipo` poderia estar em (x, y, z), olhando o mundo como
-   está agora? A flor e a taboa pedem bloco sólido embaixo; a vitória-régia,
-   água; o cipó, folha (comum ou do pântano) ou outro cipó em cima. Serve ao
+   está agora? A flor e o pincel pedem bloco sólido embaixo; a pétala,
+   água; a fita, folha (comum ou do WePinky) ou outra fita em cima. Serve ao
    colocar (que recusa o que não tem apoio) e ao soltar (que tira o que
    perdeu o apoio), para as duas regras nunca divergirem. */
 static int plantaTemApoio(int tipo, int x, int y, int z)
@@ -323,17 +324,17 @@ static int plantaTemApoio(int tipo, int x, int y, int z)
     int emCima  = dentroDoMundo(x, y + 1, z) ? blocoNoMundo(x, y + 1, z) : VAZIO;
 
     switch (tipo) {
-        case VITORIA_REGIA: return embaixo == AGUA;
-        case CIPO:          return emCima == FOLHA || emCima == FOLHA_PANTANO || emCima == CIPO;
-        default:            return y > 0 && blocoSolido(x, y - 1, z);   /* flores, capim e taboa */
+        case PETALAS: return embaixo == AGUA;
+        case FITA:          return emCima == FOLHA || emCima == FOLHA_ROSA || emCima == FITA;
+        default:            return y > 0 && blocoSolido(x, y - 1, z);   /* flores, capim e pincel */
     }
 }
 
 /* Depois de mudar a célula (x, y, z) (tirada, ou ocupada por outro bloco),
    as plantas que se apoiavam nela ficam no ar e somem, sem item: a flor ou
-   a taboa em cima de um bloco que deixou de ser sólido, a vitória-régia em
-   cima de água que sumiu e a corrente de cipós pendurada (de y - 1 para
-   baixo) de uma folha ou cipó que sumiu. Cada uma fica lembrada ao regerar.
+   o pincel em cima de um bloco que deixou de ser sólido, a pétala em
+   cima de água que sumiu e a corrente de fitas pendurada (de y - 1 para
+   baixo) de uma folha ou fita que sumiu. Cada uma fica lembrada ao regerar.
    Tudo ou nada: primeiro junta TODAS as células que sairiam e pergunta
    alteracoesCabem para o conjunto; sem lugar no registro, nada some (uma
    corrente inteira flutuando é melhor que uma cortada ao meio, ou que
@@ -344,16 +345,16 @@ void soltaPlantasSemApoio(int x, int y, int z)
 
     if (dentroDoMundo(x, y + 1, z)) {
         tipo = blocoNoMundo(x, y + 1, z);
-        if (ehPlanta(tipo) && tipo != CIPO &&
+        if (ehPlanta(tipo) && tipo != FITA &&
             !plantaTemApoio(tipo, x, y + 1, z)) {
             sai[n][0] = x;  sai[n][1] = y + 1;  sai[n][2] = z;  n++;
         }
     }
 
     topo = y - 1;
-    if (dentroDoMundo(x, topo, z) && blocoNoMundo(x, topo, z) == CIPO &&
-        !plantaTemApoio(CIPO, x, topo, z))
-        for (baixo = topo; dentroDoMundo(x, baixo, z) && blocoNoMundo(x, baixo, z) == CIPO; baixo--) {
+    if (dentroDoMundo(x, topo, z) && blocoNoMundo(x, topo, z) == FITA &&
+        !plantaTemApoio(FITA, x, topo, z))
+        for (baixo = topo; dentroDoMundo(x, baixo, z) && blocoNoMundo(x, baixo, z) == FITA; baixo--) {
             sai[n][0] = x;  sai[n][1] = baixo;  sai[n][2] = z;  n++;
         }
 
@@ -381,13 +382,15 @@ int tiraBloco(int x, int y, int z, int soltaItem)
     registraAlteracao(x, y, z, VAZIO);      /* lembrada ao regerar */
     if (soltaItem && tipo != VAZIO) {       /* som e fragmentos (semana 11) */
         s11_break(tipo, (float)x, (float)y, (float)z);
-        criaItem(tipo, x + 0.5f, y + 0.5f - LADO_ITEM / 2.0f, z + 0.5f);
+        if (tipo != MOEDOR)                 /* o moedor vira sucata, não item */
+            criaItem(tipo, x + 0.5f, y + 0.5f - LADO_ITEM / 2.0f, z + 0.5f);
     }
     /* as tochas que caem junto já estão no registro (toda tocha nasce de
        colocaBlocoMirado, que a registra): só trocam o tipo, sem gastar
        lugar; a MARGEM_ALTERACOES é a folga caso isso um dia mude */
     soltaTochasSemApoio(x, y, z);
     soltaPlantasSemApoio(x, y, z);
+    if (tipo == MOEDOR) moedorQuebrado(x, y, z);    /* solta o perfuminho da linha */
     return 1;
 }
 
@@ -558,7 +561,7 @@ void colocaBlocoMirado(void)
             if (!dest || dest->numTochas >= MAX_TOCHAS_PEDACO) return;
         }
     }
-    /* vitória-régia só sobre a água, cipó só sob folha ou cipó, as outras só sobre
+    /* pétala só sobre a água, fita só sob folha ou fita, as outras só sobre
        bloco sólido: fora disso, recusa em silêncio (a muda segue como era) */
     if (ehPlanta(item) && item != PLANTA) {
         if (anterior != VAZIO) return;
@@ -579,7 +582,7 @@ void colocaBlocoMirado(void)
         return;
     }
     registraAlteracao(mira.alvo.ax, mira.alvo.ay, mira.alvo.az, tipo);  /* lembrada ao regerar */
-    soltaPlantasSemApoio(mira.alvo.ax, mira.alvo.ay, mira.alvo.az);  /* água ocupada: a vitória-régia em cima some */
+    soltaPlantasSemApoio(mira.alvo.ax, mira.alvo.ay, mira.alvo.az);  /* água ocupada: a pétala em cima some */
     s11_place(item, (float)mira.alvo.ax, (float)mira.alvo.ay, (float)mira.alvo.az);  /* som */
 
     if (CONSOME_ITENS) {

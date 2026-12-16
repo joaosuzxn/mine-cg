@@ -7,7 +7,7 @@
 #include "entidades/inimigos.h"
 #include "entidades/explosivos.h"
 #include "entidades/arqueiros.h"
-#include "entidades/jacares.h"
+#include "entidades/batons.h"
 #include "sistemas/audio.h"
 #include "sistemas/particulas.h"
 
@@ -38,7 +38,7 @@ int danoDaExplosao(float d)
 int celulaExplode(int tipo, int y)
 {
     if (y <= 0) return 0;
-    return tipo != VAZIO && tipo != AGUA && tipo != OBSIDIANA;
+    return tipo != VAZIO && tipo != AGUA && tipo != OBSIDIANA && tipo != MOEDOR;
 }
 
 /* Distância 3D do centro (cx, cy, cz) ao ponto (px, py, pz) e o empurrão
@@ -99,7 +99,7 @@ static void abreEsfera(float cx, float cy, float cz)
             emissoes++;
         }
 
-        /* (a planta sobre a célula tirada, o cipó pendurado e a vitória-régia
+        /* (a planta sobre a célula tirada, a fita pendurada e a pétala
            sobre a água somem sozinhos: tiraBloco chama soltaPlantasSemApoio) */
     }
 }
@@ -137,13 +137,13 @@ int explode(float cx, float cy, float cz)
         dano = danoDaExplosao(d);
         if (dano > 0) fereArqueiro(i, dano, ex, ez);
     }
-    for (i = jacares.num - 1; i >= 0; i--) {
-        const Inimigo *e = &jacares.lista[i].base;
+    for (i = batons.num - 1; i >= 0; i--) {
+        const Inimigo *e = &batons.lista[i].base;
 
         d = distanciaEEmpurrao(cx, cy, cz, e->corpo.x, e->corpo.y + e->corpo.altura / 2.0f,
                                e->corpo.z, &ex, &ez);
         dano = danoDaExplosao(d);
-        if (dano > 0) fereJacare(i, dano, ex, ez);
+        if (dano > 0) fereBatom(i, dano, ex, ez);
     }
 
     /* (c) fumaça espalhada pela bola de fogo, e o som */

@@ -42,15 +42,20 @@ int celulaDaFace(int tipo, int face)
         case TRONCO:
             if (face == FACE_TOPO || face == FACE_BASE) return CEL_ANEIS;
             return CEL_CASCA;
-        case GRAMA_PANTANO:
-            if (face == FACE_TOPO) return CEL_GRAMA_PANTANO_TOPO;
+        case GRAMA_ROSA:
+            if (face == FACE_TOPO) return CEL_GRAMA_ROSA_TOPO;
             if (face == FACE_BASE) return CEL_TERRA;
-            return CEL_GRAMA_PANTANO_LADO;
-        case FOLHA_PANTANO: return CEL_FOLHA_PANTANO;
-        case ARGILA: return CEL_ARGILA;
-        case VITORIA_REGIA: return CEL_VITORIA_REGIA;
-        case CIPO:   return CEL_CIPO;
-        case TABOA:  return CEL_TABOA;
+            return CEL_GRAMA_ROSA_LADO;
+        case FOLHA_ROSA: return CEL_FOLHA_ROSA;
+        case AREIA_ROSA: return CEL_AREIA_ROSA;
+        case PETALAS: return CEL_PETALAS;
+        case FITA:   return CEL_FITA;
+        case PINCEL:  return CEL_PINCEL;
+        case PLASTICO_ROSA: return CEL_PLASTICO;
+        case DOURADO:       return CEL_DOURADO;
+        case BASTAO:        return CEL_BASTAO;
+        case MOEDOR:        return face == FACE_TOPO ? CEL_MOEDOR_TOPO : CEL_MOEDOR_LADO;
+        case ESTEIRA:       return CEL_ESTEIRA;
         case PAPOULA:   return CEL_PAPOULA;
         case MARGARIDA: return CEL_MARGARIDA;
         case CAPIM:     return CEL_CAPIM;
@@ -93,15 +98,15 @@ void coordenadasDaCelula(int celula, float *s0, float *t0, float *lado)
 }
 
 /* ------------------------------------------------------------------ */
-/* Planta: o que é desenhado em planos (ou deitado, a vitória-régia), */
+/* Planta: o que é desenhado em planos (ou deitado, a pétala),        */
 /* atravessável, sem face de cubo e sem esconder nada. É tudo que     */
-/* antes se dizia "== PLANTA": a flor, as três do pântano e as três da */
+/* antes se dizia "== PLANTA": a flor, as três do WePinky e as três da */
 /* grama (papoula, margarida e capim).                                */
 /* ------------------------------------------------------------------ */
 
 int ehPlanta(int tipo)
 {
-    return tipo == PLANTA || tipo == VITORIA_REGIA || tipo == CIPO || tipo == TABOA ||
+    return tipo == PLANTA || tipo == PETALAS || tipo == FITA || tipo == PINCEL ||
            tipo == PAPOULA || tipo == MARGARIDA || tipo == CAPIM;
 }
 
@@ -116,7 +121,7 @@ int ehPlanta(int tipo)
 
 int passadaDoBloco(int tipo)
 {
-    if (tipo == FOLHA || tipo == FOLHA_PANTANO || ehPlanta(tipo))
+    if (tipo == FOLHA || tipo == FOLHA_ROSA || ehPlanta(tipo))
         return PASSADA_RECORTE;
 
     if (tipo == VIDRO || tipo == AGUA)
@@ -206,9 +211,13 @@ void corDaFace(int tipo, float brilho, float tom)
         case EXPLOSIVO_CORPO: r = 0.28f; g = 0.29f; b = 0.32f; break;  /* explosivo: cinza-chumbo */
         case EXPLOSIVO_FAIXA: r = 0.70f; g = 0.12f; b = 0.12f; break;  /* e faixa vermelha */
         case ARQUEIRO_OSSO:   r = 0.88f; g = 0.86f; b = 0.78f; break;  /* arqueiro: branco-osso */
-        case JACARE_COURO:    r = 0.20f; g = 0.34f; b = 0.18f; break;  /* jacaré: verde-escuro */
-        case JACARE_BARRIGA:  r = 0.72f; g = 0.70f; b = 0.46f; break;  /* barriga amarelada */
-        case JACARE_OLHO:     r = 0.95f; g = 0.82f; b = 0.12f; break;  /* olho amarelo */
+        case BATOM_CERA:      r = 0.86f; g = 0.08f; b = 0.24f; break;  /* batom: cera vermelha */
+        case BATOM_ESTOJO:    r = 0.16f; g = 0.10f; b = 0.14f; break;  /* estojo quase preto */
+        case BATOM_OLHO:     r = 0.95f; g = 0.82f; b = 0.12f; break;  /* olho amarelo */
+        case FRASCO_ROSA:     r = 1.00f; g = 0.55f; b = 0.76f; break;  /* perfuminho */
+        case FRASCO_ESCURO:   r = 0.72f; g = 0.14f; b = 0.42f; break;
+        case FRASCO_PUPILA:   r = 0.12f; g = 0.05f; b = 0.10f; break;
+        case COR_DOURADA:     r = 0.93f; g = 0.73f; b = 0.28f; break;
         case COR_METAL:       r = 0.74f; g = 0.78f; b = 0.83f; break;  /* ferramentas: aço */
         case COR_FERROLHO:    r = 0.11f; g = 0.11f; b = 0.13f; break;  /* glock */
         case COR_POLIMERO:    r = 0.22f; g = 0.22f; b = 0.24f; break;
@@ -267,15 +276,15 @@ static const float verticesDaFace[6][4][3] = {
     { {0,0,0}, {1,0,0}, {1,0,1}, {0,0,1} },     /* base (y = 0) */
 };
 
-/* Água sem shader (ou sem listas): no pântano a cor do bloco puxa para o verde
-   turvo e escurece, pelo fator da coluna. Com GL_MODULATE o alfa final é o do
-   texel (ALFA_AGUA) vezes o do vértice, então ele não passa de 0,6: o ganho de
-   opacidade vem do tom mais escuro. Fora do pântano, branco e alfa 1, como antes. */
+/* Água sem shader (ou sem listas): no WePinky a cor do bloco puxa para o rosa
+   do perfume, pelo fator da coluna. Com GL_MODULATE o alfa final é o do
+   texel (ALFA_AGUA) vezes o do vértice, então ele não passa de 0,6.
+   Fora do WePinky, branco e alfa 1, como antes. */
 static void corDaAguaTurva(int x, int z)
 {
-    float f = fatorPantano(x, z);
+    float f = fatorWepinky(x, z);
 
-    glColor4f(1.0f - 0.55f * f, 1.0f - 0.30f * f, 1.0f - 0.75f * f, 1.0f);
+    glColor4f(1.0f, 1.0f - 0.55f * f, 1.0f - 0.35f * f, 1.0f);
 }
 
 /* O tipo se desenha com textura (e não com cor sólida)? É o que decide se ele
@@ -347,7 +356,7 @@ void facesDoBloco(int tipo, float tom, int faces,
     int texturizado = tipoTexturizado(tipo);
     int f, v;
 
-    if (tipo == FOLHA || tipo == FOLHA_PANTANO) {   /* para o shader do vento */
+    if (tipo == FOLHA || tipo == FOLHA_ROSA) {   /* para o shader do vento */
         pesoDoVento(VENTO_FOLHA, luz.ativa);
         origemDoVento((float)luz.origem[0], (float)luz.origem[1], (float)luz.origem[2]);
     }

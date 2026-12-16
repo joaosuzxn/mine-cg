@@ -70,7 +70,7 @@ int alteracaoCabe(int x, int y, int z)
 
 /* O mesmo para um conjunto de n posições distintas, de uma vez: cabem se
    as que ainda não estão no registro, somadas às que já há, ficam além da
-   margem. Serve a quem tira várias coisas juntas (a corrente de cipós) e
+   margem. Serve a quem tira várias coisas juntas (a corrente de fitas) e
    não pode deixar nenhuma pela metade. Sem lugar, marca cheio e avisa. */
 int alteracoesCabem(const int pos[][3], int n)
 {
@@ -84,6 +84,13 @@ int alteracoesCabem(const int pos[][3], int n)
                "lugar novo ficam recusados.\n", MAX_ALTERACOES);
     alteracoes.cheio = 1;
     return 0;
+}
+
+int tipoAlterado(int x, int y, int z)
+{
+    int indice = alteracoes.tabela[casaDaPosicao(x, y, z)];
+
+    return indice == 0 ? -1 : alteracoes.lista[indice - 1].tipo;
 }
 
 /* Registra que (x, y, z) passou a ser tipo; se a posição já foi

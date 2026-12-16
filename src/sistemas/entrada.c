@@ -16,6 +16,7 @@
 #include "sistemas/objetivo.h"
 #include "interface/interface.h"
 #include "sistemas/entrada.h"
+#include "entidades/perfuminhos.h"
 
 /* Fonte do som da água: a superfície de água mais próxima do ouvinte,
    procurada a cada 250 ms num cubo de RAIO_SOM_AGUA colunas em volta
@@ -455,10 +456,10 @@ static void atualizaJogo(void)
 
     if (dt <= 0.0f) return;                 /* sem tempo, nada a simular */
     entrada.dtDoQuadro = dt;
-    /* o ar do pântano chega aos poucos: o alvo é o fator da coluna do jogador */
-    ceu.pantano = aproximaPantano(ceu.pantano,
-                                  fatorPantano((int)floorf(jogador.corpo.x), (int)floorf(jogador.corpo.z)), dt);
-    s11_pantano(ceu.pantano);               /* o laço de insetos e sapos acompanha o ar do pântano */
+    /* o ar do WePinky chega aos poucos: o alvo é o fator da coluna do jogador */
+    ceu.wepinky = aproximaWepinky(ceu.wepinky,
+                                  fatorWepinky((int)floorf(jogador.corpo.x), (int)floorf(jogador.corpo.z)), dt);
+    s11_wepinky(ceu.wepinky);               /* a caixinha de música acompanha o ar do WePinky */
     ceu.anguloSol += (360.0f / ceu.duracaoCiclo) * dt;
     if (ceu.anguloSol >= 360.0f) ceu.anguloSol -= 360.0f;
 
@@ -530,6 +531,7 @@ static void atualizaJogo(void)
     /* o resto do mundo, depois do movimento do personagem; a mira vem por
        último, com a câmera, os inimigos e os blocos já atualizados */
     atualizaInimigos(dt);
+    if (ui.estado == ESTADO_JOGANDO) atualizaPerfuminhos(dt);
     atualizaItens(dt);
     atualizaMira();
     avancaGolpe(dt);

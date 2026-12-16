@@ -13,7 +13,7 @@ typedef struct {
     float  anguloSol;       /* graus: 0 nasce, 90 meio-dia, 270 meia-noite */
     float  duracaoCiclo;    /* segundos por volta; a tecla T alterna com 20 */
     float  brilho;          /* 0,25 noite a 1 dia; escurece a água */
-    float  pantano;         /* 0 fora, 1 no pântano pleno; suavizado em atualizaJogo */
+    float  wepinky;         /* 0 fora, 1 no WePinky pleno; suavizado em atualizaJogo */
     Cor    horizonte, zenite;   /* atualizadas a cada quadro */
     GLuint texSol, texLua;
 } Ceu;
@@ -21,7 +21,7 @@ typedef struct {
 extern Ceu ceu;
 
 GLuint carregaAstro(const char *nome);  /* lê o PPM do sol ou da lua (magenta = transparente) */
-float aproximaPantano(float atual, float alvo, float dt);  /* anda até o alvo, sem passar dele */
+float aproximaWepinky(float atual, float alvo, float dt);  /* anda até o alvo, sem passar dele */
 void atualizaCeuELuz(void);         /* cores, luz e neblina do instante; depois do gluLookAt */
 void desenhaDomo(void);
 int  ehNoite(void);

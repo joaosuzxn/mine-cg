@@ -2,7 +2,7 @@
 # Gera o atlas.ppm de 8 x 8 células (128 x 128 px) a partir do atlas original de 4 x 4
 # (tools/atlas/atlas-original-64.ppm): copia as 11 células antigas, sem alterar um pixel, para
 # a posição nova (linha i//8, coluna i%8) e desenha as células novas (11 a 17) em pixel art.
-# O resto fica preto (as células 18 a 24 são do pântano; 25 a 27, as plantas da grama). Determinístico: todo ruído usa random.Random com semente fixa.
+# O resto fica preto (as células 18 a 24 são do WePinky; 25 a 27, as plantas da grama; 28 a 33, a fábrica e os gigantes). Determinístico: todo ruído usa random.Random com semente fixa.
 # Roda da raiz do projeto:  python3 tools/atlas/gera-atlas.py
 import random
 
@@ -95,19 +95,21 @@ def tocha():
         g[5][x] = g[6][x]                                   # folga de cima
     return g
 
-def grama_pantano_topo():
-    # Verde-oliva escuro, com manchas mais claras e mais escuras.
+ROSA = (238, 132, 178)
+
+def grama_rosa_topo():
+    # Rosa-chiclete, com manchas mais claras e mais escuras.
     r = random.Random(18)
-    g = [[tom((78, 96, 48), r.randint(-8, 8)) for _ in range(T)] for _ in range(T)]
+    g = [[tom(ROSA, r.randint(-9, 9)) for _ in range(T)] for _ in range(T)]
     for _ in range(9):
         x, y = r.randrange(T), r.randrange(T)
-        d = r.choice((-16, 14))
+        d = r.choice((-20, 22))
         for dx, dy in ((0, 0), (1, 0), (0, 1)):
-            g[(y+dy) % T][(x+dx) % T] = tom((78, 96, 48), d + r.randint(-4, 4))
+            g[(y+dy) % T][(x+dx) % T] = tom(ROSA, d + r.randint(-4, 4))
     return g
 
-def grama_pantano_lado(terra, topo):
-    # Terra da célula 2 com uma faixa de 3 px da grama do pântano no alto e uma
+def grama_rosa_lado(terra, topo):
+    # Terra da célula 2 com uma faixa de 3 px da grama rosa no alto e uma
     # quarta linha irregular, como a célula 1 faz com a grama comum.
     r = random.Random(19)
     g = [l[:] for l in terra]
@@ -118,65 +120,113 @@ def grama_pantano_lado(terra, topo):
             g[3][x] = topo[3][x]
     return g
 
-def folha_pantano():
-    # Como a folha comum (célula 6): verde-musgo com vazados em magenta,
-    # que o teste de alfa recorta; nenhuma borda toda vazada.
+def folha_rosa():
+    # Flor de cerejeira: rosa-clara com vazados em magenta, que o teste de alfa recorta.
     r = random.Random(20)
-    g = [[tom((62, 84, 40), r.randint(-10, 10)) for _ in range(T)] for _ in range(T)]
+    g = [[tom((250, 172, 206), r.randint(-22, 6)) for _ in range(T)] for _ in range(T)]
+    for _ in range(26):
+        g[r.randrange(T)][r.randrange(T)] = (216, 92, 146)
     for _ in range(34):
         g[r.randrange(T)][r.randrange(T)] = MAGENTA
     return g
 
-def argila():
-    # Cinza-azulada lisa, com variação leve.
+def areia_rosa():
+    # Pó compacto: rosa muito claro, com pontos de brilho.
     r = random.Random(21)
-    return [[tom((150, 156, 170), r.randint(-5, 5)) for _ in range(T)] for _ in range(T)]
+    g = [[tom((246, 206, 220), r.randint(-7, 5)) for _ in range(T)] for _ in range(T)]
+    for _ in range(9):
+        g[r.randrange(T)][r.randrange(T)] = (255, 246, 226)
+    return g
 
-def vitoria_regia():
-    # Folha redonda de verde vivo, com uma fenda do centro à borda e nervuras
-    # claras; fora do círculo é magenta (o teste de alfa recorta).
+def petalas():
+    # Pétalas soltas boiando; o resto é magenta (o teste de alfa recorta).
     r = random.Random(22)
     g = [[MAGENTA] * T for _ in range(T)]
-    for y in range(T):
-        for x in range(T):
-            dx, dy = x - 7.5, y - 7.5
-            if dx * dx + dy * dy <= 7.2 * 7.2:
-                g[y][x] = tom((60, 118, 54), r.randint(-9, 9))
-                if (x + y) % 7 == 0: g[y][x] = tom((92, 150, 72), r.randint(-4, 4))
-    for x in range(8, T):                                   # a fenda, de lado
-        for y in (7, 8):
-            g[y][x] = MAGENTA
+    for cx, cy, rx, ry in ((4, 4, 2.6, 1.8), (11, 3, 1.8, 2.5), (8, 8, 2.7, 2.0), (3, 11, 1.8, 2.5), (12, 12, 2.6, 1.9)):
+        for y in range(T):
+            for x in range(T):
+                if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0:
+                    g[y][x] = tom((255, 158, 196) if (x + y) % 4 else (240, 112, 164), r.randint(-6, 6))
     return g
 
-def cipo():
-    # Quatro fios verdes pendentes, de altura variada, com pequenas folhas;
-    # o resto é magenta. Todo fio encosta no alto (a célula de cima continua).
+def fita():
+    # Quatro fitas de cetim pendentes, de 2 px, com um lado na sombra. Toda
+    # fita encosta no alto (a célula de cima continua).
     r = random.Random(23)
     g = [[MAGENTA] * T for _ in range(T)]
-    for x0, folga in ((2, 0), (6, 1), (9, 0), (13, 1)):
-        fim = 10 + r.randint(0, 5)
-        for y in range(fim):
-            x = x0 + (1 if (y // 4) % 2 else 0) * (1 if folga else 0)
-            g[y][x] = tom((52, 104, 44), r.randint(-8, 8))
-            if y % 5 == 3 and x + 1 < T: g[y][x + 1] = tom((70, 132, 56), r.randint(-6, 6))
+    for x0, cor in ((1, (236, 70, 136)), (5, (255, 190, 214)), (9, (236, 70, 136)), (13, (255, 214, 130))):
+        fim = 11 + r.randint(0, 5)
+        for y in range(min(T, fim)):
+            x = x0 + ((y // 4) % 2)
+            g[y][x] = tom(cor, r.randint(-5, 5))
+            g[y][min(T - 1, x + 1)] = tom(cor, -34 + r.randint(-5, 5))
     return g
 
-def taboa():
-    # Haste verde de baixo até o alto, uma folha estreita de cada lado e a
-    # espiga marrom no topo; o resto é magenta.
+def pincel():
+    # Pincel de maquiagem espetado no chão: cabo rosa, virola dourada e cerdas.
     r = random.Random(24)
     g = [[MAGENTA] * T for _ in range(T)]
-    for y in range(5, T):
-        for x in (7, 8):
-            g[y][x] = tom((86, 128, 56), r.randint(-8, 8))
-    for k in range(7):                                      # folhas em leque
-        g[15 - k][5 - k // 3] = tom((72, 120, 50), r.randint(-6, 6))
-        g[15 - k][10 + k // 3] = tom((72, 120, 50), r.randint(-6, 6))
-    for y in range(1, 6):                                   # a espiga
-        for x in (7, 8):
-            g[y][x] = tom((110, 70, 36), r.randint(-10, 10))
-    g[0][7] = g[0][8] = tom((140, 98, 56), 0)
+    for y in range(9, T):
+        g[y][7] = tom((240, 96, 156), r.randint(-6, 6))
+        g[y][8] = tom((196, 60, 118), r.randint(-6, 6))
+    for y in (7, 8):
+        for x in range(6, 10):
+            g[y][x] = tom((236, 190, 84), (9 - x) * 8 - 12)
+    for y in range(0, 7):
+        meia = (2, 3, 4, 4, 4, 3, 2)[y]
+        for x in range(8 - meia, 8 + meia):
+            g[y][x] = tom((126, 72, 60) if y > 2 else (250, 176, 204), r.randint(-12, 12))
     return g
+
+def plastico():
+    # Plástico rosa liso: uma placa por bloco, com emenda discreta e um reflexo no canto.
+    r = random.Random(28)
+    g = [[tom((243, 112, 172), r.randint(-4, 4)) for _ in range(T)] for _ in range(T)]
+    for i in range(T):
+        g[15][i] = tom((222, 88, 150), r.randint(-4, 4))
+        g[i][15] = tom((222, 88, 150), r.randint(-4, 4))
+    for x, y in ((2, 2), (3, 2), (2, 3)):
+        g[y][x] = (255, 168, 208)
+    return g
+
+def dourado():
+    # Metal dourado escovado na horizontal, claro no alto e escuro no pé.
+    r = random.Random(29)
+    return [[tom((232, 184, 76), 26 - 3 * y + r.randint(-9, 9)) for x in range(T)] for y in range(T)]
+
+def bastao():
+    # Cera de batom: vermelho liso com um brilho vertical.
+    r = random.Random(30)
+    return [[tom((216, 24, 62), (46 if x in (4, 5) else 0) - (18 if x > 11 else 0) + r.randint(-5, 5))
+             for x in range(T)] for y in range(T)]
+
+def moedor_lado():
+    # Aço com parafusos nos cantos e a faixa de perigo, amarela e preta, no meio.
+    r = random.Random(31)
+    g = [[tom((120, 124, 134), r.randint(-7, 7)) for _ in range(T)] for _ in range(T)]
+    for y in range(6, 11):
+        for x in range(T):
+            g[y][x] = (240, 196, 40) if ((x + y) // 3) % 2 else (34, 30, 34)
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        g[y][x] = (60, 62, 70)
+    return g
+
+def moedor_topo():
+    # A boca: moldura de aço e o fundo escuro, manchado de rosa.
+    r = random.Random(32)
+    g = [[tom((24, 18, 24), r.randint(-6, 6)) for _ in range(T)] for _ in range(T)]
+    for y in range(T):
+        for x in range(T):
+            if x < 1 or y < 1 or x > 14 or y > 14:
+                g[y][x] = tom((120, 124, 134), r.randint(-7, 7))
+            elif r.random() < 0.10:
+                g[y][x] = (226, 84, 150)
+    return g
+
+def esteira():
+    # Borracha escura com ripas.
+    r = random.Random(33)
+    return [[tom((70, 66, 76) if x % 4 else (44, 40, 50), r.randint(-5, 5)) for x in range(T)] for y in range(T)]
 
 def papoula():
     # Haste fina com duas folhas e a flor vermelha de miolo escuro no alto.
@@ -239,10 +289,11 @@ def main():
     pedra = pega(orig, 64, ANTIGO, 3)
     for i, cel in enumerate((diamante(pedra), terracota(), obsidiana(), chapeu(), caule(), cerca(), tocha()), 11):
         poe(i, cel)
-    topo = grama_pantano_topo()
-    for i, cel in enumerate((topo, grama_pantano_lado(pega(orig, 64, ANTIGO, 2), topo),
-                             folha_pantano(), argila(), vitoria_regia(), cipo(), taboa(),
-                             papoula(), margarida(), capim()), 18):
+    topo = grama_rosa_topo()
+    for i, cel in enumerate((topo, grama_rosa_lado(pega(orig, 64, ANTIGO, 2), topo),
+                             folha_rosa(), areia_rosa(), petalas(), fita(), pincel(),
+                             papoula(), margarida(), capim(),
+                             plastico(), dourado(), bastao(), moedor_lado(), moedor_topo(), esteira()), 18):
         poe(i, cel)
     with open('atlas.ppm', 'wb') as f:
         f.write(b'P6\n%d %d\n255\n' % (L, L))

@@ -516,8 +516,8 @@ static void desenhaBarraItens(void)
 /* quadro, então centraliza sozinho ao redimensionar.                  */
 /* ------------------------------------------------------------------ */
 
-#define NUM_CATALOGO      27
-#define COLUNAS_CATALOGO  7
+#define NUM_CATALOGO      30
+#define COLUNAS_CATALOGO  8
 #define LADO_CELULA       74.0f
 #define ESPACO_CELULA     10.0f
 
@@ -525,8 +525,9 @@ static const int tiposCatalogo[NUM_CATALOGO] = {
     GRAMA, TERRA, PEDRA, TRONCO, FOLHA,
     AREIA, AGUA, NEVE, VIDRO, MINERIO_DIAMANTE,
     TERRACOTA, OBSIDIANA, CHAPEU_COGUMELO, CAULE_COGUMELO, CERCA,
-    TOCHA, GRAMA_PANTANO, FOLHA_PANTANO, ARGILA, VITORIA_REGIA,
-    CIPO, TABOA, PAPOULA, MARGARIDA, CAPIM, PICARETA, PISTOLA
+    TOCHA, GRAMA_ROSA, FOLHA_ROSA, AREIA_ROSA, PETALAS,
+    FITA, PINCEL, PAPOULA, MARGARIDA, CAPIM, PLASTICO_ROSA, DOURADO, BASTAO,
+    PICARETA, PISTOLA
 };
 
 /* última posição do mouse, como o GLUT deu (y do topo); -1: ainda não veio */
@@ -788,7 +789,7 @@ static void desenhaInformacoes(void)
 }
 
 /* O placar do objetivo, sob a linha de informações, e a bússola: uma seta
-   que gira com o olhar e aponta o pântano mais próximo, com a distância. */
+   que gira com o olhar e aponta a fábrica mais próxima, com a distância. */
 static void desenhaObjetivo(void)
 {
     char texto[96];
@@ -804,16 +805,16 @@ static void desenhaObjetivo(void)
         return;
     }
 
-    sprintf(texto, "Objetivo: derrotar jacarés no pântano  %d / %d", objetivo.jacares, META_JACARES);
+    sprintf(texto, "Objetivo: salvar os perfuminhos do moedor  %d / %d", objetivo.resgates, META_RESGATES);
     escreveComSombra(FONTE, 14.0f, y, texto, 1.0f, 0.86f, 0.30f);
 
-    if (objetivo.noPantano) {
-        escreveComSombra(FONTE, 14.0f, y - 26.0f, "Você está no pântano: procure olhos amarelos na água",
+    if (objetivo.naFabrica) {
+        escreveComSombra(FONTE, 14.0f, y - 26.0f, "Quebre os moedores com a picareta (segure o botão). Cuidado com o canal!",
                          1.0f, 1.0f, 1.0f);
-    } else if (objetivo.achouPantano) {
+    } else if (objetivo.achouFabrica) {
         float dx = objetivo.alvoX - jogador.corpo.x, dz = objetivo.alvoZ - jogador.corpo.z;
 
-        sprintf(texto, "Pântano a %d blocos", (int)sqrtf(dx * dx + dz * dz));
+        sprintf(texto, "Fábrica a %d blocos", (int)sqrtf(dx * dx + dz * dz));
         escreveComSombra(FONTE, 46.0f, y - 26.0f, texto, 1.0f, 1.0f, 1.0f);
         glPushMatrix();
         glTranslatef(27.0f, y - 20.0f, 0.0f);
@@ -839,7 +840,7 @@ static void desenhaTelaFinal(void)
         glColor3f(0.92f, 0.92f, 0.92f);
         desenhaTextoCentralizado(FONTE, cx, janela.altura * 0.64f,
                                  jogador.causaMorte ? jogador.causaMorte : "");
-        sprintf(texto, "Jacarés derrotados: %d / %d (a contagem continua)", objetivo.jacares, META_JACARES);
+        sprintf(texto, "Perfuminhos salvos: %d / %d (a contagem continua)", objetivo.resgates, META_RESGATES);
         desenhaTextoCentralizado(FONTE, cx, janela.altura * 0.58f, texto);
         desenhaBotao(0, "RENASCER");
         desenhaBotao(1, "SAIR");
@@ -847,8 +848,9 @@ static void desenhaTelaFinal(void)
         glColor3f(1.0f, 0.86f, 0.30f);
         desenhaTextoCentralizado(FONTE_TITULO, cx, janela.altura * 0.72f, "VITÓRIA!");
         glColor3f(0.92f, 0.92f, 0.92f);
-        desenhaTextoCentralizado(FONTE, cx, janela.altura * 0.64f, "O pântano está seguro");
-        sprintf(texto, "Tempo: %d min %02d s", (int)objetivo.tempo / 60, (int)objetivo.tempo % 60);
+        desenhaTextoCentralizado(FONTE, cx, janela.altura * 0.64f, "Os perfuminhos estão a salvo!");
+        sprintf(texto, "Tempo: %d min %02d s   Perdidos no moedor: %d",
+                (int)objetivo.tempo / 60, (int)objetivo.tempo % 60, objetivo.perdidos);
         desenhaTextoCentralizado(FONTE, cx, janela.altura * 0.58f, texto);
         desenhaBotao(0, "CONTINUAR");
         desenhaBotao(1, "NOVA PARTIDA");
@@ -982,7 +984,7 @@ const char *nomeDoTipo(int tipo)
         case ZUMBI_PELE: return "Carne";
         case EXPLOSIVO_CORPO: return "Polvora";
         case ARQUEIRO_OSSO: return "Osso";
-        case JACARE_COURO: return "Couro";
+        case BATOM_CERA: return "Cera de batom";
         case PLANTA: return "Muda";
         case MACA:   return "Maca";
         case MINERIO_DIAMANTE: return "Minerio de diamante";
@@ -992,12 +994,17 @@ const char *nomeDoTipo(int tipo)
         case CAULE_COGUMELO:   return "Caule de cogumelo";
         case CERCA:            return "Cerca";
         case TOCHA:            return "Tocha";
-        case GRAMA_PANTANO:    return "Grama do pantano";
-        case FOLHA_PANTANO:    return "Folha do pantano";
-        case ARGILA:           return "Argila";
-        case VITORIA_REGIA:    return "Vitoria-regia";
-        case CIPO:             return "Cipo";
-        case TABOA:            return "Taboa";
+        case GRAMA_ROSA:    return "Grama rosa";
+        case FOLHA_ROSA:    return "Folha rosa";
+        case AREIA_ROSA:       return "Areia rosa";
+        case PETALAS:          return "Petalas";
+        case FITA:             return "Fita de cetim";
+        case PINCEL:           return "Pincel";
+        case PLASTICO_ROSA:    return "Plastico rosa";
+        case DOURADO:          return "Dourado";
+        case BASTAO:           return "Cera de batom";
+        case MOEDOR:           return "Moedor";
+        case ESTEIRA:          return "Esteira";
         case PAPOULA:          return "Papoula";
         case MARGARIDA:        return "Margarida";
         case CAPIM:            return "Capim";
