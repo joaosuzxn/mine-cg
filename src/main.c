@@ -171,7 +171,7 @@ int main(int argc, char **argv)
     ceu.texLua = carregaAstro("lua.ppm");
     inicializaTexturas();                   /* texturas procedurais em memória */
     inicializaIluminacao();                 /* pipeline fixo do OpenGL 1.0 */
-    inicializaShaders();                    /* água e fogo animados em GLSL */
+    inicializaShaders();                    /* água, fogo e vento nas folhas em GLSL */
     carregaTexturasUI();                    /* lê os elementos gráficos do menu */
 
     /* as teclas são lidas por estado: a repetição automática do sistema

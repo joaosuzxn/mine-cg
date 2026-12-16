@@ -283,6 +283,10 @@
 #define COR_TOCHA_R       1.0f
 #define COR_TOCHA_G       0.78f
 #define COR_TOCHA_B       0.45f
+/* Vento nas folhas e plantas (shader de render/texturas): quanto cada uma se
+   desloca, em blocos. A folha e o cipó andam inteiros; a planta, só a ponta */
+#define VENTO_FOLHA       0.05f
+#define VENTO_PLANTA      0.11f
 /* Fumaça das tochas: só as que estão a até RAIO_FUMACA_TOCHA do jogador, e
    cada uma solta em média TAXA_FUMACA_TOCHA fumaças por segundo (uma a cada
    0,5 s); FAISCA_TOCHA é a chance de vir uma faísca junto */

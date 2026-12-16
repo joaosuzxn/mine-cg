@@ -345,6 +345,10 @@ void facesDoBloco(int tipo, float tom, int faces,
     int texturizado = tipoTexturizado(tipo);
     int f, v;
 
+    if (tipo == FOLHA || tipo == FOLHA_PANTANO) {   /* para o shader do vento */
+        pesoDoVento(VENTO_FOLHA, luz.ativa);
+        origemDoVento((float)luz.origem[0], (float)luz.origem[1], (float)luz.origem[2]);
+    }
     for (f = 0; f < 6; f++) {
         if (!(faces & bitDaFace[f])) continue;
         glNormal3f(normaisDaFace[f][0], normaisDaFace[f][1],

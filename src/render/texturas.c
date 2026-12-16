@@ -4,12 +4,14 @@
 #include "mundo/mundo.h"
 #include "render/render.h"
 #include "render/ceu.h"
+#include "render/iluminacao.h"
 
 /* ================================================================== */
 /* TEXTURAS E SHADERS                                                 */
 /*                                                                    */
 /* Leitor de PPM, atlas dos blocos, texturas da interface, texturas   */
-/* procedurais (tecla X) e os shaders GLSL da água e do fogo. Sem     */
+/* procedurais (tecla X) e os shaders GLSL da água, do fogo e do vento */
+/* nas folhas. Sem                                                    */
 /* OpenGL 2.0 a água cai para a versão sem ondas.                     */
 /* ================================================================== */
 
@@ -291,6 +293,8 @@ static GLuint criaPrograma(const char *vert,const char *frag)
     glDeleteShader(vs); glDeleteShader(fs); return programa;
 }
 
+static void inicializaVento(void);
+
 void inicializaShaders(void)
 {
     const char *vertAgua=
@@ -338,6 +342,99 @@ void inicializaShaders(void)
         render.shadersDisponiveis=1;
         printf("Shaders de agua e fogo compilados com sucesso.\n");
     } else fprintf(stderr,"Aviso: nao foi possivel iniciar todos os shaders.\n");
+    inicializaVento();
+}
+
+/* ------------------------------------------------------------------ */
+/* Vento nas folhas e plantas                                         */
+/*                                                                    */
+/* O shader de vértice desloca cada vértice na horizontal, por uma    */
+/* soma de senos do tempo e da POSIÇÃO NO MUNDO. Só da posição: o     */
+/* canto que dois blocos de folha dividem recebe o mesmo deslocamento */
+/* nos dois, e a copa balança inteira, sem abrir fresta.              */
+/*                                                                    */
+/* Ligar um shader de vértice desliga a iluminação do pipeline fixo.  */
+/* Por isso a conta dela é refeita aqui, com os valores que o OpenGL  */
+/* já guarda (gl_LightSource, gl_LightModel, gl_FrontMaterial):       */
+/*                                                                    */
+/*   cor = emissão + ambiente + difusa x max(N . L, 0)                */
+/*   mais a especular, somada depois da textura, e a neblina linear   */
+/*                                                                    */
+/* O que o vértice leva, nas coordenadas de textura 1 e 2 (que o      */
+/* pipeline fixo ignora, por não haver textura nessas unidades, e as  */
+/* display lists gravam como qualquer outra):                         */
+/*   1: s = peso do vento, em blocos; t = 1 se a cor do vértice é a   */
+/*      emissão da luz das tochas (ver ligaLuzDasTochas)              */
+/*   2: a origem do bloco, quando o vértice é local                   */
+/* Sem o shader, tudo é desenhado como antes, parado.                 */
+/* ------------------------------------------------------------------ */
+
+static void inicializaVento(void)
+{
+    const char *vert=
+        "#version 120\n"
+        "uniform float uTempo; uniform float uPontual;"
+        " varying vec2 vUV; varying vec3 vBrilho; varying float vNeblina;\n"
+        "void main(){ vec4 p=gl_Vertex; vec3 m=p.xyz+gl_MultiTexCoord2.xyz;"
+        " float peso=gl_MultiTexCoord1.s; float emite=gl_MultiTexCoord1.t;"
+        " float f=uTempo*1.7+m.x*0.55+m.z*0.40+m.y*0.25;"
+        " float rajada=0.65+0.35*sin(uTempo*0.45+m.x*0.07+m.z*0.05);"
+        " p.x+=peso*rajada*(0.75*sin(f)+0.25*sin(f*2.3+1.0));"
+        " p.z+=peso*rajada*0.7*sin(f*0.8+2.0);"
+        " vec4 olho=gl_ModelViewMatrix*p;"
+        " vec3 n=normalize(gl_NormalMatrix*gl_Normal);"
+        " vec3 l=gl_LightSource[0].position.xyz; float at=1.0;"
+        " if(uPontual>0.5){ l-=olho.xyz; float d=length(l);"
+        " at=1.0/(gl_LightSource[0].constantAttenuation+gl_LightSource[0].linearAttenuation*d"
+        "+gl_LightSource[0].quadraticAttenuation*d*d); }"
+        " l=normalize(l); float nl=max(dot(n,l),0.0);"
+        " vec3 mat=mix(gl_Color.rgb,vec3(1.0),emite);"
+        " vec3 cor=gl_Color.rgb*emite+mat*(gl_LightModel.ambient.rgb"
+        "+at*(gl_LightSource[0].ambient.rgb+gl_LightSource[0].diffuse.rgb*nl));"
+        " gl_FrontColor=vec4(clamp(cor,0.0,1.0),1.0); vBrilho=vec3(0.0);"
+        " if(nl>0.0){ vec3 h=normalize(l+normalize(-olho.xyz));"
+        " vBrilho=at*gl_FrontMaterial.specular.rgb*gl_LightSource[0].specular.rgb"
+        "*pow(max(dot(n,h),0.0),gl_FrontMaterial.shininess); }"
+        " vNeblina=clamp((gl_Fog.end-abs(olho.z))*gl_Fog.scale,0.0,1.0);"
+        " vUV=gl_MultiTexCoord0.st; gl_Position=gl_ProjectionMatrix*olho; }\n";
+    const char *frag=
+        "#version 120\n"
+        "uniform sampler2D uTextura; varying vec2 vUV; varying vec3 vBrilho; varying float vNeblina;\n"
+        "void main(){ vec4 t=texture2D(uTextura,vUV);"
+        " vec3 c=clamp(t.rgb*gl_Color.rgb+vBrilho,0.0,1.0);"
+        " gl_FragColor=vec4(mix(gl_Fog.color.rgb,c,vNeblina),t.a); }\n";
+
+    render.programaFolhas=criaPrograma(vert,frag);
+    if (!render.programaFolhas) {
+        fprintf(stderr,"Aviso: sem o shader do vento, as folhas ficam paradas.\n");
+        return;
+    }
+    render.tempoFolhasLoc=glGetUniformLocation(render.programaFolhas,"uTempo");
+    render.pontualFolhasLoc=glGetUniformLocation(render.programaFolhas,"uPontual");
+}
+
+void ligaVento(void)
+{
+    if (!render.programaFolhas) return;
+    glUseProgram(render.programaFolhas);    /* uTextura fica em 0: a unidade do atlas */
+    glUniform1f(render.tempoFolhasLoc,glutGet(GLUT_ELAPSED_TIME)/1000.0f);
+    glUniform1f(render.pontualFolhasLoc,demo.luzPontual ? 1.0f : 0.0f);
+}
+
+void desligaVento(void)
+{
+    if (render.programaFolhas) glUseProgram(0);
+}
+
+/* Só com o shader: sem OpenGL 2.0 pode nem haver as outras unidades de textura */
+void pesoDoVento(float peso, int corEmite)
+{
+    if (render.programaFolhas) glMultiTexCoord2f(GL_TEXTURE1,peso,corEmite ? 1.0f : 0.0f);
+}
+
+void origemDoVento(float x, float y, float z)
+{
+    if (render.programaFolhas) glMultiTexCoord3f(GL_TEXTURE2,x,y,z);
 }
 
 void desenhaAgua(void)

@@ -103,21 +103,27 @@ void desenhaItem(int celula)
 
 /* Planos cruzados de uma planta: dois quadrados verticais pelas diagonais
    da célula, de margem a 1 - margem em x e z e de 0 a alto em y */
-static void planosCruzados(float margem, float alto, float s0, float t0, float lado)
+/* pe e ponta: quanto o vento desloca a base e o topo (pesoDoVento) */
+static void planosCruzados(float margem, float alto, float s0, float t0, float lado,
+                           float pe, float ponta)
 {
     float a = margem, b = 1.0f - margem;
 
     glBegin(GL_QUADS);
+        pesoDoVento(pe, 0);
         glTexCoord2f(s0,        t0 + lado);  glVertex3f(a, 0.0f, a);
         glTexCoord2f(s0 + lado, t0 + lado);  glVertex3f(b, 0.0f, b);
+        pesoDoVento(ponta, 0);
         glTexCoord2f(s0 + lado, t0);         glVertex3f(b, alto, b);
         glTexCoord2f(s0,        t0);         glVertex3f(a, alto, a);
     glEnd();
 
     /* segundo plano: a outra diagonal, cruzada com o primeiro */
     glBegin(GL_QUADS);
+        pesoDoVento(pe, 0);
         glTexCoord2f(s0,        t0 + lado);  glVertex3f(a, 0.0f, b);
         glTexCoord2f(s0 + lado, t0 + lado);  glVertex3f(b, 0.0f, a);
+        pesoDoVento(ponta, 0);
         glTexCoord2f(s0 + lado, t0);         glVertex3f(b, alto, a);
         glTexCoord2f(s0,        t0);         glVertex3f(a, alto, b);
     glEnd();
@@ -150,8 +156,10 @@ void desenhaPlanta(int tipo, int x, int y, int z)
 
     glPushMatrix();
     glTranslatef((float)x, (float)y, (float)z);
+    origemDoVento((float)x, (float)y, (float)z);    /* o vértice é local: o vento precisa do lugar no mundo */
 
     if (tipo == VITORIA_REGIA) {
+        pesoDoVento(0.0f, 0);           /* boia: o vento não a leva */
         glNormal3f(0.0f, 1.0f, 0.0f);   /* deitada: iluminada de cima, sem herdar a normal da face anterior */
         glBegin(GL_QUADS);
             glTexCoord2f(s0,        t0 + lado);  glVertex3f(0.0625f, ALTURA_VITORIA_REGIA, 0.9375f);
@@ -160,10 +168,13 @@ void desenhaPlanta(int tipo, int x, int y, int z)
             glTexCoord2f(s0,        t0);         glVertex3f(0.0625f, ALTURA_VITORIA_REGIA, 0.0625f);
         glEnd();
     } else if (tipo == PLANTA) {
-        planosCruzados(0.15f, 0.9f, s0, t0, lado);
+        planosCruzados(0.15f, 0.9f, s0, t0, lado, 0.0f, VENTO_PLANTA);
     } else {
         glNormal3f(0.0f, 1.0f, 0.0f);   /* as outras: mesma luz de cima */
-        planosCruzados(0.15f, 1.0f, s0, t0, lado);
+        /* o cipó anda inteiro com a folha que o segura, para a corrente não
+           se partir entre uma célula e outra; as outras têm o pé preso */
+        if (tipo == CIPO) planosCruzados(0.15f, 1.0f, s0, t0, lado, VENTO_FOLHA, VENTO_FOLHA);
+        else              planosCruzados(0.15f, 1.0f, s0, t0, lado, 0.0f, VENTO_PLANTA);
     }
 
     glPopMatrix();
@@ -397,7 +408,9 @@ void desenhaOpacos(void)
 
     glEnable(GL_ALPHA_TEST);
     glAlphaFunc(GL_GREATER, 0.5f);          /* só passa o que tem alfa > 0,5 */
+    ligaVento();                            /* só o recorte balança: folhas e plantas */
     desenhaPassada(PASSADA_RECORTE);
+    desligaVento();
     glDisable(GL_ALPHA_TEST);
 }
 
