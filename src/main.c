@@ -4,6 +4,7 @@
 #include "mundo/luz.h"
 #include "render/texturas.h"
 #include "entidades/jogador.h"
+#include "entidades/ferramentas.h"
 #include "render/iluminacao.h"
 #include "render/camera.h"
 #include "render/ceu.h"
@@ -80,7 +81,10 @@ void desenha(void)
         s11_draw_opacas();                  /* fragmentos, antes da transparência */
         desenhaAgua();                      /* superfície da água (listas) */
         desenhaTransparentes();             /* vidro, partículas e fogueira */
+        desenhaRachaduras();                /* no bloco que está sendo quebrado */
         desenhaContorno();                  /* depois da cena, por cima */
+        if (camera.modo == PRIMEIRA_PESSOA)
+            desenhaMaoPrimeiraPessoa();     /* por último: limpa a profundidade */
     }
 
     /* interface 2D (semana 10): mira, barra e menus, por cima de tudo */

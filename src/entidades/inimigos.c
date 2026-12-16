@@ -9,6 +9,7 @@
 #include "mundo/tocha.h"
 #include "mundo/corpo.h"
 #include "entidades/jogador.h"
+#include "entidades/ferramentas.h"
 #include "entidades/itens.h"
 #include "mundo/mira.h"
 #include "render/bloco.h"
@@ -380,7 +381,7 @@ void atacaInimigo(int i)
     float dx, dz;
 
     direcaoDoGolpeDoJogador(&inimigos.lista[i], &dx, &dz);
-    fereInimigo(i, DANO_ATAQUE, dx * RECUO_HORIZONTAL, dz * RECUO_HORIZONTAL);
+    fereInimigo(i, danoDoGolpe(ferramentaNaMao()), dx * RECUO_HORIZONTAL, dz * RECUO_HORIZONTAL);
 }
 
 /* ------------------------------------------------------------------ */

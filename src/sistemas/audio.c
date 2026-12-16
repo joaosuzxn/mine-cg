@@ -268,6 +268,17 @@ void s11_place(int tipo, float x, float y, float z)
     (void)x; (void)y; (void)z;
     tocarMaterial("colocar", tipo);
 }
+/* Um golpe no bloco que ainda resiste: o metal da picareta na pedra ou o som
+   de pisar no material, com poucas lascas saindo da face */
+void s11_lasca(int tipo, int metal, float x, float y, float z)
+{
+    float r, g, b;
+    corBloco(tipo, &r, &g, &b);
+    if (metal) tocarVar("picareta");
+    else       tocarMaterial("passo", tipo);
+    emitir(S11_FRAGMENTO, x, y, z, 3, r, g, b);
+}
+void s11_espada(void) { tocarVar("espada"); }
 void s11_jump(float x, float y, float z)    { (void)x; (void)y; (void)z; tocarVar("pular"); }
 void s11_collect(float x, float y, float z) { (void)x; (void)y; (void)z; tocarVar("coletar"); }
 void s11_hit(float x, float y, float z)

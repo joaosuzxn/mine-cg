@@ -1,6 +1,7 @@
 #include "jogo.h"
 #include "entidades/explosivos.h"
 #include "entidades/jogador.h"
+#include "entidades/ferramentas.h"
 #include "entidades/itens.h"
 #include "mundo/explosao.h"
 #include "mundo/mira.h"
@@ -120,7 +121,7 @@ void atacaExplosivo(int i)
     float dx, dz;
 
     direcaoDoGolpeDoJogador(&explosivos.lista[i].base, &dx, &dz);
-    fereExplosivo(i, DANO_ATAQUE, dx * RECUO_HORIZONTAL, dz * RECUO_HORIZONTAL);
+    fereExplosivo(i, danoDoGolpe(ferramentaNaMao()), dx * RECUO_HORIZONTAL, dz * RECUO_HORIZONTAL);
 }
 
 /* ------------------------------------------------------------------ */

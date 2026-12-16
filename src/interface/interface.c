@@ -5,6 +5,8 @@
 #include "render/bloco.h"
 #include "render/texturas.h"
 #include "entidades/jogador.h"
+#include "entidades/ferramentas.h"
+#include "mundo/mira.h"
 #include "render/camera.h"
 #include "render/ceu.h"
 #include "render/iluminacao.h"
@@ -348,6 +350,8 @@ static void desenhaIconePlanta(int tipo, float x, float y, float lado)
     glDisable(GL_BLEND);
 }
 
+static void desenhaIconeFerramenta(int tipo, float x, float y, float lado);
+
 /* Desenha um bloco real, reduzido e girado, dentro de um slot 2D. O
    centro e a posicao continuam em pixels; apenas a aparencia do item
    usa a geometria 3D ja existente. */
@@ -355,6 +359,10 @@ static void desenhaIconeBloco3D(int tipo, float x, float y, float lado)
 {
     float tamanho = lado * 0.429f; /* aumento de 10% sobre a escala atual */
 
+    if (ehFerramenta(tipo)) {
+        desenhaIconeFerramenta(tipo, x, y, lado);
+        return;
+    }
     if (ehPlanta(tipo)) {           /* planta não é cubo: a célula dela, de frente */
         desenhaIconePlanta(tipo, x, y, lado);
         return;
@@ -378,6 +386,24 @@ static void desenhaIconeBloco3D(int tipo, float x, float y, float lado)
     desenhaBloco(tipo, 1.0f, TODAS_FACES);
     glDisable(GL_BLEND);
     glDepthMask(GL_TRUE);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_CULL_FACE);
+    glPopMatrix();
+}
+
+/* A ferramenta num espaço 2D: o modelo 3D da mão, inclinado */
+static void desenhaIconeFerramenta(int tipo, float x, float y, float lado)
+{
+    glClear(GL_DEPTH_BUFFER_BIT);
+    glPushMatrix();
+    glTranslatef(x + lado / 2.0f, y + lado / 2.0f, 0.0f);
+    glRotatef(-42.0f, 0.0f, 0.0f, 1.0f);
+    glRotatef(65.0f, 0.0f, 1.0f, 0.0f);     /* o plano y-z dela fica quase de frente */
+    glScalef(lado * 1.1f, lado * 1.1f, lado * 1.1f);
+    glTranslatef(0.0f, tipo == ESPADA ? -0.29f : -0.22f, 0.0f);
+    glEnable(GL_CULL_FACE);
+    glEnable(GL_DEPTH_TEST);
+    desenhaFerramenta(tipo);
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_CULL_FACE);
     glPopMatrix();
@@ -428,6 +454,7 @@ static void desenhaBarraItens(void)
         retangulo(x - 2.0f, y0 + 10.0f, x + lado + 2.0f, y0 + lado + 14.0f);
         desenhaIconeBloco3D(jogador.barra[i], x, y0 + 12.0f, lado);
         glDisable(GL_TEXTURE_2D);
+        if (ehFerramenta(jogador.barra[i])) continue;   /* não se conta ferramenta */
         { char quantidade[16];
           sprintf(quantidade, "%d", jogador.contagem[jogador.barra[i]]);
           float textoX = x + lado - larguraTexto(FONTE, quantidade) - 3.0f;
@@ -448,7 +475,7 @@ static void desenhaBarraItens(void)
 /* quadro, então centraliza sozinho ao redimensionar.                  */
 /* ------------------------------------------------------------------ */
 
-#define NUM_CATALOGO      25
+#define NUM_CATALOGO      27
 #define COLUNAS_CATALOGO  7
 #define LADO_CELULA       74.0f
 #define ESPACO_CELULA     10.0f
@@ -458,7 +485,7 @@ static const int tiposCatalogo[NUM_CATALOGO] = {
     AREIA, AGUA, NEVE, VIDRO, MINERIO_DIAMANTE,
     TERRACOTA, OBSIDIANA, CHAPEU_COGUMELO, CAULE_COGUMELO, CERCA,
     TOCHA, GRAMA_PANTANO, FOLHA_PANTANO, ARGILA, VITORIA_REGIA,
-    CIPO, TABOA, PAPOULA, MARGARIDA, CAPIM
+    CIPO, TABOA, PAPOULA, MARGARIDA, CAPIM, PICARETA, ESPADA
 };
 
 /* última posição do mouse, como o GLUT deu (y do topo); -1: ainda não veio */
@@ -660,7 +687,7 @@ static void desenhaInstrucoes(void)
         { "R (segurando)",          "correr" },
         { "Espaco",                 "pular" },
         { "Mouse / setas",          "olhar ao redor" },
-        { "Botao esquerdo",         "quebrar bloco / atacar" },
+        { "Botao esquerdo",         "segurar: quebrar bloco / atacar" },
         { "Botao direito",          "colocar o bloco da barra" },
         { "1 a 9 / roda",           "escolher o espaco da barra" },
         { "Tab",                    "liberar ou capturar o cursor" },
@@ -810,6 +837,13 @@ void desenhaMira(void)
     glColor3f(1.0f, 1.0f, 1.0f);
     retangulo(cx - 9, cy - 1, cx + 9, cy + 1);
     retangulo(cx - 1, cy - 9, cx + 1, cy + 9);
+
+    if (mira.progresso > 0.0f) {            /* quanto falta para o bloco quebrar */
+        glColor3f(0.0f, 0.0f, 0.0f);
+        retangulo(cx - 26, cy - 26, cx + 26, cy - 18);
+        glColor3f(1.0f, 0.85f, 0.20f);
+        retangulo(cx - 24, cy - 24, cx - 24 + 48.0f * fminf(mira.progresso, 1.0f), cy - 20);
+    }
 }
 
 const char *nomeDoTipo(int tipo)
@@ -846,6 +880,8 @@ const char *nomeDoTipo(int tipo)
         case PAPOULA:          return "Papoula";
         case MARGARIDA:        return "Margarida";
         case CAPIM:            return "Capim";
+        case PICARETA:         return "Picareta";
+        case ESPADA:           return "Espada";
         default:     return "?";
     }
 }

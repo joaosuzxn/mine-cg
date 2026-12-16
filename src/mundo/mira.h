@@ -17,6 +17,12 @@ typedef struct {
 typedef struct {
     Alvo alvo;                      /* resultado do quadro corrente */
     AlvoInimigo inimigoMirado;      /* tipo e índice do inimigo sob a mira (indice -1 = nenhum) */
+    /* a quebra em andamento (atualizaQuebra) */
+    int   quebrando;                /* 1 enquanto o botão esquerdo está apertado */
+    int   qx, qy, qz;               /* o bloco que está sendo quebrado */
+    float progresso;                /* 0 inteiro, 1 quebrou */
+    float proximaLasca;             /* s até o próximo som com lascas */
+    float pausa;                    /* s até poder começar outro bloco */
 } Mira;
 
 extern Mira mira;
@@ -28,6 +34,8 @@ void raioDaMira(float *ox, float *oy, float *oz, float *dx, float *dy, float *dz
                 float *inicio, float *fim);
 void atualizaMira(void);
 void desenhaContorno(void);
+void atualizaQuebra(float dt);      /* depois de atualizaMira: o botão apertado gasta o bloco */
+void desenhaRachaduras(void);
 void soltaTochasSemApoio(int x, int y, int z);
 void soltaPlantasSemApoio(int x, int y, int z);   /* flor, taboa, vitória-régia e cipós sem apoio somem */
 int  tiraBloco(int x, int y, int z, int soltaItem);  /* 0 = registro cheio, nada mudou */

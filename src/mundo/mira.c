@@ -6,6 +6,7 @@
 #include "mundo/cerca.h"
 #include "mundo/tocha.h"
 #include "entidades/jogador.h"
+#include "entidades/ferramentas.h"
 #include "render/camera.h"
 #include "render/bloco.h"
 #include "entidades/itens.h"
@@ -24,7 +25,7 @@
 
 /* Estado da mira: o alvo é calculado a cada quadro, em atualiza();   */
 /* inimigoMirado é o tipo e o índice do inimigo sob a mira (-1: nenhum). */
-Mira mira = { {0, 0, 0, 0, 0, 0, 0, 0.0f}, {0, -1} };
+Mira mira = { .inimigoMirado = { 0, -1 } };
 
 /* ------------------------------------------------------------------ */
 /* Percurso em grade (Amanatides e Woo)                               */
@@ -390,12 +391,140 @@ int tiraBloco(int x, int y, int z, int soltaItem)
     return 1;
 }
 
-/* Botão esquerdo: a célula atingida vira ar e um item do mesmo tipo
+/* Fim da quebra: a célula atingida vira ar e um item do mesmo tipo
    aparece no meio dela. Cai se não houver apoio embaixo. */
 void quebraBloco(void)
 {
     tiraBloco(mira.alvo.x, mira.alvo.y, mira.alvo.z, 1);
     atualizaMira();                         /* há outra coisa sob a mira agora */
+}
+
+/* ------------------------------------------------------------------ */
+/* Quebrar leva tempo (tempoDeQuebra): com o botão apertado, cada     */
+/* quadro soma dt / tempo ao progresso, e em 1 o bloco quebra. Trocar */
+/* de alvo, soltar o botão ou ter um inimigo na frente zera a conta.  */
+/* Enquanto dura, o braço balança e saem lascas da face mirada.       */
+/* ------------------------------------------------------------------ */
+
+void atualizaQuebra(float dt)
+{
+    const Alvo *a = &mira.alvo;
+    int tipo;
+    float tempo;
+
+    if (mira.pausa > 0.0f) mira.pausa -= dt;
+    if (!mira.quebrando || !a->acertou || mira.inimigoMirado.indice >= 0) {
+        mira.progresso = 0.0f;
+        return;
+    }
+    if (mira.pausa > 0.0f) return;
+    if (a->x != mira.qx || a->y != mira.qy || a->z != mira.qz || mira.progresso <= 0.0f) {
+        mira.qx = a->x;  mira.qy = a->y;  mira.qz = a->z;
+        mira.progresso = 0.0f;
+        mira.proximaLasca = 0.0f;
+    }
+
+    tipo = blocoNoMundo(a->x, a->y, a->z);
+    tempo = tempoDeQuebra(tipo, ferramentaNaMao());
+    mira.progresso = tempo > 0.0f ? mira.progresso + dt / tempo : 1.0f;
+    if (jogador.golpe <= 0.0f) iniciaGolpe();
+
+    if (mira.progresso >= 1.0f) {
+        quebraBloco();
+        mira.progresso = 0.0f;
+        mira.pausa = PAUSA_QUEBRA;
+        return;
+    }
+    mira.proximaLasca -= dt;
+    if (mira.proximaLasca <= 0.0f) {
+        mira.proximaLasca = INTERVALO_LASCA;
+        /* do centro do bloco, pouco além da face por onde o raio entrou */
+        s11_lasca(tipo, ferramentaNaMao() == PICARETA && ehDePedra(tipo),
+                  a->x + 0.5f + 0.6f * (a->ax - a->x), a->y + 0.5f + 0.6f * (a->ay - a->y),
+                  a->z + 0.5f + 0.6f * (a->az - a->z));
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Rachaduras: uma grade de 16 x 16 (um texel do bloco cada) com o     */
+/* momento em que cada ponto escurece, de 1 a ETAPAS_RACHADURA. As     */
+/* fendas saem do centro da face e andam ao acaso para fora, então com */
+/* o progresso elas crescem do meio para as bordas. A grade é feita    */
+/* uma vez, com sorteio próprio de semente fixa. Só nos blocos de cubo */
+/* cheio; nos outros formatos, a barra sob a mira mostra o progresso.  */
+/* ------------------------------------------------------------------ */
+
+#define LADO_RACHADURA   16
+#define ETAPAS_RACHADURA 8
+#define FOLGA_RACHADURA  0.002f     /* à frente da face, atrás do contorno */
+
+static unsigned char etapaDaRachadura[LADO_RACHADURA][LADO_RACHADURA];   /* 0: nunca racha */
+
+static void preparaRachaduras(void)
+{
+    unsigned int s = 20261216u;
+    int fenda, passo;
+
+    for (fenda = 0; fenda < 7; fenda++) {
+        float angulo = 2.0f * PI * fenda / 7.0f, u = 8.0f, v = 8.0f;
+
+        for (passo = 0; passo < 12; passo++) {
+            int iu = (int)u, iv = (int)v;
+            int etapa = 1 + passo * ETAPAS_RACHADURA / 12;
+
+            if (iu < 0 || iv < 0 || iu >= LADO_RACHADURA || iv >= LADO_RACHADURA) break;
+            if (etapaDaRachadura[iu][iv] == 0 || etapa < etapaDaRachadura[iu][iv])
+                etapaDaRachadura[iu][iv] = (unsigned char)etapa;
+            s = 1664525u * s + 1013904223u;
+            angulo += ((float)((s >> 16) & 0xFFu) / 255.0f - 0.5f) * 1.6f;
+            u += cosf(angulo);
+            v += sinf(angulo);
+        }
+    }
+}
+
+void desenhaRachaduras(void)
+{
+    static int pronta = 0;
+    int etapa, tipo, eixo, lado, i, j, k;
+
+    if (mira.progresso <= 0.0f) return;
+    tipo = blocoNoMundo(mira.qx, mira.qy, mira.qz);
+    if (tipo == VAZIO || tipo == CERCA || ehTocha(tipo) || ehPlanta(tipo)) return;
+    if (!pronta) { preparaRachaduras(); pronta = 1; }
+    etapa = 1 + (int)(mira.progresso * ETAPAS_RACHADURA);
+
+    glDisable(GL_TEXTURE_2D);
+    glDisable(GL_LIGHTING);
+    glDisable(GL_CULL_FACE);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glColor4f(0.0f, 0.0f, 0.0f, 0.6f);
+    glPushMatrix();
+    glTranslatef((float)mira.qx, (float)mira.qy, (float)mira.qz);
+    glBegin(GL_QUADS);
+    for (eixo = 0; eixo < 3; eixo++)
+        for (lado = 0; lado < 2; lado++)
+            for (i = 0; i < LADO_RACHADURA; i++)
+                for (j = 0; j < LADO_RACHADURA; j++) {
+                    static const int canto[4][2] = { {0,0}, {1,0}, {1,1}, {0,1} };
+
+                    if (etapaDaRachadura[i][j] == 0 || etapaDaRachadura[i][j] > etapa) continue;
+                    for (k = 0; k < 4; k++) {
+                        float p[3];
+                        p[eixo] = lado ? 1.0f + FOLGA_RACHADURA : -FOLGA_RACHADURA;
+                        p[(eixo + 1) % 3] = (i + canto[k][0]) / (float)LADO_RACHADURA;
+                        p[(eixo + 2) % 3] = (j + canto[k][1]) / (float)LADO_RACHADURA;
+                        glVertex3fv(p);
+                    }
+                }
+    glEnd();
+    glPopMatrix();
+    glDisable(GL_BLEND);
+    glEnable(GL_CULL_FACE);
+    glEnable(GL_LIGHTING);
+    glEnable(GL_TEXTURE_2D);
+    glColor3f(1.0f, 1.0f, 1.0f);
 }
 
 /* Botão direito: o bloco escolhido vai para a célula anterior, se ela
@@ -408,6 +537,7 @@ void colocaBlocoMirado(void)
     int tipo = item;                                    /* o que vai para a célula */
     int anterior, ok;
 
+    if (ehFerramenta(item)) return;         /* ferramenta não é bloco */
     if (!dentroDoMundo(mira.alvo.ax, mira.alvo.ay, mira.alvo.az)) return;
     anterior = blocoNoMundo(mira.alvo.ax, mira.alvo.ay, mira.alvo.az);
     if (anterior != VAZIO && anterior != AGUA) return;
@@ -460,12 +590,26 @@ void colocaBlocoMirado(void)
 
 /* Um clique, por evento (glutMouseFunc): o esquerdo ataca o inimigo sob
    a mira, se houver (ele só é alvo se estiver mais perto que o bloco), e
-   senão quebra o bloco; o direito coloca. Usa o resultado do quadro. */
+   senão começa a quebrar o bloco, o que atualizaQuebra continua enquanto o
+   botão estiver apertado; o direito coloca. Usa o resultado do quadro. O que
+   quebra na hora (planta e tocha) sai já aqui: um toque curto pode soltar o
+   botão antes do próximo quadro. */
 void cliqueEdicao(int botao)
 {
     if (botao == GLUT_LEFT_BUTTON) {
-        if (mira.inimigoMirado.indice >= 0)  atacaAlvo(mira.inimigoMirado);
-        else if (mira.alvo.acertou)   quebraBloco();
+        iniciaGolpe();
+        if (ferramentaNaMao() == ESPADA) s11_espada();
+        if (mira.inimigoMirado.indice >= 0) {
+            atacaAlvo(mira.inimigoMirado);
+            return;
+        }
+        mira.quebrando = 1;
+        mira.progresso = 0.0f;
+        if (mira.alvo.acertou && tempoDeQuebra(blocoNoMundo(mira.alvo.x, mira.alvo.y, mira.alvo.z),
+                                               ferramentaNaMao()) <= 0.0f) {
+            quebraBloco();
+            mira.pausa = PAUSA_QUEBRA;
+        }
     } else if (botao == GLUT_RIGHT_BUTTON && mira.alvo.acertou) {
         colocaBlocoMirado();
     }

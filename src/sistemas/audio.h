@@ -16,6 +16,8 @@ void s11_update(float dt, float x, float y, float z,
                 float ax, float ay, float az);
 void s11_break(int tipo, float x, float y, float z);
 void s11_place(int tipo, float x, float y, float z);
+void s11_lasca(int tipo, int metal, float x, float y, float z);   /* golpe num bloco que ainda não quebrou */
+void s11_espada(void);
 void s11_jump(float x, float y, float z);
 void s11_collect(float x, float y, float z);
 void s11_hit(float x, float y, float z);

@@ -209,6 +209,8 @@ void corDaFace(int tipo, float brilho, float tom)
         case JACARE_COURO:    r = 0.20f; g = 0.34f; b = 0.18f; break;  /* jacaré: verde-escuro */
         case JACARE_BARRIGA:  r = 0.72f; g = 0.70f; b = 0.46f; break;  /* barriga amarelada */
         case JACARE_OLHO:     r = 0.95f; g = 0.82f; b = 0.12f; break;  /* olho amarelo */
+        case COR_METAL:       r = 0.74f; g = 0.78f; b = 0.83f; break;  /* ferramentas: aço */
+        case COR_CABO:        r = 0.45f; g = 0.30f; b = 0.16f; break;  /* e madeira */
         default:     r = 1.00f; g = 0.00f; b = 1.00f; break;   /* rosa = tipo desconhecido */
     }
 

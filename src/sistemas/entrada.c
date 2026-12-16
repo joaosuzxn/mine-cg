@@ -2,6 +2,7 @@
 #include "mundo/geracao.h"
 #include "render/texturas.h"
 #include "entidades/jogador.h"
+#include "entidades/ferramentas.h"
 #include "render/iluminacao.h"
 #include "render/camera.h"
 #include "render/ceu.h"
@@ -331,6 +332,7 @@ void alternaCaptura(void)
    quebra, ataca ou coloca (ver cliqueEdicao). */
 void cliqueMouse(int botao, int estado, int x, int y)
 {
+    if (botao == GLUT_LEFT_BUTTON && estado == GLUT_UP) mira.quebrando = 0;   /* em qualquer tela */
     if (estado != GLUT_DOWN) return;
 
     if (ui.estado == ESTADO_MENU_PRINCIPAL ||
@@ -513,6 +515,8 @@ static void atualizaJogo(void)
     atualizaInimigos(dt);
     atualizaItens(dt);
     atualizaMira();
+    avancaGolpe(dt);
+    atualizaQuebra(dt);
 
     glutPostRedisplay();
 }

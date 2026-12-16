@@ -73,7 +73,7 @@
  *   Setas < >    girar o olhar
  *   Espaço       pular (só apoiado no chão)
  *   Mouse        direção do olhar
- *   Botão esq.   quebrar o bloco sob a mira, ou atacar um inimigo
+ *   Botão esq.   segurar quebra o bloco sob a mira; num inimigo, ataca
  *   Botão dir.   colocar o bloco da barra, encostado na face mirada
  *   1 a 9, roda  escolher o espaço da barra de itens
  *   + -          aproximar / afastar (campo de visão)
@@ -264,7 +264,12 @@
 #define PAPOULA        47
 #define MARGARIDA      48
 #define CAPIM          49
-#define NUM_TIPOS    50 /* tamanho dos vetores indexados pelo tipo */
+/* Ferramentas (entidades/ferramentas): ficam na barra, mas não se colocam no mundo */
+#define PICARETA       50
+#define ESPADA         51
+#define COR_METAL      52 /* as cores delas, como as do personagem */
+#define COR_CABO       53
+#define NUM_TIPOS    54 /* tamanho dos vetores indexados pelo tipo */
 
 /* Luz: nível 0 a 14 por célula; a tocha emite LUZ_TOCHA. Com nível
    LUZ_SEM_ZUMBI ou mais, não nasce zumbi; LUZ_OPACO marca o bloco que barra a luz. */
@@ -549,6 +554,14 @@
 #define VIDA_JOGADOR     20
 #define DANO_CONTATO      2     /* vida perdida a cada contato com um inimigo */
 #define INVULNERAVEL_TEMPO 1.0f /* s sem perder vida depois de um contato */
+
+/* ferramentas e quebra: quebrar leva tempo, segurando o botão (tempoDeQuebra) */
+#define FATOR_PICARETA    5.0f  /* a picareta quebra pedra tantas vezes mais rápido */
+#define DANO_ESPADA       5     /* a mão tira DANO_ATAQUE */
+#define TEMPO_GOLPE       0.3f  /* s de um balanço do braço */
+#define ANGULO_GOLPE      70.0f /* graus que o braço do boneco sobe no golpe */
+#define INTERVALO_LASCA   0.25f /* s entre os sons e lascas de um bloco sendo quebrado */
+#define PAUSA_QUEBRA      0.15f /* s entre um bloco quebrado e o começo do próximo */
 
 /* itens soltos */
 #define MAX_ITENS     128

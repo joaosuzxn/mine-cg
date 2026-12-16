@@ -1,6 +1,7 @@
 #include "jogo.h"
 #include "entidades/jacares.h"
 #include "entidades/jogador.h"
+#include "entidades/ferramentas.h"
 #include "entidades/itens.h"
 #include "mundo/mundo.h"
 #include "mundo/corpo.h"
@@ -357,7 +358,7 @@ void atacaJacare(int i)
     float dx, dz;
 
     direcaoDoGolpeDoJogador(&jacares.lista[i].base, &dx, &dz);
-    fereJacare(i, DANO_ATAQUE, dx * RECUO_HORIZONTAL, dz * RECUO_HORIZONTAL);
+    fereJacare(i, danoDoGolpe(ferramentaNaMao()), dx * RECUO_HORIZONTAL, dz * RECUO_HORIZONTAL);
 }
 
 /* ------------------------------------------------------------------ */

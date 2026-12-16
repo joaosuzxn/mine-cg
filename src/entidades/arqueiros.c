@@ -2,6 +2,7 @@
 #include "entidades/arqueiros.h"
 #include "entidades/flechas.h"
 #include "entidades/jogador.h"
+#include "entidades/ferramentas.h"
 #include "entidades/itens.h"
 #include "mundo/corpo.h"
 #include "mundo/mira.h"
@@ -132,7 +133,7 @@ void atacaArqueiro(int i)
     float dx, dz;
 
     direcaoDoGolpeDoJogador(&arqueiros.lista[i].base, &dx, &dz);
-    fereArqueiro(i, DANO_ATAQUE, dx * RECUO_HORIZONTAL, dz * RECUO_HORIZONTAL);
+    fereArqueiro(i, danoDoGolpe(ferramentaNaMao()), dx * RECUO_HORIZONTAL, dz * RECUO_HORIZONTAL);
 }
 
 /* ------------------------------------------------------------------ */
