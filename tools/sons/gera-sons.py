@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera os sons do explosivo, do arqueiro e do pântano em sons/ (WAV mono, 44,1 kHz, 16 bits).
+"""Gera os sons do explosivo, do arqueiro, do pântano, das ferramentas e do objetivo em sons/ (WAV mono, 44,1 kHz, 16 bits).
 
 Sons sintetizados por código, sem terceiros: nada de direitos a listar no README.
 Cada arquivo tem semente fixa, então rodar duas vezes dá arquivos idênticos.
@@ -7,7 +7,8 @@ Cada arquivo tem semente fixa, então rodar duas vezes dá arquivos idênticos.
     python3 tools/sons/gera-sons.py          # da raiz do projeto
 
 Arquivos: explosao(.wav,_2,_3), pavio, arco(.wav,_2,_3), flecha_crava(.wav,_2,_3),
-pantano (laço de 8 s), jacare_bote(.wav,_2), jacare_mordida(.wav,_2).
+pantano (laço de 8 s), jacare_bote(.wav,_2), jacare_mordida(.wav,_2),
+queda, mergulho, vitoria, espada(.wav,_2,_3), picareta(.wav,_2,_3).
 """
 import math
 import os
@@ -167,6 +168,78 @@ def jacare_mordida(semente, coef):
     return normaliza(saida)
 
 
+def queda(semente):
+    """Baque da queda: um grave que desce de 120 a 45 Hz com ruído abafado no impacto."""
+    rng = random.Random(semente)
+    n = int(TAXA * 0.35)
+    base = passa_baixa(ruido(rng, n), 0.12)
+    saida, fase = [], 0.0
+    for i in range(n):
+        t = i / TAXA
+        fase += 2 * math.pi * (45.0 + 75.0 * math.exp(-t * 18.0)) / TAXA
+        saida.append(0.9 * math.sin(fase) * math.exp(-t * 14.0) + 1.6 * base[i] * math.exp(-t * 28.0))
+    return normaliza(saida)
+
+
+def mergulho(semente):
+    """Entrar debaixo d'água: ruído grave que some e bolhas (apitos curtos que sobem de tom)."""
+    rng = random.Random(semente)
+    n = int(TAXA * 0.9)
+    base = passa_baixa(passa_baixa(ruido(rng, n), 0.06), 0.06)
+    saida = [5.0 * a * min(1.0, i / (TAXA * 0.03)) * math.exp(-(i / TAXA) * 5.0) for i, a in enumerate(base)]
+    for k in range(7):
+        inicio, freq, tam = 0.12 + 0.10 * k + rng.uniform(0, 0.04), rng.uniform(260.0, 520.0), 0.07
+        m, fase = int(TAXA * tam), 0.0
+        for j in range(m):
+            fase += 2 * math.pi * freq * (1.0 + 0.9 * j / m) / TAXA
+            p = int(TAXA * inicio) + j
+            if p < n:
+                saida[p] += 0.35 * math.sin(fase) * math.sin(math.pi * j / m) ** 2
+    return normaliza(saida, -3.0)
+
+
+def vitoria():
+    """Fanfarra: arpejo de dó maior (dó, mi, sol) e o dó de cima sustentado com o acorde."""
+    n = int(TAXA * 1.9)
+    saida = [0.0] * n
+    notas = [(0.00, 523.25, 0.30, 1.0), (0.15, 659.25, 0.30, 1.0), (0.30, 783.99, 0.30, 1.0),
+             (0.45, 1046.50, 1.40, 1.0), (0.45, 783.99, 1.40, 0.5), (0.45, 659.25, 1.40, 0.5)]
+    for inicio, freq, tam, vol in notas:
+        m = int(TAXA * tam)
+        for k in range(m):
+            t = k / TAXA
+            env = min(1.0, t / 0.01) * math.exp(-t * 3.0) * min(1.0, (m - k) / (TAXA * 0.03))
+            onda = sum(math.sin(2 * math.pi * freq * h * t) / h for h in (1, 2, 3, 4))
+            saida[int(TAXA * inicio) + k] += vol * env * onda
+    return normaliza(saida, -3.0)
+
+
+def espada(semente, brilho):
+    """Corte no ar: ruído que fica agudo no meio do golpe, com volume em sino."""
+    rng = random.Random(semente)
+    n = int(TAXA * 0.22)
+    y, saida = 0.0, []
+    for i in range(n):
+        sino = math.sin(math.pi * i / n) ** 2
+        x = rng.uniform(-1.0, 1.0)
+        y += (0.08 + brilho * sino) * (x - y)
+        saida.append((x - y) * 0.35 * sino + y * sino)
+    return normaliza(saida, -5.0)
+
+
+def picareta(semente, freq):
+    """Metal na pedra: três parciais que não são harmônicos e um estalo no começo."""
+    rng = random.Random(semente)
+    n = int(TAXA * 0.16)
+    saida = []
+    for i in range(n):
+        t = i / TAXA
+        metal = sum(math.sin(2 * math.pi * freq * k * t) * math.exp(-t * d) * v
+                    for k, d, v in ((1.0, 34.0, 1.0), (2.76, 48.0, 0.6), (5.40, 70.0, 0.3)))
+        saida.append((0.6 * metal + rng.uniform(-1.0, 1.0) * math.exp(-t * 160.0)) * min(1.0, t / 0.001))
+    return normaliza(saida, -5.0)
+
+
 def main():
     os.makedirs(PASTA, exist_ok=True)
     grava("explosao.wav",   explosao(1101, 0.10))
@@ -184,6 +257,15 @@ def main():
     grava("jacare_bote_2.wav",    jacare_bote(1602, 0.28, 0.24))
     grava("jacare_mordida.wav",   jacare_mordida(1701, 0.40))
     grava("jacare_mordida_2.wav", jacare_mordida(1702, 0.30))
+    grava("queda.wav",      queda(1801))
+    grava("mergulho.wav",   mergulho(1901))
+    grava("vitoria.wav",    vitoria())
+    grava("espada.wav",     espada(2001, 0.45))
+    grava("espada_2.wav",   espada(2002, 0.35))
+    grava("espada_3.wav",   espada(2003, 0.55))
+    grava("picareta.wav",   picareta(2101, 920.0))
+    grava("picareta_2.wav", picareta(2102, 860.0))
+    grava("picareta_3.wav", picareta(2103, 990.0))
 
 
 if __name__ == "__main__":
