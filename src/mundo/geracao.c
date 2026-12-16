@@ -296,6 +296,8 @@ void colunaEm(int x, int z)
 /*                                            cruzados (semana 8)     */
 /*   r < ... + PROB_COGUMELO          CAULE_COGUMELO  uma árvore de   */
 /*                                            cogumelo (cogumeloEm)   */
+/*   r < ... + PROB_CAPIM, depois     CAPIM, PAPOULA, MARGARIDA       */
+/*   PROB_PAPOULA e PROB_MARGARIDA            em planos cruzados      */
 /*   o resto                          VAZIO   nada                    */
 /*                                                                    */
 /* No pântano (ehPantano, fora da clareira), com r do                 */
@@ -345,5 +347,9 @@ int vegetacaoEm(int x, int z)
     if (r < PROB_ARVORE)             return TRONCO;
     if (r < PROB_ARVORE + PROB_FLOR) return PLANTA;
     if (r < PROB_ARVORE + PROB_FLOR + PROB_COGUMELO) return CAULE_COGUMELO;
+    r -= PROB_ARVORE + PROB_FLOR + PROB_COGUMELO;       /* as faixas novas vêm depois das antigas */
+    if (r < PROB_CAPIM)                                 return CAPIM;
+    if (r < PROB_CAPIM + PROB_PAPOULA)                  return PAPOULA;
+    if (r < PROB_CAPIM + PROB_PAPOULA + PROB_MARGARIDA) return MARGARIDA;
     return VAZIO;
 }

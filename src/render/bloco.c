@@ -51,6 +51,9 @@ int celulaDaFace(int tipo, int face)
         case VITORIA_REGIA: return CEL_VITORIA_REGIA;
         case CIPO:   return CEL_CIPO;
         case TABOA:  return CEL_TABOA;
+        case PAPOULA:   return CEL_PAPOULA;
+        case MARGARIDA: return CEL_MARGARIDA;
+        case CAPIM:     return CEL_CAPIM;
         case TERRA: return CEL_TERRA;
         case PEDRA: return CEL_PEDRA;
         case FOLHA: return CEL_FOLHA;
@@ -92,12 +95,14 @@ void coordenadasDaCelula(int celula, float *s0, float *t0, float *lado)
 /* ------------------------------------------------------------------ */
 /* Planta: o que é desenhado em planos (ou deitado, a vitória-régia), */
 /* atravessável, sem face de cubo e sem esconder nada. É tudo que     */
-/* antes se dizia "== PLANTA": a flor e as três do pântano.           */
+/* antes se dizia "== PLANTA": a flor, as três do pântano e as três da */
+/* grama (papoula, margarida e capim).                                */
 /* ------------------------------------------------------------------ */
 
 int ehPlanta(int tipo)
 {
-    return tipo == PLANTA || tipo == VITORIA_REGIA || tipo == CIPO || tipo == TABOA;
+    return tipo == PLANTA || tipo == VITORIA_REGIA || tipo == CIPO || tipo == TABOA ||
+           tipo == PAPOULA || tipo == MARGARIDA || tipo == CAPIM;
 }
 
 /* ------------------------------------------------------------------ */

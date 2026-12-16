@@ -260,7 +260,11 @@
 #define JACARE_COURO   44 /* o verde-escuro da pele */
 #define JACARE_BARRIGA 45 /* a barriga e a mandíbula, amareladas */
 #define JACARE_OLHO    46 /* os olhos amarelos, salientes */
-#define NUM_TIPOS    47 /* tamanho dos vetores indexados pelo tipo */
+/* Plantas da grama, em planos cruzados como a PLANTA (render/bloco: ehPlanta) */
+#define PAPOULA        47
+#define MARGARIDA      48
+#define CAPIM          49
+#define NUM_TIPOS    50 /* tamanho dos vetores indexados pelo tipo */
 
 /* Luz: nível 0 a 14 por célula; a tocha emite LUZ_TOCHA. Com nível
    LUZ_SEM_ZUMBI ou mais, não nasce zumbi; LUZ_OPACO marca o bloco que barra a luz. */
@@ -366,6 +370,10 @@
 #define ALTURA_NUVEM    28    /* altura (y) das nuvens, acima da neve */
 #define PROB_ARVORE     0.015f
 #define PROB_FLOR       0.04f
+/* sorteadas depois das de cima, na sobra: árvores e flores antigas não mudam de lugar */
+#define PROB_CAPIM     0.08f
+#define PROB_PAPOULA   0.015f
+#define PROB_MARGARIDA 0.015f
 #define PROB_COGUMELO  0.004f  /* árvore de cogumelo: mais rara que a árvore */
 /* pântano: chances por coluna do canal CANAL_VEG_PANTANO (somam em vegetacaoEm) */
 #define PROB_ARVORE_PANTANO    0.02f
@@ -445,6 +453,9 @@
 #define CEL_VITORIA_REGIA      22  /* folha redonda verde com fenda, magenta em volta */
 #define CEL_CIPO               23  /* fios verdes pendentes, magenta entre eles */
 #define CEL_TABOA              24  /* haste verde com espiga marrom no alto */
+#define CEL_PAPOULA            25  /* as três plantas da grama, magenta em volta */
+#define CEL_MARGARIDA          26
+#define CEL_CAPIM              27
 #define SEM_TEXTURA     (-1)    /* nuvem e personagem: cor sólida */
 /* As 6 faces de um bloco, uma por bit, para dizer quais desenhar:
    FACE_TOPO | FACE_BASE são só o topo e a base */

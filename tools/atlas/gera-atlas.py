@@ -2,7 +2,7 @@
 # Gera o atlas.ppm de 8 x 8 células (128 x 128 px) a partir do atlas original de 4 x 4
 # (tools/atlas/atlas-original-64.ppm): copia as 11 células antigas, sem alterar um pixel, para
 # a posição nova (linha i//8, coluna i%8) e desenha as células novas (11 a 17) em pixel art.
-# O resto fica preto (as células 18 a 24 são do pântano). Determinístico: todo ruído usa random.Random com semente fixa.
+# O resto fica preto (as células 18 a 24 são do pântano; 25 a 27, as plantas da grama). Determinístico: todo ruído usa random.Random com semente fixa.
 # Roda da raiz do projeto:  python3 tools/atlas/gera-atlas.py
 import random
 
@@ -178,6 +178,51 @@ def taboa():
     g[0][7] = g[0][8] = tom((140, 98, 56), 0)
     return g
 
+def papoula():
+    # Haste fina com duas folhas e a flor vermelha de miolo escuro no alto.
+    r = random.Random(25)
+    g = [[MAGENTA] * T for _ in range(T)]
+    for y in range(7, T):
+        g[y][7] = tom((58, 112, 42), r.randint(-8, 8))
+    for x, y in ((6, 12), (5, 11), (8, 13), (9, 12), (10, 11)):
+        g[y][x] = tom((74, 134, 52), r.randint(-8, 8))
+    for y in range(2, 8):                                   # pétalas: 6 x 6 sem os cantos
+        for x in range(5, 11):
+            if (x in (5, 10)) and (y in (2, 7)): continue
+            g[y][x] = tom((204, 36, 30), r.randint(-16, 16))
+    for x, y in ((7, 4), (8, 4), (7, 5), (8, 5)):
+        g[y][x] = (44, 22, 26)
+    return g
+
+def margarida():
+    # Duas flores de pétalas brancas e miolo amarelo, em alturas diferentes.
+    r = random.Random(26)
+    g = [[MAGENTA] * T for _ in range(T)]
+    for cx, cy in ((5, 4), (11, 7)):
+        for y in range(cy, T):
+            g[y][cx] = tom((66, 122, 46), r.randint(-8, 8))
+        for dx in range(-2, 3):
+            for dy in range(-2, 3):
+                if abs(dx) == 2 and abs(dy) == 2: continue
+                g[cy + dy][cx + dx] = tom((236, 238, 232), r.randint(-12, 8))
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1)):
+            g[cy + dy][cx + dx] = tom((240, 196, 40), r.randint(-10, 10))
+    for x, y in ((6, 12), (7, 11), (10, 13), (9, 12)):
+        g[y][x] = tom((78, 138, 54), r.randint(-8, 8))
+    return g
+
+def capim():
+    # Lâminas de altura variada, mais escuras no pé, que se abrem para as pontas.
+    r = random.Random(27)
+    g = [[MAGENTA] * T for _ in range(T)]
+    for x0, alto, abre in ((1, 8, -1), (3, 12, 0), (5, 10, -1), (7, 14, 0), (8, 11, 1),
+                           (10, 13, 1), (12, 9, 0), (14, 11, 1)):
+        for k in range(alto):
+            x = x0 + (abre if k > alto * 0.6 else 0)
+            if 0 <= x < T:
+                g[T - 1 - k][x] = tom((62, 116, 40), 3 * k + r.randint(-8, 8))
+    return g
+
 def main():
     l, a, orig = le_ppm('tools/atlas/atlas-original-64.ppm')
     assert (l, a) == (64, 64)
@@ -196,7 +241,8 @@ def main():
         poe(i, cel)
     topo = grama_pantano_topo()
     for i, cel in enumerate((topo, grama_pantano_lado(pega(orig, 64, ANTIGO, 2), topo),
-                             folha_pantano(), argila(), vitoria_regia(), cipo(), taboa()), 18):
+                             folha_pantano(), argila(), vitoria_regia(), cipo(), taboa(),
+                             papoula(), margarida(), capim()), 18):
         poe(i, cel)
     with open('atlas.ppm', 'wb') as f:
         f.write(b'P6\n%d %d\n255\n' % (L, L))

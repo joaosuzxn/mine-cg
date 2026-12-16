@@ -324,7 +324,7 @@ static int plantaTemApoio(int tipo, int x, int y, int z)
     switch (tipo) {
         case VITORIA_REGIA: return embaixo == AGUA;
         case CIPO:          return emCima == FOLHA || emCima == FOLHA_PANTANO || emCima == CIPO;
-        default:            return y > 0 && blocoSolido(x, y - 1, z);   /* flor e taboa */
+        default:            return y > 0 && blocoSolido(x, y - 1, z);   /* flores, capim e taboa */
     }
 }
 
@@ -343,7 +343,7 @@ void soltaPlantasSemApoio(int x, int y, int z)
 
     if (dentroDoMundo(x, y + 1, z)) {
         tipo = blocoNoMundo(x, y + 1, z);
-        if ((tipo == PLANTA || tipo == TABOA || tipo == VITORIA_REGIA) &&
+        if (ehPlanta(tipo) && tipo != CIPO &&
             !plantaTemApoio(tipo, x, y + 1, z)) {
             sai[n][0] = x;  sai[n][1] = y + 1;  sai[n][2] = z;  n++;
         }
@@ -427,9 +427,9 @@ void colocaBlocoMirado(void)
             if (!dest || dest->numTochas >= MAX_TOCHAS_PEDACO) return;
         }
     }
-    /* vitória-régia só sobre a água, cipó só sob folha ou cipó, taboa só sobre
-       bloco sólido: fora disso, recusa em silêncio (a flor segue como era) */
-    if (item == VITORIA_REGIA || item == CIPO || item == TABOA) {
+    /* vitória-régia só sobre a água, cipó só sob folha ou cipó, as outras só sobre
+       bloco sólido: fora disso, recusa em silêncio (a muda segue como era) */
+    if (ehPlanta(item) && item != PLANTA) {
         if (anterior != VAZIO) return;
         if (!plantaTemApoio(item, mira.alvo.ax, mira.alvo.ay, mira.alvo.az)) return;
     }

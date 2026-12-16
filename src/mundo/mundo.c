@@ -466,9 +466,8 @@ void geraPedaco(Pedaco *p, int px, int pz)
             if (v == TRONCO)              arvoreEm(x, z);
             else if (v == CAULE_COGUMELO) cogumeloEm(x, z);
             else if (v == FOLHA_PANTANO)  arvorePantanoEm(x, z);
-            else if (v == PLANTA) colocaBloco(PLANTA, x, alturaDoTerreno(x, z) + 1, z);
             else if (v == VITORIA_REGIA)  colocaBloco(VITORIA_REGIA, x, NIVEL_AGUA + 1, z);
-            else if (v == TABOA)          colocaBloco(TABOA, x, alturaDoTerreno(x, z) + 1, z);
+            else if (v != VAZIO)          colocaBloco(v, x, alturaDoTerreno(x, z) + 1, z);   /* flores, capim e taboa */
         }
 #endif
 

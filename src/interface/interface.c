@@ -328,12 +328,37 @@ static void desenhaBotao(int indice, const char *texto)
     desenhaTextoCentralizado(FONTE_TITULO, (x0 + x1) / 2.0f, y0 + 23.0f, texto);
 }
 
+/* A imagem da planta num espaço 2D, com os vazados da cor-chave */
+static void desenhaIconePlanta(int tipo, float x, float y, float lado)
+{
+    float s0, t0, l, m = lado * 0.14f;
+
+    coordenadasDaCelula(tipo == PLANTA ? CEL_FOLHA : celulaDaFace(tipo, FACE_TOPO), &s0, &t0, &l);
+    glEnable(GL_TEXTURE_2D);
+    glBindTexture(GL_TEXTURE_2D, render.atlas);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+    glBegin(GL_QUADS);
+    glTexCoord2f(s0,     t0 + l); glVertex2f(x + m,        y + m);
+    glTexCoord2f(s0 + l, t0 + l); glVertex2f(x + lado - m, y + m);
+    glTexCoord2f(s0 + l, t0);     glVertex2f(x + lado - m, y + lado - m);
+    glTexCoord2f(s0,     t0);     glVertex2f(x + m,        y + lado - m);
+    glEnd();
+    glDisable(GL_BLEND);
+}
+
 /* Desenha um bloco real, reduzido e girado, dentro de um slot 2D. O
    centro e a posicao continuam em pixels; apenas a aparencia do item
    usa a geometria 3D ja existente. */
 static void desenhaIconeBloco3D(int tipo, float x, float y, float lado)
 {
     float tamanho = lado * 0.429f; /* aumento de 10% sobre a escala atual */
+
+    if (ehPlanta(tipo)) {           /* planta não é cubo: a célula dela, de frente */
+        desenhaIconePlanta(tipo, x, y, lado);
+        return;
+    }
 
     glPushMatrix();
     glTranslatef(x + lado / 2.0f, y + lado / 2.0f, 0.0f);
@@ -417,14 +442,14 @@ static void desenhaBarraItens(void)
 
 /* ------------------------------------------------------------------ */
 /* Catálogo de blocos (tecla C): o mundo congela ao fundo, escurecido  */
-/* como na pausa, e uma grade mostra os 22 blocos colocáveis. Clicar   */
+/* como na pausa, e uma grade mostra o que cabe na barra. Clicar       */
 /* num bloco o põe no espaço escolhido da barra; clicar num espaço da  */
 /* barra escolhe aquele espaço. Tudo é recalculado da janela a cada    */
 /* quadro, então centraliza sozinho ao redimensionar.                  */
 /* ------------------------------------------------------------------ */
 
-#define NUM_CATALOGO      22
-#define COLUNAS_CATALOGO  5
+#define NUM_CATALOGO      25
+#define COLUNAS_CATALOGO  7
 #define LADO_CELULA       74.0f
 #define ESPACO_CELULA     10.0f
 
@@ -433,7 +458,7 @@ static const int tiposCatalogo[NUM_CATALOGO] = {
     AREIA, AGUA, NEVE, VIDRO, MINERIO_DIAMANTE,
     TERRACOTA, OBSIDIANA, CHAPEU_COGUMELO, CAULE_COGUMELO, CERCA,
     TOCHA, GRAMA_PANTANO, FOLHA_PANTANO, ARGILA, VITORIA_REGIA,
-    CIPO, TABOA
+    CIPO, TABOA, PAPOULA, MARGARIDA, CAPIM
 };
 
 /* última posição do mouse, como o GLUT deu (y do topo); -1: ainda não veio */
@@ -818,6 +843,9 @@ const char *nomeDoTipo(int tipo)
         case VITORIA_REGIA:    return "Vitoria-regia";
         case CIPO:             return "Cipo";
         case TABOA:            return "Taboa";
+        case PAPOULA:          return "Papoula";
+        case MARGARIDA:        return "Margarida";
+        case CAPIM:            return "Capim";
         default:     return "?";
     }
 }

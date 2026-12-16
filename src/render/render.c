@@ -123,7 +123,7 @@ static void planosCruzados(float margem, float alto, float s0, float t0, float l
     glEnd();
 }
 
-/* A flor (PLANTA) usa a célula da folha, como sempre; taboa e cipó, a
+/* A flor (PLANTA) usa a célula da folha, como sempre; as outras, a
    delas, em planos cruzados (o cipó vai de 0 a 1 de altura para a corrente
    emendar de uma célula na outra); a vitória-régia é um quadrado deitado de
    0,875 de lado, ALTURA_VITORIA_REGIA acima da base da célula: um pouco mais
@@ -131,11 +131,7 @@ static void planosCruzados(float margem, float alto, float s0, float t0, float l
 void desenhaPlanta(int tipo, int x, int y, int z)
 {
     float s0, t0, lado;
-    int celula = CEL_FOLHA;
-
-    if (tipo == VITORIA_REGIA) celula = CEL_VITORIA_REGIA;
-    else if (tipo == CIPO)     celula = CEL_CIPO;
-    else if (tipo == TABOA)    celula = CEL_TABOA;
+    int celula = tipo == PLANTA ? CEL_FOLHA : celulaDaFace(tipo, FACE_TOPO);
 
     /* Obtém as coordenadas da textura da célula no atlas */
     coordenadasDaCelula(celula, &s0, &t0, &lado);
@@ -166,7 +162,7 @@ void desenhaPlanta(int tipo, int x, int y, int z)
     } else if (tipo == PLANTA) {
         planosCruzados(0.15f, 0.9f, s0, t0, lado);
     } else {
-        glNormal3f(0.0f, 1.0f, 0.0f);   /* taboa e cipó: mesma luz de cima */
+        glNormal3f(0.0f, 1.0f, 0.0f);   /* as outras: mesma luz de cima */
         planosCruzados(0.15f, 1.0f, s0, t0, lado);
     }
 

@@ -66,6 +66,9 @@ void corBloco(int t, float *r, float *g, float *b)
         case FOLHA:  *r = .20f; *g = .53f; *b = .18f; break;
         case GRAMA_PANTANO:   *r = .31f; *g = .38f; *b = .19f; break;
         case FOLHA_PANTANO:   *r = .24f; *g = .33f; *b = .16f; break;
+        case PAPOULA:         *r = .80f; *g = .14f; *b = .12f; break;
+        case MARGARIDA:       *r = .92f; *g = .92f; *b = .86f; break;
+        case CAPIM:           *r = .28f; *g = .52f; *b = .18f; break;
         case ARGILA:          *r = .59f; *g = .61f; *b = .67f; break;
         case NEVE:   *r = .88f; *g = .94f; *b = .98f; break;
         case VIDRO:  *r = .62f; *g = .84f; *b = .91f; break;
