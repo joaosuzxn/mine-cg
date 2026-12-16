@@ -4,7 +4,7 @@
 
 O vídeo não tem som; o áudio da semana 11 só se ouve rodando o jogo.
 
-Um jogo no estilo Minecraft feito em C com OpenGL, como material da disciplina de Computação Gráfica. Quase tudo usa o pipeline fixo; só a água e a fogueira usam shaders GLSL.
+Um jogo no estilo Minecraft feito em C com OpenGL, como material da disciplina de Computação Gráfica. Quase tudo usa o pipeline fixo; só a água, a fogueira e o vento nas folhas usam shaders GLSL.
 
 O código do jogo fica em [`src/`](src/), dividido em um arquivo por assunto (cada `.c` com o seu `.h`), agrupados em pastas por domínio: `render/`, `mundo/`, `entidades/`, `sistemas/` e `interface/`, todo comentado para ser lido do começo ao fim; o [`Makefile`](Makefile) compila tudo. O único outro código é o [`miniaudio.h`](miniaudio.h), biblioteca de áudio de terceiros (domínio público ou MIT-0), de um arquivo só.
 
@@ -16,7 +16,7 @@ Todo `.c` de `src/` começa incluindo `jogo.h`. Cada módulo mora na pasta do se
 |---|---|---|
 | `jogo.h` | Constantes, tipos de bloco, tamanho do mundo e dos pedaços, parâmetros do terreno, medidas do personagem, macros `DEMO_*`, includes de cada plataforma | todas |
 | `render/bloco.c` | Cor e célula do atlas de cada face, faces ocultas, desenho do cubo e da cerca | 1 a 4, texturas |
-| `render/texturas.c` | Leitor de PPM, atlas, texturas da interface, texturas procedurais (tecla X), shaders da água e do fogo | texturas, shaders |
+| `render/texturas.c` | Leitor de PPM, atlas, texturas da interface, texturas procedurais (tecla X), shaders da água, do fogo e do vento nas folhas | texturas, shaders |
 | `render/render.c` | `Render render`: atlas, texturas procedurais e shaders. Passadas de desenho, display lists por pedaço, fila ordenada de semitransparentes, billboards, plantas e itens como imagem | texturas, 8, 12 |
 | `render/iluminacao.c` | `Demonstracao demo`: estado da tecla I. Luz, materiais, sombreamento e a demonstração isolada (tecla I) | iluminação |
 | `mundo/geracao.c` | Função de espalhamento, ruído de valor com oitavas, altura do terreno, vegetação | 12 |
@@ -24,12 +24,13 @@ Todo `.c` de `src/` começa incluindo `jogo.h`. Cada módulo mora na pasta do se
 | `mundo/alteracoes.c` | `Alteracoes alteracoes`: o que o jogador quebrou e colocou, achado por tabela de espalhamento e reaplicado a cada pedaço gerado. Até 65536 posições; cheio, quebrar, colocar e explodir em lugar novo são recusados e o título avisa (`-DMAX_ALTERACOES=64` mostra o limite) | 12 |
 | `mundo/corpo.c` | `Corpo`, o corpo comum de tudo que se move: colisão por caixa alinhada aos eixos e movimento com colisão (`moveCorpo`); a gravidade fica em quem chama | 5, 9 |
 | `mundo/cerca.c` | Formato da cerca: com quem ela se liga e as caixas de desenho, colisão e mira | 5, 9 |
-| `entidades/jogador.c` | `Jogador jogador`: corpo, vida, barra de itens e caminhada. Posição e vida do personagem, `moveJogador`, reaparecer, personagem articulado | 5 |
+| `entidades/jogador.c` | `Jogador jogador`: corpo, vida, barra de itens e caminhada. Posição e vida do personagem, `moveJogador`, dano de queda, morrer e reaparecer, personagem articulado | 5 |
+| `entidades/ferramentas.c` | A picareta e a glock: tempo de quebra de cada bloco, dano, tiro, pente e recarga, e o desenho delas na mão (nas duas câmeras), com o clarão do tiro | 5, 9 |
 | `render/camera.c` | `Camera camera` e `Janela janela`. Projeção, olhar, primeira e terceira pessoa, janela | 1 a 5 |
 | `render/ceu.c` | `Ceu ceu`: relógio do dia, cores e texturas dos astros. Ciclo de dia e noite, domo celeste, sol, lua, neblina, luz do dia, `ehNoite` | 8 |
 | `mundo/tocha.c` | Formato da tocha: em pé no chão ou inclinada na parede, com o bloco que a apoia, as caixas de desenho e mira | 5, 9 |
 | `mundo/luz.c` | Luz por bloco: inundação em largura numa grade, nível de cada bloco por pedaço, média nos cantos e cor por vértice | iluminação, 12 |
-| `mundo/mira.c` | `Mira mira`: alvo do quadro e inimigo mirado. Raio da mira por percurso em grade, contorno, quebrar e colocar blocos | 9 |
+| `mundo/mira.c` | `Mira mira`: alvo do quadro e inimigo mirado. Raio da mira por percurso em grade, contorno, quebrar (segurando o botão, com rachaduras) e colocar blocos | 9 |
 | `mundo/explosao.c` | A explosão: abre uma esfera de 3 blocos no terreno (poupa água, obsidiana e o fundo) e fere e empurra quem está a até 5 blocos | 9 |
 | `entidades/itens.c` | `Itens itens`: lista de itens soltos. Itens soltos que caem e são recolhidos | 9 |
 | `entidades/inimigos.c` | `Inimigos inimigos`: lista de zumbis e temporizadores. Zumbis: surgir, perseguir, dano e combate; também o coordenador dos quatro tipos de inimigo (surgimento, funções comuns, alvo da mira) | 9 |
@@ -38,7 +39,8 @@ Todo `.c` de `src/` começa incluindo `jogo.h`. Cada módulo mora na pasta do se
 | `entidades/jacares.c` | `Jacares jacares`: o jacaré do pântano; espreita na água só com os olhos de fora, dá o bote perto da margem, sai atrás do jogador por 2 s e volta; máquina de estados pura (`proximoEstadoJacare`) e desenho em caixas | 9 |
 | `entidades/flechas.c` | `Flechas flechas`: vetor fixo de flechas. Voo em arco com gravidade, acerto no jogador pelo segmento percorrido, cravar no bloco e sumir, desenho | 9 |
 | `sistemas/audio.c` | `Audio`, `static` no próprio arquivo (só ele o lê). Sons dos eventos, passos e sons contínuos posicionais; a fachada `s11_*` | 11 |
-| `sistemas/particulas.c` | `Particulas particulas`: vetor fixo e sorteio. Partículas: fragmentos, fumaça, faíscas, respingos e poeira, em vetor fixo | 11 |
+| `sistemas/particulas.c` | `Particulas particulas`: vetor fixo e sorteio. Partículas: fragmentos, fumaça, faíscas, respingos, poeira, bolhas e confete, em vetor fixo | 11 |
+| `sistemas/objetivo.c` | `Objetivo objetivo`: a caça no pântano. Contagem de jacarés, procura do pântano mais próximo, rumo da bússola, festa e vitória | 10 |
 | `sistemas/entrada.c` | `Entrada entrada`: teclas e relógio do quadro. Teclado, mouse, cursor e atualização de cada quadro | 1 a 5 |
 | `interface/interface.c` | `Interface ui`: estado do jogo, botões, imagens do menu e FPS. Estados do jogo, menus, botões, mira, barra de itens, corações, informações em tela | 10 |
 | `main.c` | Desenho do quadro, contagem de FPS e `main` | 1 a 4 |
@@ -55,16 +57,22 @@ Para acrescentar algo novo: um módulo novo é um `.c` e um `.h` na pasta do seu
 - Um mundo sem borda, gerado a partir de uma semente: colinas, picos nevados, lagos, praias, árvores, árvores de cogumelo, flores e, nas camadas mais fundas, minério de diamante.
 - Perto do início, uma casinha de vidro, uma fogueira animada, duas nuvens e itens soltos para recolher.
 - Um personagem no estilo do Minecraft, com gravidade e pulo, que quebra e coloca blocos.
-- Um catálogo de 22 blocos (tecla C) para montar a barra de itens, com os blocos novos: minério de diamante, terracota, obsidiana, chapéu e caule de cogumelo, cerca (poste e travessas que se ligam aos blocos vizinhos; barra como um bloco e meio e não se pula), tocha e os seis do pântano (grama e folha do pântano, argila, vitória-régia, cipó e taboa).
+- Um objetivo: a caça no pântano. Derrote 3 jacarés para vencer; uma seta na tela aponta o pântano mais próximo e a distância. Morrer não zera a contagem. Na vitória há confete, fanfarra e uma tela com o tempo, para continuar ou começar outra partida (o mundo fica como está).
+- Quebrar leva tempo: segure o botão esquerdo, e as rachaduras mostram o quanto falta. Plantas saem na hora.
+- Duas ferramentas, desenhadas na mão em primeira e em terceira pessoa. A **picareta** quebra pedra, minério e obsidiana 5 vezes mais rápido. A **glock** atira a até 40 blocos, com 4 de dano por tiro (a mão tira 2): blocos seguram a bala, água e plantas não. O pente tem 17 balas, contadas na barra, e recarrega sozinho quando esvazia. Com ela na mão não se quebra bloco.
+- Vida de dez corações: os inimigos ferem, e cair também (até 3 blocos não dói; depois, 1 ponto por bloco; água amortece). Sem vida, aparece a tela de morte com a causa e o botão de renascer.
+- Três plantas em planos cruzados na grama: papoula, margarida e capim.
+- Folhas e plantas balançam com o vento, por um shader.
+- Um catálogo de 27 itens (tecla C) para montar a barra de itens, com os blocos novos: minério de diamante, terracota, obsidiana, chapéu e caule de cogumelo, cerca (poste e travessas que se ligam aos blocos vizinhos; barra como um bloco e meio e não se pula), tocha, os seis do pântano (grama e folha do pântano, argila, vitória-régia, cipó e taboa), as três plantas e as duas ferramentas.
 - O bioma do pântano: aparece onde o ruído de umidade é alto (e nunca perto do início: o jogador sempre começa fora dele), em manchas grandes, com a grama e a folha escuras, argila nas margens, poças rasas, árvores com cipós pendurados, vitórias-régias boiando, taboas e cogumelos. Ao entrar, a água fica turva e mais opaca, a neblina fecha e a luz fica mais fraca, tudo aos poucos (uns 2 s), e o ambiente passa a ter coaxar e insetos. A água em qualquer lugar do mundo deixa o jogador e os inimigos na metade da velocidade.
 - Tocha que emite luz: clique com o botão direito no topo de um bloco e ela fica em pé; na lateral, fica presa na parede, inclinada; no teto não cabe. A luz se espalha pelo ar até uns 14 blocos de distância e para em parede, sem atravessá-la. Zumbi não nasce onde a luz da tocha chega ao nível 8 (uns 6 blocos da tocha). Vidro e água não recebem a luz da tocha.
 - Ciclo de dia e noite com céu em domo, sol, lua, neblina e iluminação com materiais.
 - Três inimigos que surgem à noite, sorteados (zumbi 50 %, explosivo 25 %, arqueiro 25 %), nunca perto de tocha, e somem de dia. Zumbi: persegue e fere por contato; deixa carne.
 - Explosivos (barris cinza com pavio) que surgem à noite: chegam perto, acendem o pavio e explodem em 1,5 s, abrindo um buraco no terreno e ferindo quem está perto; afastar-se além de 5 blocos apaga o pavio. Todos no raio levam dano (jogador, zumbis, arqueiros e outros explosivos) e são empurrados; água, obsidiana e o fundo do mundo resistem, e o buraco continua lá se o pedaço for regerado. Morto a golpes antes de explodir, não explode e deixa "Polvora".
 - Arqueiros (esqueletos com arco) que ficam longe, recuam se você chega perto e atiram flechas em arco quando o veem; andar de lado desvia, a flecha cravada em bloco some depois de uns segundos, e ela só fere o jogador. Deixam "Osso".
-- Jacarés (só no pântano, de dia e de noite): ficam boiando com só os olhos amarelos fora da água; se você chega a menos de 6 blocos estando na água ou a 2 da margem, dão o bote (5 de dano por mordida), saem da água atrás de você devagar e desistem em 2 s, voltando para esperar a recarga. Cinco golpes matam e deixam "Couro".
-- Sons de quebrar, colocar, pular, recolher, atacar e levar dano, da explosão, do pavio, do arco e da flecha cravando, do bote e da mordida do jacaré e o ambiente do pântano (coaxar e insetos, que cresce ao entrar no bioma e abaixa o ambiente de dia e de noite); passos conforme o material; fogo e água que soam da posição deles; ambiente de dia e de noite.
-- Partículas: fragmentos de bloco, fumaça e faíscas da fogueira, respingos e poeira.
+- Jacarés (só no pântano, de dia e de noite): ficam boiando com só os olhos amarelos fora da água; se você chega a menos de 6 blocos estando na água ou a 2 da margem, dão o bote (5 de dano por mordida), saem da água atrás de você devagar e desistem em 2 s, voltando para esperar a recarga. Cinco golpes ou três tiros matam e deixam "Couro".
+- Sons de quebrar, colocar, pular, recolher, atacar e levar dano, do tiro, da recarga, da picareta, da queda, do mergulho e da vitória, da explosão, do pavio, do arco e da flecha cravando, do bote e da mordida do jacaré e o ambiente do pântano (coaxar e insetos, que cresce ao entrar no bioma e abaixa o ambiente de dia e de noite); passos conforme o material; fogo e água que soam da posição deles; ambiente de dia e de noite.
+- Partículas: fragmentos de bloco, fumaça e faíscas da fogueira, respingos e poeira, bolhas debaixo d'água e confete na vitória.
 - Menu principal, pausa com instruções, mira, barra de nove blocos, dez corações de vida e informações em tela.
 
 ## Conteúdos por aula
@@ -74,9 +82,9 @@ Para acrescentar algo novo: um módulo novo é um `.c` e um `.h` na pasta do seu
 | 1 a 4 | Janela, laço principal, tempo de quadro; primitivas e cor por face; cubo 3D, profundidade, descarte de faces, instâncias; perspectiva e câmera com `gluLookAt` | `main.c`: `main`, `desenha`; `render/bloco.c`: `desenhaBloco`, `blocoEm`; `render/camera.c`: `aplicaProjecao`, `posicionaCamera` |
 | 5 | Teclado por estado, mouse com yaw e pitch, colisão por caixa alinhada aos eixos, primeira e terceira pessoa | `sistemas/entrada.c`: `teclado`, `atualiza`, `movimentoMouse`; `entidades/jogador.c`: `posicaoLivre`, `moveJogador`, `desenhaJogador` |
 | Texturas e transparência | Atlas em PPM, `GL_NEAREST`, alfa por cor-chave, recorte nas folhas, cerca desenhada como poste e travessas ligados aos vizinhos, mistura no vidro e na água com os semitransparentes ordenados, faces ocultas | `render/texturas.c`: `carregaAtlas`; `render/bloco.c`: `celulaDaFace`, `facesVisiveis`, `facesDaCerca`; `render/render.c`: `desenhaOpacos`, `desenhaTransparentes` |
-| Iluminação e shaders | Ambiente, difusa e especular; materiais; Gouraud e plano; luz pontual e direcional; água e fogo em GLSL | `render/iluminacao.c`: `inicializaIluminacao`, `aplicaMaterial`, `desenhaDemonstracao`; `render/texturas.c`: `inicializaShaders`, `desenhaAgua`, `desenhaFogo` |
+| Iluminação e shaders | Ambiente, difusa e especular; materiais; Gouraud e plano; luz pontual e direcional; água e fogo em GLSL; vento nas folhas por shader de vértice, com a luz do pipeline fixo refeita no shader | `render/iluminacao.c`: `inicializaIluminacao`, `aplicaMaterial`, `desenhaDemonstracao`; `render/texturas.c`: `inicializaShaders`, `desenhaAgua`, `desenhaFogo`, `inicializaVento` |
 | 8 | Dia e noite, domo celeste, sol e lua, neblina, billboards, plantas em planos cruzados | `render/ceu.c`: `atualizaCeuELuz`, `desenhaDomo`; `render/render.c`: `desenhaItem`, `desenhaPlanta` |
-| 9 | Seleção por percurso em grade (com o raio contra as caixas da cerca), colisão da cerca no formato, quebrar e colocar, itens que caem, gravidade e pulo, inimigos | `mundo/mira.c`: `percursoEmGrade`, `raioAcertaCerca` (raio contra as caixas da cerca), `quebraBloco`, `colocaBlocoMirado`; `entidades/itens.c`: `atualizaItens`; `entidades/inimigos.c`: `atualizaInimigos` |
+| 9 | Seleção por percurso em grade (com o raio contra as caixas da cerca), colisão da cerca no formato, quebrar e colocar, itens que caem, gravidade, pulo e queda, inimigos, tiro pelo mesmo raio da mira | `entidades/ferramentas.c`: `tempoDeQuebra`, `atira`; `mundo/mira.c`: `percursoEmGrade`, `atualizaQuebra`, `raioAcertaCerca` (raio contra as caixas da cerca), `quebraBloco`, `colocaBlocoMirado`; `entidades/itens.c`: `atualizaItens`; `entidades/inimigos.c`: `atualizaInimigos` |
 | 10 | Interface 2D: menus como estados do jogo, botões com o mouse, mira, barra com miniaturas 3D (montada pelo catálogo da tecla C), corações | `interface/interface.c`: `iniciaInterface`, `desenhaInterface`, `desenhaBarraItens`, `desenhaCatalogo`, `desenhaCoracoes` |
 | 11 | Áudio digital (miniaudio): sons de eventos com três variantes, passos por material, sons posicionais com atenuação pela distância, ouvinte na câmera; partículas em vetor fixo, desenhadas como billboards, na mesma fila ordenada do vidro e da fogueira | `sistemas/audio.c`: `s11_init`, `s11_update`, `tocarMaterial`; `sistemas/particulas.c`: `emitir`, `atualizaParticulas`; `sistemas/entrada.c`: `fonteDeAgua`; `render/render.c`: `desenhaBillboard`, `desenhaTransparentes` |
 | 12 | Geração procedural: semente, função de espalhamento no lugar do `rand`, ruído de valor com oitavas, mapa de altura, vegetação, pedaços de 16 × 16 colunas gerados e descartados, alterações do jogador guardadas à parte, display lists por pedaço | `mundo/geracao.c`: `espalha`, `ruidoValor`, `ruidoOitavas`, `alturaDoTerreno`; `mundo/mundo.c`: `geraPedaco`, `atualizaPedacos`, `cogumeloEm`; `mundo/alteracoes.c`: `registraAlteracao`, `reaplicaAlteracoes`; `render/render.c`: `gravaListas` |
@@ -87,7 +95,7 @@ Para acrescentar algo novo: um módulo novo é um `.c` e um `.h` na pasta do seu
 - Compilador C (`gcc` ou `clang`) e `make`
 - OpenGL, GLU, freeglut e GLEW
 
-É preciso usar a **freeglut**: a roda do mouse usa `glutMouseWheelFunc`, extensão dela (testado com a 3.4). Os shaders da água e do fogo precisam de OpenGL 2.0 ou mais; sem eles, o jogo avisa no terminal e desenha a água sem ondas. O áudio não precisa de nada instalado: a miniaudio já está no `miniaudio.h`.
+É preciso usar a **freeglut**: a roda do mouse usa `glutMouseWheelFunc`, extensão dela (testado com a 3.4). Os shaders da água, do fogo e do vento precisam de OpenGL 2.0 ou mais; sem eles, o jogo avisa no terminal e desenha a água sem ondas e as folhas paradas. O áudio não precisa de nada instalado: a miniaudio já está no `miniaudio.h`.
 
 **Ubuntu / Debian**
 ```bash
@@ -148,8 +156,9 @@ Rode o jogo **de dentro da pasta do projeto**: ele lê da pasta atual o `atlas.p
 | W / A / S / D | Andar (R, segurando, corre) |
 | Espaço | Pular |
 | Mouse ou ← / → | Olhar |
-| Botão esquerdo | Quebrar o bloco sob a mira, ou atacar qualquer inimigo (zumbi, explosivo ou arqueiro) |
+| Botão esquerdo | Segurar: quebrar o bloco sob a mira. Clique: atacar qualquer inimigo ou, com a glock na mão, atirar |
 | Botão direito | Colocar o bloco escolhido na barra |
+| Enter (nas telas de morte e vitória) | Renascer / continuar |
 | 1 a 9 ou roda | Escolher o espaço da barra |
 | C | Abrir / fechar o catálogo de blocos (clique num bloco para pô-lo no espaço escolhido; ESC também fecha) |
 | + / - | Aproximar / afastar |
@@ -197,4 +206,4 @@ make DEFS="-DDEMO_PCG_RAND=1" BUILD=build/espetos
 
 ## Sons
 
-Os 87 sons em `sons/` (WAV mono, 44,1 kHz): 72 vieram do PR da semana 11, 10 são do explosivo e do arqueiro (`explosao`, `explosao_2`, `explosao_3`, `pavio`, `arco`, `arco_2`, `arco_3`, `flecha_crava`, `flecha_crava_2`, `flecha_crava_3`) e 5 são do pântano e do jacaré (`pantano`, laço de 8 s com coaxar grave e chiado de insetos; `jacare_bote` e `jacare_bote_2`, sibilo com respingo; `jacare_mordida` e `jacare_mordida_2`, estalo seco). Estes quinze são gerados por `tools/sons/gera-sons.py` (só biblioteca padrão do Python, semente fixa: rodar de novo dá os mesmos arquivos), sem direitos de terceiros; para regerar, rode `python3 tools/sons/gera-sons.py` da raiz. Dos 72, a maior parte foi sintetizada pelo grupo e oito foram adaptados de terceiros e continuam com os direitos dos seus titulares: fogo, quebrar madeira, colocar bloco, pular, atingir e coletar, a partir de vídeos do YouTube; o dano ("Steve OOF", do Minecraft) e a morte ("Mario falling"), a partir de arquivos fornecidos pelo grupo.
+Os 97 sons em `sons/` (WAV mono, 44,1 kHz): 72 vieram do PR da semana 11, 10 são das ferramentas, da queda e do objetivo (`tiro`, `tiro_2`, `tiro_3`, `recarga`, `picareta`, `picareta_2`, `picareta_3`, `queda`, `mergulho`, `vitoria`), 10 são do explosivo e do arqueiro (`explosao`, `explosao_2`, `explosao_3`, `pavio`, `arco`, `arco_2`, `arco_3`, `flecha_crava`, `flecha_crava_2`, `flecha_crava_3`) e 5 são do pântano e do jacaré (`pantano`, laço de 8 s com coaxar grave e chiado de insetos; `jacare_bote` e `jacare_bote_2`, sibilo com respingo; `jacare_mordida` e `jacare_mordida_2`, estalo seco). Estes vinte e cinco são gerados por `tools/sons/gera-sons.py` (só biblioteca padrão do Python, semente fixa: rodar de novo dá os mesmos arquivos), sem direitos de terceiros; para regerar, rode `python3 tools/sons/gera-sons.py` da raiz. Dos 72, a maior parte foi sintetizada pelo grupo e oito foram adaptados de terceiros e continuam com os direitos dos seus titulares: fogo, quebrar madeira, colocar bloco, pular, atingir e coletar, a partir de vídeos do YouTube; o dano ("Steve OOF", do Minecraft) e a morte ("Mario falling"), a partir de arquivos fornecidos pelo grupo.
