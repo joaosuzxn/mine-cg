@@ -128,7 +128,7 @@ int atualizaFlechas(float dt)
                 jogador.kz += f->vz / h * EMPURRAO_FLECHA;
             }
             removeFlecha(i);
-            if (feriJogador(DANO_FLECHA, 0)) return 1;  /* os vetores foram esvaziados */
+            if (feriJogador(DANO_FLECHA, 0, "Foi flechado por um arqueiro")) return 1;  /* os vetores foram esvaziados */
             continue;
         }
         if (tBloco <= 1.0f) {

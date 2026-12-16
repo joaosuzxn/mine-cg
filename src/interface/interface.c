@@ -13,6 +13,7 @@
 #include "render/render.h"
 #include "interface/interface.h"
 #include "sistemas/entrada.h"
+#include "sistemas/objetivo.h"
 
 /* ================================================================== */
 /* MENU                                                               */
@@ -64,6 +65,14 @@ void fechaMenu(void)
     (void)estadoAnterior;
     entrada.ultimoTempo = glutGet(GLUT_ELAPSED_TIME);
 #endif
+}
+
+void mostraTela(EstadoJogo estado)
+{
+    ui.estado = estado;
+    ui.botaoSelecionado = 0;
+    mira.quebrando = 0;
+    liberaCursor();
 }
 
 void alternaMenu(void)
@@ -254,6 +263,8 @@ int numeroBotoesTela(void)
 {
     if (ui.estado == ESTADO_MENU_PRINCIPAL) return 2;
     if (ui.estado == ESTADO_PAUSADO) return 3;
+    if (ui.estado == ESTADO_MORTO)   return 2;
+    if (ui.estado == ESTADO_VITORIA) return 3;
     return 0; /* instrucoes: retorno pelo teclado */
 }
 
@@ -268,6 +279,17 @@ void acionaBotaoTela(int indice)
             ui.estado = ESTADO_INSTRUCOES;
             ui.botaoSelecionado = 0;
         } else exit(0);
+    } else if (ui.estado == ESTADO_MORTO) {
+        if (indice != 0) exit(0);
+        reapareceJogador();
+        fechaMenu();
+    } else if (ui.estado == ESTADO_VITORIA) {
+        if (indice == 2) exit(0);
+        if (indice == 1) {                  /* NOVA PARTIDA: o mundo fica como está */
+            reiniciaObjetivo();
+            reapareceJogador();
+        }
+        fechaMenu();
     } else if (ui.estado == ESTADO_INSTRUCOES) {
         ui.estado = ESTADO_PAUSADO;
         ui.botaoSelecionado = 0;
@@ -746,6 +768,78 @@ static void desenhaInformacoes(void)
     escreve(FONTE, 14.0f, janela.altura - 28.0f, texto);
 }
 
+/* O placar do objetivo, sob a linha de informações, e a bússola: uma seta
+   que gira com o olhar e aponta o pântano mais próximo, com a distância. */
+static void desenhaObjetivo(void)
+{
+    char texto[96];
+    float y = janela.altura - 56.0f;
+
+    glDisable(GL_TEXTURE_2D);
+    if (objetivo.cumprido) {
+        glColor3f(0.45f, 1.0f, 0.45f);
+        escreve(FONTE, 14.0f, y, "Objetivo cumprido!");
+        if (objetivo.festa > 0.0f) {
+            glColor3f(1.0f, 0.86f, 0.30f);
+            desenhaTextoCentralizado(FONTE_TITULO, janela.largura / 2.0f, janela.altura * 0.70f,
+                                     "OBJETIVO CUMPRIDO!");
+        }
+        return;
+    }
+
+    glColor3f(1.0f, 0.86f, 0.30f);
+    sprintf(texto, "Objetivo: derrotar jacarés no pântano  %d / %d", objetivo.jacares, META_JACARES);
+    escreve(FONTE, 14.0f, y, texto);
+
+    glColor3f(0.92f, 0.92f, 0.92f);
+    if (objetivo.noPantano) {
+        escreve(FONTE, 14.0f, y - 26.0f, "Você está no pântano: procure olhos amarelos na água");
+    } else if (objetivo.achouPantano) {
+        float dx = objetivo.alvoX - jogador.corpo.x, dz = objetivo.alvoZ - jogador.corpo.z;
+
+        sprintf(texto, "Pântano a %d blocos", (int)sqrtf(dx * dx + dz * dz));
+        escreve(FONTE, 46.0f, y - 26.0f, texto);
+        glPushMatrix();
+        glTranslatef(27.0f, y - 20.0f, 0.0f);
+        glRotatef(-rumoDoAlvo(dx, dz, camera.yaw), 0.0f, 0.0f, 1.0f);   /* 0 = para cima = em frente */
+        glColor3f(0.45f, 1.0f, 0.45f);
+        glBegin(GL_TRIANGLES);
+        glVertex2f(0.0f, 12.0f);  glVertex2f(-8.0f, -9.0f);  glVertex2f(0.0f, -4.0f);
+        glVertex2f(0.0f, 12.0f);  glVertex2f(0.0f, -4.0f);   glVertex2f(8.0f, -9.0f);
+        glEnd();
+        glPopMatrix();
+    }
+}
+
+/* Morte e vitória: título, uma linha que explica e os botões */
+static void desenhaTelaFinal(void)
+{
+    char texto[96];
+    float cx = janela.largura / 2.0f;
+
+    if (ui.estado == ESTADO_MORTO) {
+        glColor3f(1.0f, 0.35f, 0.30f);
+        desenhaTextoCentralizado(FONTE_TITULO, cx, janela.altura * 0.72f, "VOCÊ MORREU");
+        glColor3f(0.92f, 0.92f, 0.92f);
+        desenhaTextoCentralizado(FONTE, cx, janela.altura * 0.64f,
+                                 jogador.causaMorte ? jogador.causaMorte : "");
+        sprintf(texto, "Jacarés derrotados: %d / %d (a contagem continua)", objetivo.jacares, META_JACARES);
+        desenhaTextoCentralizado(FONTE, cx, janela.altura * 0.58f, texto);
+        desenhaBotao(0, "RENASCER");
+        desenhaBotao(1, "SAIR");
+    } else {
+        glColor3f(1.0f, 0.86f, 0.30f);
+        desenhaTextoCentralizado(FONTE_TITULO, cx, janela.altura * 0.72f, "VITÓRIA!");
+        glColor3f(0.92f, 0.92f, 0.92f);
+        desenhaTextoCentralizado(FONTE, cx, janela.altura * 0.64f, "O pântano está seguro");
+        sprintf(texto, "Tempo: %d min %02d s", (int)objetivo.tempo / 60, (int)objetivo.tempo % 60);
+        desenhaTextoCentralizado(FONTE, cx, janela.altura * 0.58f, texto);
+        desenhaBotao(0, "CONTINUAR");
+        desenhaBotao(1, "NOVA PARTIDA");
+        desenhaBotao(2, "SAIR");
+    }
+}
+
 void movimentoInterface(int x, int y)
 {
     mouseX = x;                             /* o destaque do catálogo lê daqui */
@@ -753,6 +847,8 @@ void movimentoInterface(int x, int y)
     if (ui.estado == ESTADO_CATALOGO) glutPostRedisplay();
     if (ui.estado == ESTADO_MENU_PRINCIPAL ||
         ui.estado == ESTADO_PAUSADO ||
+        ui.estado == ESTADO_MORTO ||
+        ui.estado == ESTADO_VITORIA ||
         ui.estado == ESTADO_INSTRUCOES) {
         int i;
         for (i = 0; i < numeroBotoesTela(); i++)
@@ -771,12 +867,13 @@ void desenhaInterface(void)
         desenhaBarraItens();
         desenhaCoracoes();
         desenhaInformacoes();
+        desenhaObjetivo();
         return;
     }
 
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glColor4f(0.0f, 0.0f, 0.0f,
+    glColor4f(ui.estado == ESTADO_MORTO ? 0.35f : 0.0f, 0.0f, 0.0f,     /* a morte avermelha */
               ui.estado == ESTADO_MENU_PRINCIPAL ? 0.58f : 0.50f);
     retangulo(0, 0, janela.largura, janela.altura);
     glDisable(GL_BLEND);
@@ -788,6 +885,11 @@ void desenhaInterface(void)
 
     if (ui.estado == ESTADO_CATALOGO) {
         desenhaCatalogo();
+        return;
+    }
+
+    if (ui.estado == ESTADO_MORTO || ui.estado == ESTADO_VITORIA) {
+        desenhaTelaFinal();
         return;
     }
 

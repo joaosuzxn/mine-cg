@@ -13,6 +13,7 @@
 #include "entidades/itens.h"
 #include "entidades/inimigos.h"
 #include "sistemas/audio.h"
+#include "sistemas/objetivo.h"
 #include "interface/interface.h"
 #include "sistemas/entrada.h"
 
@@ -119,6 +120,16 @@ void teclado(unsigned char tecla, int x, int y)
             else if (ui.botaoSelecionado == 1) ui.estado = ESTADO_INSTRUCOES;
             else exit(0);
         }
+        glutPostRedisplay();
+        return;
+    }
+
+    /* morte e vitória: Enter aciona, e o espaço não, porque quem morre pulando
+       renasceria sem ver a tela */
+    if (ui.estado == ESTADO_MORTO || ui.estado == ESTADO_VITORIA) {
+        if (tolower(tecla) == 'q') exit(0);
+        else if (tecla == 9) ui.botaoSelecionado = (ui.botaoSelecionado + 1) % numeroBotoesTela();
+        else if (tecla == 13) acionaBotaoTela(ui.botaoSelecionado);
         glutPostRedisplay();
         return;
     }
@@ -337,6 +348,8 @@ void cliqueMouse(int botao, int estado, int x, int y)
 
     if (ui.estado == ESTADO_MENU_PRINCIPAL ||
         ui.estado == ESTADO_PAUSADO ||
+        ui.estado == ESTADO_MORTO ||
+        ui.estado == ESTADO_VITORIA ||
         ui.estado == ESTADO_INSTRUCOES) {
         if (botao == GLUT_LEFT_BUTTON) {
             int i;
@@ -499,6 +512,10 @@ static void atualizaJogo(void)
         if (solo != AGUA && solo != VAZIO) s11_land(jogador.corpo.x, jogador.corpo.y, jogador.corpo.z, solo);
     }
     atualizaPedacos();      /* semana 12: gera e descarta pedaços em volta */
+    if (atualizaQueda(estavaNoChao)) {      /* a queda matou: a tela de morte abriu */
+        glutPostRedisplay();
+        return;
+    }
 
     /* animação: quanto o personagem realmente andou no chão (a colisão
        pode ter recusado parte do movimento) */
@@ -516,7 +533,10 @@ static void atualizaJogo(void)
     atualizaItens(dt);
     atualizaMira();
     avancaGolpe(dt);
-    atualizaQuebra(dt);
+    if (ui.estado == ESTADO_JOGANDO) {      /* um inimigo pode ter matado agora há pouco */
+        atualizaQuebra(dt);
+        atualizaObjetivo(dt);
+    }
 
     glutPostRedisplay();
 }

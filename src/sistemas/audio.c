@@ -1,5 +1,6 @@
 #include "jogo.h"
 #include "entidades/jogador.h"
+#include "mundo/mundo.h"
 #include "render/render.h"
 #include "sistemas/audio.h"
 #include "sistemas/particulas.h"
@@ -66,8 +67,8 @@ typedef struct {
     ma_sound fogo, agua, dia, noite, pantano;
     int ok, loopsOK;
     float passoAntigoX, passoAntigoZ, passosAcumulados;
-    int primeiroPasso, estavaNaAgua;
-    float acumuladorFogo;
+    int primeiroPasso, estavaNaAgua, cabecaNaAgua;
+    float acumuladorFogo, acumuladorBolha;
     uint32_t rng;                           /* sorteio das variantes de som */
     int ultimaVariante;
     ma_sound piscina[PISCINA_SONS];         /* sons de evento com volume próprio (explosão, arco...) */
@@ -227,7 +228,8 @@ int s11_init(void)
 #endif
     particulas.rng = 0xA11CE11u; audio.rng = 0x71A0D11u; audio.ultimaVariante = -1;
     audio.ok = 0; audio.loopsOK = 0; audio.piscinaOK = 0; audio.piscinaProxima = 0;
-    audio.primeiroPasso = 1; audio.passosAcumulados = 0; audio.estavaNaAgua = 0; audio.acumuladorFogo = 0; audio.intensidadePantano = 0;
+    audio.primeiroPasso = 1; audio.passosAcumulados = 0; audio.estavaNaAgua = 0; audio.cabecaNaAgua = 0;
+    audio.acumuladorFogo = 0; audio.acumuladorBolha = 0; audio.intensidadePantano = 0;
     memset(particulas.lista, 0, sizeof particulas.lista);
     if (ma_engine_init(NULL, &audio.motor) != MA_SUCCESS) {
         fprintf(stderr, "[Semana11] Sem dispositivo de audio; particulas continuam ativas.\n");
@@ -278,7 +280,9 @@ void s11_lasca(int tipo, int metal, float x, float y, float z)
     else       tocarMaterial("passo", tipo);
     emitir(S11_FRAGMENTO, x, y, z, 3, r, g, b);
 }
-void s11_espada(void) { tocarVar("espada"); }
+void s11_espada(void)  { tocarVar("espada"); }
+void s11_queda(void)   { tocar("sons/queda.wav"); }
+void s11_vitoria(void) { tocar("sons/vitoria.wav"); }
 void s11_jump(float x, float y, float z)    { (void)x; (void)y; (void)z; tocarVar("pular"); }
 void s11_collect(float x, float y, float z) { (void)x; (void)y; (void)z; tocarVar("coletar"); }
 void s11_hit(float x, float y, float z)
@@ -370,6 +374,25 @@ void s11_update(float dt, float x, float y, float z, float cx, float cy, float c
     audio.passoAntigoX = x; audio.passoAntigoZ = z;
     if (blocoPes == AGUA && !audio.estavaNaAgua) { s11_splash(x, y + .08f, z); audio.estavaNaAgua = 1; }
     if (blocoPes != AGUA) audio.estavaNaAgua = 0;
+
+    /* debaixo d'água: o som ao mergulhar a cabeça e, enquanto ela estiver lá,
+       bolhas que saem logo à frente do rosto (em primeira pessoa, à vista) */
+    {
+        int submersa = blocoNoMundo((int)floorf(x), (int)floorf(y + ALTURA_OLHOS), (int)floorf(z)) == AGUA;
+        float bx = x + .7f * dx, by = y + ALTURA_OLHOS - .25f + .5f * dy, bz = z + .7f * dz;
+
+        if (submersa && !audio.cabecaNaAgua) {
+            tocar("sons/mergulho.wav");
+            emitir(S11_BOLHA, bx, by, bz, 14, .75f, .90f, 1.f);
+            audio.acumuladorBolha = 0;
+        }
+        audio.cabecaNaAgua = submersa;
+        if (submersa) audio.acumuladorBolha += dt;
+        while (audio.acumuladorBolha > INTERVALO_BOLHA) {
+            audio.acumuladorBolha -= INTERVALO_BOLHA;
+            emitir(S11_BOLHA, bx, by, bz, 1, .75f, .90f, 1.f);
+        }
+    }
 
     audio.acumuladorFogo += dt;
     while (audio.acumuladorFogo > .12f) {

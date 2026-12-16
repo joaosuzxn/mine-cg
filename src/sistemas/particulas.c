@@ -9,7 +9,8 @@
 /* PARTÍCULAS (semana 11)                                             */
 /*                                                                    */
 /* Fragmentos de bloco, fumaça e faíscas da fogueira, respingos na    */
-/* água e poeira ao aterrissar, num vetor fixo de S11_CAPACIDADE      */
+/* água, poeira ao aterrissar, bolhas debaixo d'água e confete da     */
+/* vitória, num vetor fixo de S11_CAPACIDADE                          */
 /* posições, desenhadas como billboards (a mesma geometria dos itens  */
 /* da semana 8, desenhaBillboard). Quem toca o som e pede as          */
 /* partículas é a fachada s11_* de audio.c.                           */
@@ -52,6 +53,10 @@ void emitir(int tipo, float x, float y, float z, int n, float r, float g, float 
                                     q->vy = s11entre(1.7f, 3.5f); q->alpha = .8f; }
         if (tipo == S11_POEIRA)   { q->total = q->vida = s11entre(.3f, .7f); q->tamanho = .075f;
                                     q->vy = s11entre(.15f, .5f); q->alpha = .8f; q->vx *= .75f; q->vz *= .75f; }
+        if (tipo == S11_BOLHA)    { q->total = q->vida = s11entre(1.2f, 2.6f); q->tamanho = s11entre(.015f, .045f);
+                                    q->vx *= .12f; q->vz *= .12f; q->vy = s11entre(.7f, 1.3f); q->alpha = .7f; }
+        if (tipo == S11_CONFETE)  { q->total = q->vida = s11entre(2.0f, 3.5f); q->tamanho = s11entre(.035f, .07f);
+                                    q->vx *= .4f; q->vz *= .4f; q->vy = s11entre(-.6f, .6f); }
     }
 }
 
@@ -141,10 +146,25 @@ void atualizaParticulas(float dt, float gravidade)
         if (q->vida <= 0) { q->vivo = 0; continue; }
         if (q->tipo == S11_FRAGMENTO || q->tipo == S11_RESPINGO) q->vy -= gravidade * dt;
         if (q->tipo == S11_POEIRA) q->vy -= .9f * dt;
+        if (q->tipo == S11_BOLHA) {         /* o empuxo já está em vy; aqui, o zigue-zague */
+            q->x += .25f * sinf(9.0f * q->vida) * dt;
+            q->z += .25f * cosf(7.0f * q->vida) * dt;
+        }
+        if (q->tipo == S11_CONFETE) {       /* leve: o ar segura a queda e o empurra de lado */
+            q->vy += (-1.4f - q->vy) * fminf(1.0f, 2.0f * dt);
+            q->x += .6f * sinf(5.0f * q->vida) * dt;
+        }
         q->x += q->vx * dt; q->y += q->vy * dt; q->z += q->vz * dt;
         if (q->tipo == S11_FUMACA) q->tamanho += .13f * dt;
+        if (q->tipo == S11_BOLHA &&         /* chegou à superfície: estoura */
+            blocoNoMundo((int)floorf(q->x), (int)floorf(q->y + q->tamanho), (int)floorf(q->z)) != AGUA) {
+            q->vivo = 0;
+            continue;
+        }
         restante = q->vida / q->total;
         if (q->tipo == S11_FRAGMENTO)    q->alpha = 1.0f;
+        else if (q->tipo == S11_BOLHA)   q->alpha = .7f;
+        else if (q->tipo == S11_CONFETE) q->alpha = fminf(1.0f, 4.0f * restante);
         else if (q->tipo == S11_FUMACA)  q->alpha = .54f * restante;
         else if (q->tipo == S11_FAISCA) { q->r = 1.f; q->g = .12f + .76f * restante; q->b = .04f; q->alpha = restante; }
         else                              q->alpha = .8f * restante;
@@ -161,10 +181,12 @@ int s11_count(void)
 static void desenhaParticula(S11Particula *q)
 {
     float c = q->tamanho;
+    /* o confete gira no ar: visto de lado, o papel fica fino */
+    float largura = q->tipo == S11_CONFETE ? c * (.2f + .8f * fabsf(sinf(8.0f * q->vida))) : c;
     glColor4f(q->r, q->g, q->b, q->alpha);
     glPushMatrix();
     glTranslatef(q->x, q->y, q->z);
-    desenhaBillboard(c, -c, c, 0, 0, 0, 0);
+    desenhaBillboard(largura, -c, c, 0, 0, 0, 0);
     glPopMatrix();
 }
 

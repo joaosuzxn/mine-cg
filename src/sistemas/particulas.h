@@ -1,4 +1,4 @@
-/* Partículas (semana 11): fragmentos, fumaça, faíscas, respingos e poeira,
+/* Partículas (semana 11): fragmentos, fumaça, faíscas, respingos, poeira, bolhas e confete,
    num vetor fixo, desenhadas como billboards. Quem emite junto com o som
    é a fachada s11_* de audio.c. */
 #ifndef PARTICULAS_H
@@ -13,6 +13,8 @@
 #define S11_FAISCA    2
 #define S11_RESPINGO  3
 #define S11_POEIRA    4
+#define S11_BOLHA     5             /* sobe balançando e estoura ao sair da água */
+#define S11_CONFETE   6             /* da vitória: cai devagar, virando no ar */
 
 typedef struct {
     float x, y, z, vx, vy, vz, vida, total, tamanho, r, g, b, alpha;

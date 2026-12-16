@@ -21,7 +21,7 @@
 /* do raio de dano; o empurrão cai do mesmo jeito.                    */
 /*                                                                    */
 /* A ordem é obrigatória: blocos, inimigos, fumaça e som, mira e, por */
-/* último, o jogador. Se o jogador morre, reapareceJogador esvazia os */
+/* último, o jogador. Se o jogador morre, feriJogador esvazia os      */
 /* vetores de inimigos; ferindo-o por último, nenhum laço aqui lê um  */
 /* vetor esvaziado. Os inimigos são percorridos de trás para frente   */
 /* porque matar um troca-o pelo último do vetor.                      */
@@ -165,5 +165,5 @@ int explode(float cx, float cy, float cz)
     jogador.kx = ex;
     jogador.kz = ez;
     jogador.corpo.vy = RECUO_VERTICAL * (1.0f - d / RAIO_DANO_EXPLOSAO);   /* o empurrão sobe */
-    return feriJogador(dano, 1);
+    return feriJogador(dano, 1, "Explodiu");
 }

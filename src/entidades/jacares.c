@@ -214,7 +214,7 @@ static float giraAte(float yaw, float alvo, float maximo)
 
 /* ------------------------------------------------------------------ */
 /* Todos os jacarés, a cada atualização. Devolve 1 se uma mordida      */
-/* matou o jogador: reapareceJogador já esvaziou os vetores, então o   */
+/* matou o jogador: feriJogador já esvaziou os vetores, então o   */
 /* laço termina ali, sem tocar em índice que não existe mais.          */
 /* ------------------------------------------------------------------ */
 
@@ -327,7 +327,7 @@ int atualizaJacares(float dt)
             float n = sqrtf(ex * ex + ez * ez);
 
             s11_jacare_mordida(c->x, c->y + ALTURA_JACARE, c->z);   /* antes: se morrer, o jacaré some do vetor */
-            if (feriJogador(DANO_MORDIDA, 0))
+            if (feriJogador(DANO_MORDIDA, 0, "Foi devorado por um jacaré"))
                 return 1;                       /* morreu e reapareceu: os vetores já estão vazios */
             if (n < 0.001f) { ex = 0.0f; ez = -1.0f; n = 1.0f; }
             jogador.kx = ex / n * RECUO_HORIZONTAL;     /* para longe do jacaré */

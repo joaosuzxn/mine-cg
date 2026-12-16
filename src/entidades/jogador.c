@@ -58,7 +58,7 @@ void moveJogador(float dx, float dy, float dz)
         jogador.corpo.vy = 0.0f;                 /* pisou ou bateu a cabeça */
 }
 
-/* O personagem volta ao início com a vida cheia, e os inimigos somem */
+/* RENASCER: o personagem volta ao início com a vida cheia, sem inimigos */
 void reapareceJogador(void)
 {
     posicaoInicial();                       /* gera o início e põe no chão */
@@ -70,21 +70,62 @@ void reapareceJogador(void)
 }
 
 /* Todo dano ao personagem passa por aqui. Invulnerável, não faz nada,
-   a menos que ignora seja 1 (a explosão ignora). Devolve 1
-   se a vida acabou: o personagem já reapareceu e os vetores de inimigos
-   foram esvaziados, então quem chamou deve sair do laço. */
-int feriJogador(int dano, int ignoraInvulnerabilidade)
+   a menos que ignora seja 1 (a explosão e a queda ignoram). causa é o que
+   a tela de morte diz. Devolve 1 se a vida acabou: a tela de morte abriu
+   (o jogo para até RENASCER) e os vetores de inimigos foram esvaziados,
+   então quem chamou deve sair do laço. */
+int feriJogador(int dano, int ignoraInvulnerabilidade, const char *causa)
 {
+    if (jogador.vida <= 0) return 1;        /* já morreu neste mesmo quadro */
     if (jogador.invulnerabilidade > 0.0f && !ignoraInvulnerabilidade) return 0;
     jogador.vida -= dano;
     jogador.invulnerabilidade = INVULNERAVEL_TEMPO;
     ui.tituloSujo = 1;
     s11_dano_jogador(jogador.vida <= 0);    /* um som por dano efetivo */
     if (jogador.vida <= 0) {
-        reapareceJogador();
+        jogador.vida = 0;
+        jogador.causaMorte = causa;
+        esvaziaInimigos();
+        mostraTela(ESTADO_MORTO);
         return 1;
     }
     return 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Dano de queda. O que conta é a ALTURA da queda, e não a velocidade */
+/* do impacto: do ponto mais alto desde que os pés saíram do chão até */
+/* onde eles pousaram. Assim o pulo no meio de uma queda não existe e */
+/* a conta não depende da taxa de quadros. A água amortece: dentro    */
+/* dela a medida recomeça a cada quadro.                              */
+/* ------------------------------------------------------------------ */
+
+int danoDeQueda(float altura)
+{
+    if (altura <= QUEDA_LIVRE) return 0;
+    return (int)ceilf(altura - QUEDA_LIVRE - 0.01f);    /* a folga: 4 blocos são 4, não 4,0001 */
+}
+
+int atualizaQueda(int estavaNoChao)
+{
+    float y = jogador.corpo.y;
+    int dano = 0;
+
+    if (corpoNaAgua(&jogador.corpo)) {
+        jogador.picoQueda = y;
+        jogador.quedaProtegida = 0;
+        return 0;
+    }
+    if (!jogador.corpo.noChao) {
+        if (y > jogador.picoQueda) jogador.picoQueda = y;
+        return 0;
+    }
+    if (!estavaNoChao && !jogador.quedaProtegida) dano = danoDeQueda(jogador.picoQueda - y);
+    jogador.picoQueda = y;
+    jogador.quedaProtegida = 0;
+    if (dano <= 0) return 0;
+    s11_queda();
+    return feriJogador(dano, 1, "Caiu de muito alto");
 }
 
 /* ------------------------------------------------------------------ */
@@ -115,6 +156,10 @@ void desenhaJogador(void)
     glPushMatrix();
     glTranslatef(jogador.corpo.x, jogador.corpo.y, jogador.corpo.z);         /* pés, centro da caixa */
     glRotatef(-camera.yaw, 0.0f, 1.0f, 0.0f);                  /* frente do boneco = -z local */
+    if (jogador.vida <= 0) {                /* atrás da tela de morte: caído de lado */
+        glTranslatef(0.0f, LARGURA_TRONCO / 2.0f + LARGURA_BRACO, 0.0f);
+        glRotatef(90.0f, 0.0f, 0.0f, 1.0f);
+    }
 
     /* pernas (x negativo é a esquerda, x positivo a direita) */
     membro(-xPerna, quadril,  angulo, LARGURA_PERNA, CALCA, SAPATO, 0.1f);

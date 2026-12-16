@@ -16,6 +16,7 @@
 #include "render/render.h"
 #include "render/ceu.h"
 #include "sistemas/audio.h"
+#include "sistemas/objetivo.h"
 #include "interface/interface.h"
 
 /* ================================================================== */
@@ -311,7 +312,7 @@ void atualizaInimigos(float dt)
             fabsf(e->corpo.x - jogador.corpo.x) < LARGURA_INIMIGO / 2.0f + LARGURA_JOGADOR / 2.0f &&
             fabsf(e->corpo.z - jogador.corpo.z) < LARGURA_INIMIGO / 2.0f + LARGURA_JOGADOR / 2.0f &&
             e->corpo.y < jogador.corpo.y + ALTURA_JOGADOR && jogador.corpo.y < e->corpo.y + ALTURA_INIMIGO) {
-            if (feriJogador(DANO_CONTATO, 0))
+            if (feriJogador(DANO_CONTATO, 0, "Foi pego por um zumbi"))
                 return;                     /* o vetor foi esvaziado */
         }
     }
@@ -444,7 +445,9 @@ AlvoInimigo inimigoSobORaio(float ox, float oy, float oz, float dx, float dy, fl
 /* O clique esquerdo sobre um alvo */
 void atacaAlvo(AlvoInimigo a)
 {
-    if (a.indice < 0 || a.indice >= numInimigosDoTipo(a.tipo)) return;
+    int antes = numInimigosDoTipo(a.tipo);
+
+    if (a.indice < 0 || a.indice >= antes) return;
     switch (a.tipo) {
     case INIMIGO_ZUMBI:     atacaInimigo(a.indice);   break;
     case INIMIGO_EXPLOSIVO: atacaExplosivo(a.indice); break;
@@ -452,6 +455,7 @@ void atacaAlvo(AlvoInimigo a)
     case INIMIGO_JACARE:    atacaJacare(a.indice);    break;
     default: break;
     }
+    if (numInimigosDoTipo(a.tipo) < antes) contaInimigoDerrotado(a.tipo);   /* morreu deste golpe */
 }
 
 /* 1 se a caixa de algum inimigo deixou de caber (um bloco colocado a prenderia) */

@@ -20,6 +20,9 @@ typedef struct {
     int   vida;
     float kx, kz;                   /* empurrão (blocos/s) que decai; somado ao passo em atualizaJogo */
     float invulnerabilidade;        /* s restantes sem levar dano */
+    float picoQueda;                /* a maior altura dos pés desde que saiu do chão */
+    int   quedaProtegida;           /* 1 depois de um salto de posição: a próxima queda não fere */
+    const char *causaMorte;         /* o texto da tela de morte */
     float golpe;                    /* s que faltam do balanço do braço (ferramentas.c) */
     int   itemSelecionado;          /* espaço escolhido na barra */
     int   barra[NUM_ITENS];         /* o tipo de bloco de cada espaço */
@@ -35,7 +38,9 @@ extern Jogador jogador;
 int  posicaoLivre(float x, float y, float z);   /* a caixa do personagem */
 void moveJogador(float dx, float dy, float dz);
 void reapareceJogador(void);
-int  feriJogador(int dano, int ignoraInvulnerabilidade);
+int  feriJogador(int dano, int ignoraInvulnerabilidade, const char *causa);
+int  danoDeQueda(float altura);
+int  atualizaQueda(int estavaNoChao);   /* depois de moveJogador; 1 se a queda matou */
 void desenhaJogador(void);
 
 #endif /* JOGADOR_H */

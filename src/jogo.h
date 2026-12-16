@@ -563,6 +563,19 @@
 #define INTERVALO_LASCA   0.25f /* s entre os sons e lascas de um bloco sendo quebrado */
 #define PAUSA_QUEBRA      0.15f /* s entre um bloco quebrado e o começo do próximo */
 
+/* queda: até QUEDA_LIVRE blocos não machuca; daí em diante, 1 de vida por bloco */
+#define QUEDA_LIVRE       3.0f
+
+/* objetivo (sistemas/objetivo): caça no pântano */
+#define META_JACARES      3
+#define TEMPO_FESTA       4.0f  /* s de confete antes da tela de vitória */
+#define INTERVALO_BUSSOLA 1.0f  /* s entre duas buscas do pântano mais próximo */
+#define PASSO_BUSSOLA     8     /* colunas entre duas amostras da busca */
+#define RAIO_BUSSOLA      60    /* em passos: até 480 blocos */
+
+/* bolhas: s entre duas com a cabeça debaixo d'água */
+#define INTERVALO_BOLHA   0.18f
+
 /* itens soltos */
 #define MAX_ITENS     128
 #define LADO_ITEM     0.25f     /* o item é um cubo pequeno */

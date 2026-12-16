@@ -524,6 +524,7 @@ void posicaoInicial(void)
     jogador.corpo.z = INICIO_Z;
     jogador.corpo.y = ALTURA_MUNDO - 2.0f;         /* se nada servir, cai do alto */
     jogador.corpo.vy = 0.0f;
+    jogador.quedaProtegida = 1;             /* se cair do alto, não se machuca */
     atualizaPedacos();                      /* garante o chão gerado */
 
 #if DEMO_PCG_RAND
@@ -591,6 +592,7 @@ void saltoDemonstracao(void)
     y = topoDaColuna((int)floorf(jogador.corpo.x), (int)floorf(jogador.corpo.z));
     jogador.corpo.y = y < 0 ? ALTURA_MUNDO - 2.0f : (float)(y + 1);
     jogador.corpo.vy = 0.0f;
+    jogador.quedaProtegida = 1;
 }
 
 /* ------------------------------------------------------------------ */
